@@ -2,28 +2,28 @@
   <img src="output/brand/foldline-lockup.png" width="510" alt="层迹 Foldline，白瓷图标里的 F 由两条地层线组成">
 </p>
 
-<h1 align="center">GFP Studio · 地球物理论文绘图与方法对比</h1>
+<h1 align="center">地球物理论文绘图与方法对比</h1>
 
 <p align="center">
-  <a href="https://github.com/Iamtianyuyang/geophysics-forward-plotting/releases/download/v0.2.0/GFP-Studio-0.2.0-windows-x64.zip"><strong>下载 v0.2.0 Windows x64 免安装版</strong></a> ·
-  <a href="https://github.com/Iamtianyuyang/geophysics-forward-plotting/releases/tag/v0.2.0">v0.2.0 发布说明</a> ·
-  <a href="https://github.com/Iamtianyuyang/geophysics-forward-plotting/releases/download/v0.2.0/GFP-Studio-0.2.0-demo.mp4">v0.2.0 演示 MP4</a> ·
+  <a href="https://github.com/Iamtianyuyang/foldline/releases/download/v0.2.0001/GFP-Studio-0.2.0001-windows-x64.zip"><strong>下载 v0.2.0001 Windows x64 免安装版</strong></a> ·
+  <a href="https://github.com/Iamtianyuyang/foldline/releases/tag/v0.2.0001">发布说明</a> ·
+  <a href="https://github.com/Iamtianyuyang/foldline/releases/download/v0.2.0001/GFP-Studio-0.2.0001-demo.mp4">操作演示 MP4</a> ·
   <a href="README_en.md">English</a>
 </p>
 
-在同一组坐标和色限下比较 2 至 4 个方法，查看残差和横向曲线，再把论文图、误差指标与重绘参数一起导出。工作台在本机运行，覆盖 [9 个方向、43 种图型](docs/catalog.md)。浏览器、Rust 命令行和 MCP 可以共用同一份工作区。
+**层迹 Foldline** 可以在同一组坐标和色限下比较 2 至 4 个方法，查看残差和横向曲线，再把论文图、误差指标与重绘参数一起导出。工作台在本机运行，覆盖 [9 个方向、43 种图型](docs/catalog.md)。浏览器、Rust 命令行和 MCP 可以共用同一份工作区。
 
-**层迹 Foldline** 是当前源码中的新版界面。启动后直接打开一张单炮记录，右侧调整色图与论文版面。点击画布下方的展开图标可专注看图，按 `Esc` 返回。下方截图和动图展示这版工作台。上方下载链接保留已发布的 v0.2.0，打开后是旧版图型库。
+启动后，画布中央会显示一张合成单炮记录。试着在右侧调整色图与论文栏宽，点击画布下方的“专注预览”放大看图，按 `Esc` 返回。按 `/` 可打开图型库搜索其他图型。
 
 ![层迹 Foldline 工作台实拍，居中显示单炮记录，右侧调整色图、截幅和论文栏宽](docs/screenshots/workbench.png)
 
-[下载合成数据](https://github.com/Iamtianyuyang/geophysics-forward-plotting/releases/download/v0.2.0/GFP-0.2.0-samples.zip) · [浏览科研图谱 PDF](output/pdf/geophysics-figure-atlas.pdf) · [查看输入列与单位](docs/catalog.csv) · [使用手册](docs/studio.md) · [全部文档](docs/README.md)
+[下载合成数据](https://github.com/Iamtianyuyang/foldline/releases/download/v0.2.0001/GFP-0.2.0001-samples.zip) · [浏览科研图谱 PDF](output/pdf/geophysics-figure-atlas.pdf) · [查看输入列与单位](docs/catalog.csv) · [使用手册](docs/studio.md) · [全部文档](docs/README.md)
 
 ## 启动工作台
 
-**Windows 用户**　下载 [GFP Studio 0.2.0](https://github.com/Iamtianyuyang/geophysics-forward-plotting/releases/download/v0.2.0/GFP-Studio-0.2.0-windows-x64.zip)，完整解压到可写目录，保留 `runtime` 文件夹。双击 `gfp-studio.exe` 即可打开[本机工作台](http://127.0.0.1:8765/)。包内带有绘图运行时，可以离线使用。退出时在服务窗口按 Ctrl+C。
+**Windows x64**　下载 [GFP Studio 0.2.0001](https://github.com/Iamtianyuyang/foldline/releases/download/v0.2.0001/GFP-Studio-0.2.0001-windows-x64.zip)，可对照 [SHA-256 清单](https://github.com/Iamtianyuyang/foldline/releases/download/v0.2.0001/SHA256SUMS.txt)核验文件。完整解压到可写目录，保留 `runtime` 文件夹。双击 `gfp-studio.exe` 即可打开[本机工作台](http://127.0.0.1:8765/)，离线也能绘图。退出时在服务窗口按 Ctrl+C。
 
-**从源码试用层迹 Foldline**　安装 Rust、uv 和 Python 3.12 后，在仓库根目录执行以下命令。自检应返回 `"status": "ok"`。端口和解释器设置见[安装说明](docs/install.md)。
+**从源码启动**　安装 Rust、uv 和 Python 3.12 后，在仓库根目录执行以下命令。自检应返回 `"status": "ok"`。端口和解释器设置见[安装说明](docs/install.md)。
 
 ```bash
 uv sync --locked --python 3.12 --extra studio --extra cigvis --extra cli
@@ -39,7 +39,7 @@ cargo run --locked --release -- serve --open
 
 第一幅为参考场 R，其他三幅为预测场 P。主图共用一条色标，残差组图按 P − R 计算，单独使用共享色限。误差指标使用选区内未截幅的数据。详见[公式与基准](docs/studio.md#论文对比)。
 
-[四面板原图](docs/screenshots/comparison.png) · [下载对比图与指标 ZIP](https://github.com/Iamtianyuyang/geophysics-forward-plotting/releases/download/v0.2.0/GFP-0.2.0-comparison.zip) · [复现压缩包选区的 JSON 请求](examples/studio/comparison.json)
+[四面板原图](docs/screenshots/comparison.png) · [下载对比图与指标 ZIP](https://github.com/Iamtianyuyang/foldline/releases/download/v0.2.0001/GFP-0.2.0001-comparison.zip) · [复现压缩包选区的 JSON 请求](examples/studio/comparison.json)
 
 ## 演示二　从单炮记录到投稿图件
 

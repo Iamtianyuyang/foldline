@@ -40,6 +40,18 @@ def test_stale_interface_is_detected(docs, page, old, new, failure):
     assert any(failure in err for err in docs.errors)
 
 
+@pytest.mark.parametrize("page", ["README.md", "README_en.md"])
+def test_release_links_require_current_repository_and_windows_asset(docs, page):
+    docs.release_links()
+    assert not docs.errors
+    original = docs.pages[page]
+    for old, new in (("/releases/tag/", "/old/repo/releases/tag/"), ("-windows-x64.", "-x64.")):
+        docs.pages[page] = original.replace(old, new)
+        docs.errors.clear()
+        docs.release_links()
+        assert any(page in err for err in docs.errors)
+
+
 def test_incomplete_subsystem_and_unmapped_file(docs):
     key = "docs/subsystems/workspace.md"
     docs.pages[key] = docs.pages[key].replace("## 状态管理", "## 其他")

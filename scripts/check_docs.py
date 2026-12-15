@@ -7,6 +7,7 @@ import ast
 import json
 import re
 import subprocess
+import tomllib
 from collections.abc import Iterable
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -34,6 +35,11 @@ ADAPTERS = (
 LINK = re.compile(r"\[[^]\n]*\]\(([^\s)]+)(?:\s+\"[^\"\n]*\")?\)")
 FENCE = re.compile(r"^```[^\n]*\n.*?^```[ \t]*$", re.S | re.M)
 ROW = re.compile(r"^\|\s*`([^`|]+)`\s*\|\s*([^|\n]*)\|", re.M)
+
+
+def page_links(body: str) -> list[str]:
+    html_targets = re.findall(r'<(?:img|a)\b[^>]+(?:src|href)="([^"]+)"', body)
+    return [*LINK.findall(body), *html_targets]
 
 
 def headings(body: str) -> set[str]:
@@ -108,8 +114,7 @@ class Documents:
         seen: dict[str, str] = {}
         anchors = {key: headings(body) for key, body in self.pages.items()}
         for key, body in self.pages.items():
-            html_targets = re.findall(r'<(?:img|a)\b[^>]+(?:src|href)="([^"]+)"', body)
-            for url in [*LINK.findall(body), *html_targets]:
+            for url in page_links(body):
                 parts = urlsplit(url)
                 if parts.scheme or parts.netloc:
                     continue
@@ -254,12 +259,28 @@ class Documents:
         if summary not in self.pages["README.md"]:
             self.errors.append(f"README.md 应标明 {summary}")
 
-    def check(self) -> list[str]:
+    def release_links(self) -> None:
         version = read_version(self.root)
+        repo = tomllib.loads(self.read("Cargo.toml"))["package"].get("repository")
+        project = tomllib.loads(self.read("pyproject.toml"))["project"]
+        if not repo or repo != project.get("urls", {}).get("Repository"):
+            self.errors.append("Cargo.toml 和 pyproject.toml 应指向同一仓库")
+            return
+        tag = f"{repo}/releases/tag/v{version}"
+        download = f"{repo}/releases/download/v{version}/"
+        windows = f"{download}GFP-Studio-{version}-windows-x64.zip"
+        for key in ("README.md", "README_en.md"):
+            links = {url for url in page_links(self.pages.get(key, "")) if "/releases/" in url}
+            if not {tag, windows} <= links:
+                self.errors.append(f"{key} 需要 {tag} 和对应的 Windows x64 下载链接")
+            for url in sorted(links - {tag}):
+                if not url.startswith(download) or not url.removeprefix(download):
+                    self.errors.append(f"{key} 发布链接与仓库或版本不符 {url}")
+
+    def check(self) -> list[str]:
         self.shared_pages()
-        front = self.read("README.md")
-        if {f"v{version}"} != set(re.findall(r"/releases/(?:download|tag)/(v[\d.]+)", front)):
-            self.errors.append(f"README.md 的发布链接必须指向 v{version}")
+        self.release_links()
+        front = self.pages["README.md"]
         if set(re.findall(r"!\[[^]]+\]\(docs/demos/([^/]+?\.gif)\)", front)) != {
             "compare.gif",
             "publish.gif",

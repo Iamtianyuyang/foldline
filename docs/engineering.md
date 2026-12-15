@@ -80,7 +80,7 @@ git diff --check
 | 交接入口与导航 | Claude 两行引用、其余工具引用、本地 Markdown 链接与小节、跨页重复长段落、有 GFP 安装标记的技能副本与源文件 | 含义重复、旧说法、链接的目标是否适合读者 |
 | 子系统 | 文件与索引对应、实现路径归属、规定章节的顺序与内容是否为空 | 状态所有者、并发与异常处理、跨边界数据的语义 |
 | 可枚举接口 | HTTP 路径与方法、MCP 工具名、Rust 与 Python 子命令、请求字段、工作进程操作、技能安装路径与目录、图型和学科数 | 默认值、单位、跨字段组合、示例是否实际运行、错误是否有指导意义 |
-| 版本与演示 | 包版本、README 中的发布链接、PNG 和循环 GIF 的尺寸与摘要、界面及采集流程的摘要 | 页面状态、图中数据来源、读数、裁切、清晰度与隐私 |
+| 版本与演示 | 包版本、Cargo 与 Python 的仓库地址、中英文首页的发布地址和 Windows 文件名、PNG 和循环 GIF 的尺寸与摘要、界面及采集流程的摘要 | 发布附件能否下载、页面状态、图中数据来源、读数、裁切、清晰度与隐私 |
 
 [scripts/check_docs.py](../scripts/check_docs.py) 直接读取表格和源码声明。调整声明形式或表格结构时，要让提取逻辑和回归用例一起适配。CI 的 `scientific` 任务运行只读检查。[文档回归测试](../tests/test_docs.py)还验证了时间域误差配置的采样原点和多方法面板编号。检查通过只说明自动覆盖的事实一致，科研结论仍需作者复核。
 
@@ -106,7 +106,7 @@ uv run --no-sync python scripts/build_design_guide.py --check
 
 更新品牌时，先通过 `scripts/design_tokens.py` 同步白瓷原稿和页签矢量图，再在配好 Chromium 和中文字体的 Windows 工作站执行 `python scripts/build_brand.py`。它将[英文字标](../output/brand/foldline-wordmark.svg)与白瓷原稿排成[中英文组合图](../output/brand/foldline-lockup.png)，并把七档透明 PNG 封装进 [Windows 图标](../output/brand/foldline.ico)。16 和 24 px 使用矢量小标，32、48、64、128 和 256 px 使用白瓷原稿。`python scripts/build_brand.py --check` 在同一构建环境逐字节复核。中文系统字体或浏览器不同会影响栅格化结果。
 
-需要独立阅读网页时，先生成打印版，再调用 `uv run --no-sync python scripts/build_design_guide.py --standalone`。输出 `dist/porcelain/GFP-Studio-design-1.0.html`，内嵌全部图标、界面截图和样式，可单独复制到其他电脑。加上 `--check` 会比较离线版与源文件，并检查打印版文字。网页按设备系统字体显示，核对印刷尺寸请使用 PDF。
+需要独立阅读网页时，先生成打印版，再调用 `uv run --no-sync python scripts/build_design_guide.py --standalone`。输出 `dist/porcelain/GFP-Studio-design-1.0.html`，内嵌全部图标、界面截图和样式，可单独复制到其他电脑。加上 `--check` 会比较离线版与源文件，并逐页核对打印版的文字和内嵌图片。网页按设备系统字体显示，核对印刷尺寸请使用 PDF。
 
 仅复核时省略截图参数和不带 `--check` 的生成命令。科研版面的测试还会验证双栏方法对比的高度、总图题和面板标题字号、轴标和刻度，以及附加曲线的上下比例。
 
@@ -180,7 +180,7 @@ uv run --no-sync python scripts/verify_roundtrip.py --bin "$app/gfp-studio.exe" 
 遵循[版本约定](../AGENTS.md#版本约定)。[version.txt](../src/geophysics_forward_plotting/version.txt) 是用户看到的版本号。`python scripts/release_version.py` 核对它与 Cargo 和 Python 包元数据的一致性，加 `--next` 只显示下一维护版。程序版本、Git 标签、发布页、文档和文件名保留前导零。两个包管理器的补丁号使用整数，例如公开版本 `0.2.0001` 对应包版本 `0.2.1`。
 
 1. 确认新版本未发布。一起更新版本文件、两份项目清单、锁文件、示例、下载地址和版本敏感的实拍记录。运行[回归流程](#回归流程)和[文档检查](#文档同步检查)。
-2. 使用新目录打包。构建过程替换 Rust 诊断中的本机目录，强制重新安装当前 Python 项目，再对照源码核实打包文件。按上文[录制软件演示](#录制软件演示)验证最终发行包。检查样例回读、对比包复算和每个附件的 SHA-256。
+2. 先用新版本实拍界面，按[界面与排版](#界面与排版)重新生成随包手册。图型库截图中包含版本号。使用新目录打包，构建过程替换 Rust 诊断中的本机目录，强制重新安装当前 Python 项目，再对照源码核实打包文件。按上文[录制软件演示](#录制软件演示)验证最终发行包，再运行 `python scripts/build_design_guide.py --check`。检查样例回读、对比包复算和每个附件的 SHA-256。
 3. 推送经复核的提交，检查远端 CI。对通过验证的提交创建带 `v` 前缀的标签并推送。先建立草稿，上传软件、演示、示例、手册和 `SHA256SUMS.txt`，按文件名、长度与摘要逐一核对。
 4. 发布后从公开入口复查首页图片、下载链接和标签对应的提交。保留已发布的文件和摘要，后续修订用新的维护版。
 

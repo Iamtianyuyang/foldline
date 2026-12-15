@@ -5,10 +5,10 @@ use crate::{
     workspace::{DATA, EXPORTS, Options, Workspace},
 };
 use rmcp::{
-    ServiceExt,
+    ServerHandler, ServiceExt,
     handler::server::wrapper::Parameters,
-    model::{CallToolResult, ContentBlock},
-    tool, tool_router,
+    model::{CallToolResult, ContentBlock, Implementation, ServerCapabilities, ServerConfig},
+    tool, tool_handler, tool_router,
 };
 use schemars::JsonSchema;
 use serde::Deserialize;
@@ -62,7 +62,19 @@ fn result(r: StudioResult<Value>) -> CallToolResult {
         }
     }
 }
-#[tool_router(server_handler)]
+
+#[tool_handler]
+impl ServerHandler for Server {
+    fn get_info(&self) -> ServerConfig {
+        // The default identifies the SDK. Keep the public patch number's leading zeros.
+        let identity = Implementation::new(env!("CARGO_PKG_NAME"), crate::release_version())
+            .with_title("层迹 Foldline");
+        ServerConfig::new(ServerCapabilities::builder().enable_tools().build())
+            .with_server_info(identity)
+    }
+}
+
+#[tool_router]
 impl Server {
     #[tool(
         description = "Find executable geophysical publication figure types by research topic. Use describe_figure before supplying data."

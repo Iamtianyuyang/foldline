@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "geophysics-forward-plotting"
-version = "0.2.0"
-description = "Scientific renderer and Agent Skills for the GFP Studio Rust geophysics workbench and MCP server"
+version = "0.2.1"
+description = "Scientific renderer and Agent Skills for Foldline, the GFP Studio geophysics workbench and MCP server"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { file = "LICENSE" }
@@ -49,6 +49,7 @@ dev = [
 gfp = "geophysics_forward_plotting.cli.main:app"
 
 [project.urls]
+"Repository" = "https://github.com/Iamtianyuyang/foldline"
 "CIGVis Repository" = "https://github.com/JintaoLee-Roger/cigvis"
 "CIGVis Gallery" = "https://cigvis.readthedocs.io/en/latest/gallery/index.html"
 

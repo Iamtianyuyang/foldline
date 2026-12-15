@@ -10,7 +10,7 @@
 
 本程序只在本机监听，绘图不需要联网。首次启动可能需要构建字体缓存。
 若端口已占用，在解压目录打开 PowerShell，执行 .\gfp-studio.exe serve --port 8766 --open
-自检用 .\gfp-studio.exe doctor
+查看版本用 .\gfp-studio.exe --version，自检用 .\gfp-studio.exe doctor
 合成对比样例用 .\gfp-studio.exe render .\comparison.json
 指定数据目录用 .\gfp-studio.exe --workspace D:\Research\MyPaper serve --open
 

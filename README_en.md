@@ -1,10 +1,10 @@
-# GFP Studio · Foldline
+# Foldline · Geophysical figures and method comparisons
 
-GFP Studio is a local workbench for publication figures and reproducible comparisons in geophysics. The [Chinese project home](README.md) includes two recorded workflows and screenshots from the running app. The interface and the primary manuals are in Chinese. The current source opens the Foldline (层迹) editor on a synthetic shot gather. The v0.2.0 download and video below show the earlier gallery-first version.
+Foldline (层迹) is a local workbench for publication figures and reproducible comparisons in geophysics. It ships as GFP Studio. The [Chinese project home](README.md) includes two recorded workflows and screenshots from the running app. The interface and the primary manuals are in Chinese.
 
-[Download GFP Studio for Windows x64](https://github.com/Iamtianyuyang/geophysics-forward-plotting/releases/download/v0.2.0/GFP-Studio-0.2.0-windows-x64.zip) · [Watch the 36-second demo](https://github.com/Iamtianyuyang/geophysics-forward-plotting/releases/download/v0.2.0/GFP-Studio-0.2.0-demo.mp4) · [Release notes](https://github.com/Iamtianyuyang/geophysics-forward-plotting/releases/tag/v0.2.0)
+[Download v0.2.0001 for Windows x64](https://github.com/Iamtianyuyang/foldline/releases/download/v0.2.0001/GFP-Studio-0.2.0001-windows-x64.zip) · [SHA-256 checksums](https://github.com/Iamtianyuyang/foldline/releases/download/v0.2.0001/SHA256SUMS.txt) · [Watch the demo](https://github.com/Iamtianyuyang/foldline/releases/download/v0.2.0001/GFP-Studio-0.2.0001-demo.mp4) · [Release notes](https://github.com/Iamtianyuyang/foldline/releases/tag/v0.2.0001)
 
-Extract the full ZIP to a writable folder, keep `runtime` next to `gfp-studio.exe` and double-click the executable. A local browser window opens. Press Ctrl+C in the server window to stop it.
+Extract the full ZIP to a writable folder, keep `runtime` next to `gfp-studio.exe` and double-click the executable. The editor opens a synthetic shot gather in your browser. Change the colormap or paper width in the right panel, or press `/` to search the figure gallery. Press Ctrl+C in the server window to stop the app.
 
 | Task | Reference |
 |---|---|

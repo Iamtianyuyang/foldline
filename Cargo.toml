@@ -1,10 +1,11 @@
 [package]
 name = "gfp-studio"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2024"
 rust-version = "1.88"
 license = "MIT"
-description = "Local geophysical figure workbench and MCP server"
+description = "Foldline, a local geophysical figure workbench and MCP server"
+repository = "https://github.com/Iamtianyuyang/foldline"
 
 [[bin]]
 name = "gfp-studio"

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import hashlib
 import os
 import re
 from pathlib import Path
@@ -90,14 +91,16 @@ def verify_page(page, roles):
 def verify_pdf(path):
     reader = PdfReader(path)
     assert len(reader.pages) == len(PAGES)
-    all_text = []
+    contents = {}
     for name, page in zip(PAGES, reader.pages, strict=True):
         assert abs(float(page.mediabox.width) - 595.28) < 1.2, name
         assert abs(float(page.mediabox.height) - 841.89) < 1.2, name
         text = page.extract_text()
         assert len(text) > 210 and "GFP Studio" in text, name
-        all_text.append("".join(text.split()))
-    return all_text
+        # A version string in a screenshot is invisible to PDF text extraction.
+        images = tuple(hashlib.sha256(image.data).digest() for image in page.images)
+        contents[name] = ("".join(text.split()), images)
+    return contents
 
 
 def main():
@@ -123,7 +126,7 @@ def main():
         page.pdf(
             path=staged, prefer_css_page_size=True, print_background=True, tagged=True, outline=True
         )
-        new_text = verify_pdf(staged)
+        current = verify_pdf(staged)
         if args.standalone:
             offline = Path(scratch) / STANDALONE.name
             offline.write_text(standalone_html(), encoding="utf-8", newline="\n")
@@ -138,8 +141,14 @@ def main():
                 width
             )
         browser.close()
-        if (args.check or args.standalone) and new_text != verify_pdf(PDF):
-            raise ValueError("Stale guide text. Run python scripts/build_design_guide.py")
+        if args.check or args.standalone:
+            saved = verify_pdf(PDF)
+            stale = [name for name in PAGES if current[name] != saved[name]]
+            if stale:
+                raise ValueError(
+                    f"Stale guide text or images on {', '.join(stale)}. "
+                    "Run python scripts/build_design_guide.py"
+                )
         if args.standalone:
             if args.check:
                 if offline.read_bytes() != STANDALONE.read_bytes():

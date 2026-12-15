@@ -280,7 +280,12 @@ async def mcp_checks(status, client):
 
     params = StdioServerParameters(**status["mcp"]["mcpServers"]["gfp-studio"])
     async with stdio_client(params) as pipes, ClientSession(*pipes) as session:
-        await session.initialize()
+        hello = await session.initialize()
+        identity = hello.serverInfo
+        assert identity.name == "gfp-studio" and identity.title == "层迹 Foldline", identity
+        assert identity.version == status["engine"]["gfp"], identity
+        assert hello.capabilities.tools is not None
+        print(f"MCP server: {identity.name} {identity.version} ({identity.title})")
         names = {tool.name for tool in (await session.list_tools()).tools}
         expected = {
             "list_figures",

@@ -2,12 +2,12 @@
   "command": "python scripts/verify_studio.py --browser --captures docs/screenshots",
   "chromium": "155.0.8059.12",
   "data": "工作台合成示例",
-  "ui_and_scenario_sha256": "f8a55356b7e288ca1478f05fbe772494cf38d63ce998ebba1b62026671187ff7",
+  "ui_and_scenario_sha256": "b663b6fdede08e05f8f9f8b95efe59a46f76a2d6c679d97e80e58dbf00d1e37b",
   "files": {
     "gallery.png": {
       "width": 1440,
       "height": 900,
-      "sha256": "3ca3e081f2f1aa641563df4f0472ffa791ec6665cfa072454ce0ed605f7cf44f"
+      "sha256": "efddc5758fee00224b87c0ae7b3f45ff4bafac258db6fef16450dddc5b4d4358"
     },
     "comparison.png": {
       "width": 1440,
@@ -22,7 +22,7 @@
     "profile.png": {
       "width": 1440,
       "height": 900,
-      "sha256": "91ca417093ccb6a003eecaacb20a0c15376996e9f5c04030f1fb314aa71557bb"
+      "sha256": "83d3c4bbd9408b085284a1c6f4e52bf41b85275621fea201e913ba02e9680209"
     },
     "workbench.png": {
       "width": 1440,

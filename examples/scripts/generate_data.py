@@ -13,7 +13,7 @@
   - pml_freq=f0（PML 优化频率）
 
 运行
-  cd geophysics-forward-plotting
+  cd foldline
   python examples/scripts/generate_data.py
 """
 

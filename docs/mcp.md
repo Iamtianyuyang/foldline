@@ -1,4 +1,4 @@
-# 在 MCP 客户端使用 GFP Studio
+# 在 MCP 客户端使用层迹 Foldline
 
 ## 连接
 
@@ -18,6 +18,8 @@
 ```
 
 stdio 进程由客户端启动，不要求 Web 服务在线。若需要共享导出记录，两者必须指定同一工作区。每个进程有独立的绘图队列。标准输出用于协议通信，诊断信息写入标准错误。
+
+连接后可用 `initialize` 响应的 `serverInfo` 核对启动的程序。`name` 为 `gfp-studio`，`title` 为“层迹 Foldline”，`version` 与 `gfp-studio --version` 显示的公开版本一致，保留更新号的前导零。
 
 ## 八个工具
 

@@ -2,13 +2,13 @@
 
 ## Windows 免安装包
 
-将完整 ZIP 解压到可写目录。保留程序旁的 `runtime` 目录，双击 `gfp-studio.exe` 即可。第一次运行可能需要建立字体缓存。关闭网页不会停止服务，在服务窗口按 Ctrl+C 退出。
+从[项目首页](../README.md#启动工作台)下载 Windows x64 免安装包。将整个 ZIP 解压到可写的新目录，保留程序旁的 `runtime` 目录。双击 `gfp-studio.exe`，层迹 Foldline 会打开一张合成单炮记录。第一次运行可能需要建立字体缓存。关闭网页不会停止服务，在服务窗口按 Ctrl+C 退出。
 
 在解压目录的 PowerShell 内执行 `.\gfp-studio.exe doctor`，核对 `root` 和 `python`。若默认端口被占用，可运行 `.\gfp-studio.exe serve --port 8766 --open`。包内示例、数据保管和重绘见[工作台手册](studio.md)。单独复制 Rust 可执行文件不会复制解释器和绘图依赖。
 
 ## 工作台源码
 
-按[首页启动步骤](../README.md#启动工作台)运行当前源码中的层迹 Foldline 界面。GFP Studio 的可执行文件名仍为 `gfp-studio`。已发布包的界面以对应版本随附的手册为准。
+从 [foldline 仓库](https://github.com/Iamtianyuyang/foldline)获取源码，按[首页启动步骤](../README.md#启动工作台)构建并运行。发行包沿用 GFP Studio 名称，可执行文件名为 `gfp-studio`。
 
 浏览器资源由 Rust 提供，无需 Node.js。只使用支持兼容渲染的静态二维功能时，可从同步命令去掉 `--extra cigvis`。修改内嵌资源或更新目录后重新构建。要同时运行测试、图谱和打包工具，请直接创建[开发环境](engineering.md#工作站开发环境)。
 

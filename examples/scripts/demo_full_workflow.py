@@ -6,7 +6,7 @@
   python examples/scripts/generate_data.py   # 生成 deepwave + 伪谱法数据
 
 运行
-  cd geophysics-forward-plotting
+  cd foldline
   python examples/scripts/demo_full_workflow.py
 
 产出 examples/outputs/forward/*.png（7 张论文级图件）
