@@ -1,13 +1,14 @@
-import { $,api,esc,fmt,icon,main,option,state,toast,button,showDialog } from './ui.js';
+import { $,api,esc,fmt,icon,main,option,state,toast,button,showDialog,commands,edits,head } from './ui.js';
 import {inputHint} from './gallery.js';
 import {uploadDialog,exportDone} from './records.js';
 import {viewer} from './viewer.js';
+import {changes, inspector, paletteField, paintScale, printControls, formatSummary} from './inspector.js';
 
 const mapSelect=(key,label,values,current)=>`<label>${label}
   <select name="${key}" id="${key}">${values.map(([v,name])=>option(v,name,v===current)).join('')}</select></label>`;
 const num=(key,label,n,min,max,step='any')=>`<label>${label}<input type="number" name="${key}" step="${step}" min="${min}" max="${max}" value="${n??''}" required></label>`;
 const utility=(id,svg,label)=>`<button type="button" class="icon-btn" id="${id}" title="${label}" aria-label="${label}">${icon(svg,17)}</button>`;
-const heading=(symbol,title)=>`<h2>${icon(symbol,17)}${title}</h2>`;
+const heading=title=>`<h2>${title}</h2>`;
 
 // Drafts only live in this tab. Switching to the data library never loses edits.
 const drafts=new Map();
@@ -71,7 +72,7 @@ export function editor(spec,saved,initial){
     const s=cfg.sampling;
     const fieldOptions=[['amplitude','振幅 (a.u.)'],['pressure','压力 (Pa)']];
     if(pair)fieldOptions.push(['velocity','速度 (m/s)']);
-    return `<section>${heading('tune','物理坐标')}
+    return `<section>${heading('物理坐标')}
       ${isDemo()?`<p class="note">${map?'北向 × 东向':temporal?'时间 × 距离':'深度 × 距离'}，间距 Δx = ${s.dx} km，${map?'Δy':temporal?'Δt':'Δz'} = ${s.dy} ${temporal?'s':'km'}。原点 (${s.x0}, ${s.y0})。</p>`:`
       ${pair?mapSelect('vertical','纵轴',[['depth','深度 (km)'],['time','时间 (s)']],cfg.vertical):''}
       ${(pair||['shot_record','wavefield_snapshot','seismic_section'].includes(key))?mapSelect('field','输入物理量',fieldOptions,cfg.field):''}
@@ -88,8 +89,11 @@ export function editor(spec,saved,initial){
     const palettes=[...new Set([defaultPalette(),...available,...available.map(v=>v.endsWith('_r')?v.slice(0,-2):v+'_r')])];
     const wide=comparison||['well_logs','impedance','performance'].includes(key);
     const widths=wide?[[7,'双栏 · 7″']]:[[3.5,'单栏 · 3.5″'],[5.5,'1.5 栏 · 5.5″'],[7,'双栏 · 7″']];
-    $('#settings').innerHTML=`
-    <section>${heading('data','数据来源')}
+    const previous = document.activeElement?.name;
+    const y = form.scrollTop;
+    form.innerHTML=`
+    <div role="tabpanel" id="pane-data" aria-labelledby="tab-data">
+    <section>${heading('数据来源')}
       <div class="segmented source">${['demo','data'].map((v,i)=>`<button type="button" data-source="${v}" aria-pressed="${cfg.source===v}">${i?'我的数据':'合成示例'}</button>`).join('')}</div>
       ${sources()}
       ${comparison?`<div class="actions">
@@ -99,7 +103,8 @@ export function editor(spec,saved,initial){
       ${spec.note?`<p class="note">${esc(spec.note)}</p>`:''}
     </section>
     ${physical()}
-    ${pair?`<section>${heading('compare','分析范围')}
+    </div>
+    ${pair?`<div role="tabpanel" id="pane-analysis" aria-labelledby="tab-analysis"><section>${heading('分析范围')}
       ${comparison?mapSelect('residuals','附加残差图',[['','不附加'],['signed','有符号误差'],['absolute','绝对误差'],['relative','相对误差']],cfg.residuals??''):''}
       ${cfg.residuals?`<p class="note">每幅与首图对比，组图使用独立的全局色限。${cfg.residuals==='relative'?'相对误差为 (P − R) / max(|R|, 1e−10)。':''}</p>`:''}
       <label class="inline"><input type="checkbox" name="roi" ${cfg.region?'checked':''}>按物理坐标裁剪</label>
@@ -108,49 +113,102 @@ export function editor(spec,saved,initial){
       <label class="inline profile"><input type="checkbox" name="profile" ${cfg.profile_at!=null?'checked':''}>提取横向曲线与残差</label>
       ${cfg.profile_at!=null?num('profile_at',cfg.vertical==='time'?'取线时刻 (s)':'取线深度 (km)',cfg.profile_at,-1e8,1e8):''}
       <p class="note">位置取最近的采样中心，曲线与数值表随图件导出。</p>
-    </section>`:''}
-    <section>${heading('palette','图件样式')}
-      <label>图题<input type="text" name="title" maxlength="80" value="${esc(cfg.title)}" placeholder="留空则不显示"></label>
-      ${spec.palette?mapSelect('palette',signed()?'色图 · 对称色限':'色图',palettes.map(v=>[v,v]),cfg.palette):''}
-      ${grid&&spec.palette?`<label class="inline"><input type="checkbox" name="fixed" ${cfg.clim?'checked':''}>锁定主图色限</label>`:''}
-      ${cfg.clim?(signed()
-        ?num('limit','绝对上限（正负对称）',cfg.clim[1],0,1e80)
-        :`<div class="pair">${num('min','色限下界',cfg.clim[0],-1e80,1e80)}${num('max','色限上界',cfg.clim[1],-1e80,1e80)}</div>`):''}
-      ${clip&&!cfg.clim?num('percentile',signed()?'绝对值截幅百分位 (%)':'上百分位 (%) · 下限取补数',cfg.percentile,90,100):''}
-      <div class="pair">${mapSelect('width','版面宽度',widths,cfg.width)}
-        ${mapSelect('dpi','分辨率',[[300,'300 dpi'],[450,'450 dpi'],[600,'600 dpi']],cfg.dpi)}</div>
-      <p class="note">默认导出 PNG、PDF 和复现参数</p>
-      <label class="inline"><input name="svg" type="checkbox" ${cfg.svg?'checked':''}>同时导出 SVG</label>
-    </section>`;
+    </section></div>`:''}
+    <div role="tabpanel" id="pane-style" aria-labelledby="tab-style">
+      <section>
+        <h2>图件样式</h2>
+        <label>图题<input type="text" name="title" maxlength="80" value="${esc(cfg.title)}" placeholder="留空则不显示"></label>
+        ${spec.palette?paletteField(palettes,cfg.palette,signed()):''}
+        ${clip&&!cfg.clim?`<div class="clip-field">
+          <label for="percentile">${signed()?'绝对值截幅':'上百分位'} <span>%</span></label>
+          <div class="clip-row">
+            <input id="clip-slider" type="range" min="90" max="100" step="0.1" value="${cfg.percentile}" aria-label="截幅百分位">
+            <input type="number" id="percentile" name="percentile" min="90" max="100" step="any" value="${cfg.percentile}" required>
+          </div>
+          ${signed()?'':'<p class="note">下限取补数。</p>'}</div>`:''}
+        ${grid&&spec.palette?`<label class="inline"><input type="checkbox" name="fixed" role="switch" ${cfg.clim?'checked':''}>锁定主图色限</label>`:''}
+        ${cfg.clim?(signed()
+          ?num('limit','绝对上限（正负对称）',cfg.clim[1],0,1e80)
+          :`<div class="pair">${num('min','色限下界',cfg.clim[0],-1e80,1e80)}${num('max','色限上界',cfg.clim[1],-1e80,1e80)}</div>`):''}
+      </section>
+      ${printControls(cfg,widths)}
+    </div>`;
+    tabs.restore();
+    paintScale(form);
+    form.scrollTop=y;
+    if(previous)form.querySelector(`[name="${CSS.escape(previous)}"]`)?.focus({preventScroll:true});
+    $('#source-name').textContent=isDemo()?'合成示例':'导入数据';
   }
   main.className='editor';
-  main.innerHTML=`<div class="plot-header"><a class="icon-btn" href="#gallery" aria-label="返回图型库">${icon('back',20)}</a>
-    <h1>${spec.name}</h1><span class="plot-en">${spec.en}</span>
-    <div class="actions">${utility('reset','refresh','重置为合成示例')}${button('export','download','导出图件',true)}</div></div>
-    <div class="desk"><div id="drawing">
-      <div class="paperbar"><strong id="status" role="status"></strong>
-        <div class="zoom">${utility('zoomout','minus','缩小')}<button id="percent" title="实际显示比例">100%</button>${utility('zoomin','plus','放大')}
-        <span></span>${utility('fit','size','适应窗口')}${utility('expand','gallery','专注预览')}</div></div>
-      <div id="canvas"><div id="paper" hidden><img alt="${spec.name}预览" draggable="false"></div><div id="overlay" hidden></div>
-      <output id="readout"></output></div>
-      <div id="audit"></div>
-    </div>
-    <form id="settings" aria-label="绘图设置"></form></div>`;
-  controls();
+  head.innerHTML=`<div class="plot-header"><h1>${esc(spec.name)}</h1><span id="source-name"></span></div>`;
+  edits.innerHTML=utility('undo','undo','撤销')+utility('redo','redo','重做');
+  commands.innerHTML=utility('panel-toggle','panel','收起设置')+
+    `<button class="btn primary" id="export" type="button" aria-label="导出图件" disabled>${icon('save',17)}<span>导出图件</span></button>`;
+  $('#panel-toggle').setAttribute('aria-controls','inspector');
+  main.innerHTML=`<div class="desk">
+    <section id="drawing" aria-label="图件预览">
+      <div id="canvas" aria-busy="true"><div id="paper" hidden><img alt="${esc(spec.name)}预览" draggable="false"></div>
+        <div id="overlay" hidden></div><output id="readout"></output></div>
+      <div id="extras" aria-label="附加图件"></div>
+      <div class="paperbar">
+        <div id="summary"></div>
+        <div class="zoom">
+          ${utility('zoomout','minus','缩小')}<button id="percent" title="重置缩放" aria-label="重置缩放">100%</button>${utility('zoomin','plus','放大')}
+          <span></span>${utility('fit','fit','适应窗口')}${utility('expand','expand','专注预览')}</div>
+        <span id="status" role="status">正在生成预览…</span>
+      </div>
+      <div id="audit" hidden></div>
+    </section>
+    <aside id="inspector" aria-label="图件检查器">
+      <div id="sections" role="tablist" aria-label="设置分区"></div>
+      <form id="settings" aria-label="绘图设置"></form>
+      <div class="inspector-foot">${button('reset','refresh','恢复合成示例')}</div>
+    </aside></div>`;
   const form=$('#settings'), display=viewer(life.signal),overlay=$('#overlay'),status=$('#status'),save=$('#export');
-  let centres,lastRange;
+  const tabs=inspector(pair,initial||!isDemo()?'data':pair?'analysis':'style');
+  const correct=changes(
+    ()=>({value:structuredClone(cfg),page:tabs.active}),
+    snapshot=>{
+      cfg=snapshot.value;
+      centres=lastRange=null;
+      controls();tabs.select(snapshot.page);tabs.setOpen(true);update(30);
+    },
+    life.signal
+  );
+  controls();
+  let centres,lastRange,dimensions='';
+  const canvas=$('#canvas'),paper=$('#paper');
+  const sourceKey=()=>JSON.stringify([cfg.source,...cfg.datasets]);
+  let currentSource=sourceKey();
+  const clearResults=()=>{
+    paper.hidden=true;
+    $('#audit').hidden=true;
+    for(const id of ['audit','summary','extras'])$('#'+id).replaceChildren();
+    $('#readout').textContent='';
+  };
+  // The bundled frame is ONLY the untouched shot demo. Its controls stay locked
+  // for export until the worker supplies a matching preview and review.
+  if(key==='shot_record' && !saved && !initial && !drafts.has(key)){
+    paper.dataset.opening='';
+    $('#paper img').src='/assets/opening.webp';
+    paper.hidden=false;
+  }
+  function stamp(){
+    status.textContent=dimensions+' · '+cfg.dpi+' dpi';
+  }
   function showError(message){
     overlay.hidden=false;
     overlay.textContent=message;
-    $('#paper').hidden=true;$('#audit').innerHTML='';
+    clearResults();
+    canvas.setAttribute('aria-busy','false');
     save.disabled=true;status.textContent='等待输入';
-    $('#readout').textContent='';
   }
   async function draw(v){
     preview=new AbortController();
     try{
       const result=await api('preview','POST',cfg,{},preview.signal);
       if(v!==version)return;
+      delete paper.dataset.opening;
       display('data:image/png;base64,'+result.image,result.report);
       centres=result.report.metadata.grid_centres;
       lastRange=result.report.axes[0]?.clim;
@@ -160,7 +218,7 @@ export function editor(spec,saved,initial){
         link.className='link';
         link.textContent='查看残差图';
         link.onclick=()=>showDialog('残差对比',`<img class="profile-preview" alt="残差对比图" src="data:image/png;base64,${result.residual_image}"><p>基准为 ${esc(meta.metadata.reference)}。${esc(meta.metadata.formula)}，色限 [${meta.axes[0].clim.map(fmt).join(', ')}]。</p>`,true);
-        $('.audit-title').insertBefore(link,$('#details'));
+        $('#extras').append(link);
       }
       if(result.profile_image){
         const meta=result.report.metadata.profile;
@@ -168,21 +226,49 @@ export function editor(spec,saved,initial){
         link.className='link';
         link.textContent='查看曲线 · '+fmt(meta.actual)+' '+meta.unit;
         link.onclick=()=>showDialog('横向曲线与残差',`<img class="profile-preview" alt="对比曲线图" src="data:image/png;base64,${result.profile_image}"><p>取样位置 ${fmt(meta.actual)} ${meta.unit}，虚线标记对应位置。完整数据随图件导出。</p>`,true);
-        $('.audit-title').insertBefore(link,$('#details'));
+        $('#extras').append(link);
       }
-      status.textContent=(isDemo()?'合成示例':'导入数据')+' · '+result.report.figure_size.map(x=>+x.toFixed(2)).join(' × ')+' in';
+      dimensions=result.report.figure_size.map(x=>+x.toFixed(2)).join(' × ')+' in';
+      stamp();
+      canvas.setAttribute('aria-busy','false');
+      $('#extras').inert=false;
+      $('#summary').inert=false;
+      $('#audit').inert=false;
       save.disabled=false;overlay.hidden=true;
     }catch(e){if(v===version)showError(e.message)}
   }
   function update(delay=260){
     const v=++version;
     clearTimeout(timer);preview?.abort();save.disabled=true;
+    // Never put a new source label above results computed from other files.
+    // All entry points, including reset and undo, must invalidate together.
+    const nextSource=sourceKey();
+    if(nextSource!==currentSource){
+      currentSource=nextSource;
+      centres=lastRange=null;
+      clearResults();
+      $('#fit').click();
+    }
+    if(v>1 && paper.hasAttribute('data-opening')){
+      delete paper.dataset.opening;
+      paper.hidden=true;
+    }
+    $('#readout').textContent='';
+    for(const tab of document.querySelectorAll('#sections [data-invalid]'))delete tab.dataset.invalid;
     if(!form.checkValidity()||cfg.datasets.some(id=>!dataset(id))){
       const invalid=form.querySelector(':invalid');
+      if(invalid){
+        const page=invalid.closest('[role=tabpanel]')?.id.slice(5);
+        if(page)$('#tab-'+page).dataset.invalid='true';
+      }
       showError(invalid?.tagName==='SELECT'?'请选择每一份输入数据，或从本机导入。':'请填写完整、有效的参数后查看预览。');
       return;
     }
     status.textContent='正在生成预览…';
+    canvas.setAttribute('aria-busy','true');
+    $('#extras').inert=true;
+    $('#summary').inert=true;
+    $('#audit').inert=true;
     overlay.hidden=true;
     timer=setTimeout(()=>draw(v),delay);
   }
@@ -190,6 +276,12 @@ export function editor(spec,saved,initial){
   form.onsubmit=e=>e.preventDefault();
   form.oninput=e=>{
     const input=e.target,k=input.name;
+    correct(input);
+    if(input.id==='clip-slider'){
+      cfg.percentile=input.valueAsNumber;
+      form.elements.percentile.value=cfg.percentile;
+      paintScale(form);update();return;
+    }
     const v=input.type==='number'?(input.value===''?null:Number(input.value)):input.type==='checkbox'?input.checked:input.value;
     if(k==='fixed'){
       cfg.clim=v?(lastRange?.map(n=>Number(n.toPrecision(12)))??[null,null]):null;rebuild();return;
@@ -212,7 +304,12 @@ export function editor(spec,saved,initial){
     if(['field','error_mode'].includes(k)){
       cfg.clim=null;lastRange=null;cfg.palette=defaultPalette();cfg.percentile=signed()?99:100;rebuild();return;
     }
-    if(k==='svg'||k==='dpi')return;
+    if(k==='palette'||k==='percentile')paintScale(form);
+    if(k==='svg'||k==='dpi'){
+      $('#formats').textContent=formatSummary(cfg);
+      if(!save.disabled)stamp();
+      return;
+    }
     update();
   };
   form.onclick=e=>{
@@ -220,26 +317,36 @@ export function editor(spec,saved,initial){
     if(!b)return;
     if(b.dataset.source){
       if(b.dataset.source===cfg.source)return;
-      centres=lastRange=null;setSource(b.dataset.source);rebuild();
+      correct();setSource(b.dataset.source);rebuild();
+      $('[data-source="'+cfg.source+'"]',form).focus({preventScroll:true});
+    }else if(b.id==='reverse'){
+      correct();
+      cfg.palette=cfg.palette.endsWith('_r')?cfg.palette.slice(0,-2):cfg.palette+'_r';
+      $('#palette').value=cfg.palette;
+      paintScale(form);update(50);
     }else if(b.dataset.import!=null){
-      uploadDialog(d=>{if(!life.signal.aborted){selected(+b.dataset.import,d.id);rebuild()}},spec);
+      uploadDialog(d=>{if(!life.signal.aborted){correct();selected(+b.dataset.import,d.id);rebuild()}},spec);
     }else if(b.id==='add'){
-      cfg.methods.push('Method '+String.fromCharCode(64+cfg.methods.length));
+      correct();cfg.methods.push('Method '+String.fromCharCode(64+cfg.methods.length));
       if(!isDemo())cfg.datasets.push('');rebuild();
     }else if(b.id==='remove-panel'){
-      cfg.methods.pop();if(!isDemo())cfg.datasets.pop();rebuild();
+      correct();cfg.methods.pop();if(!isDemo())cfg.datasets.pop();rebuild();
     }
   };
-  $('#reset').onclick=()=>{if(!exporting){cfg=demo();centres=lastRange=null;rebuild();$('#fit').click()}};
+  $('#reset').onclick=()=>{if(!exporting){correct();cfg=demo();centres=lastRange=null;rebuild();$('#fit').click()}};
   save.onclick=async()=>{
     if(exporting||save.disabled)return;
-    exporting=true;save.disabled=true;save.textContent='正在导出…';form.inert=true;
+    exporting=true;save.disabled=true;$('span',save).textContent='正在导出…';form.inert=true;
+    $('#reset').disabled=true;edits.inert=true;
     try{
       const row=await api('exports','POST',cfg);
       if(!life.signal.aborted)exportDone(row);else toast('图件已保存至导出记录');
     }catch(e){toast(e.message)}
-    finally{exporting=false;save.disabled=false;save.innerHTML=icon('download',17)+'导出图件';form.inert=false}
+    finally{
+      exporting=false;save.disabled=false;$('span',save).textContent='导出图件';form.inert=false;
+      if(!life.signal.aborted){$('#reset').disabled=false;edits.inert=false}
+    }
   };
   update(0);
-  return ()=>{drafts.set(key,structuredClone(cfg));version++;clearTimeout(timer);preview?.abort();life.abort()};
+  return ()=>{drafts.set(key,structuredClone(cfg));edits.inert=false;version++;clearTimeout(timer);preview?.abort();life.abort()};
 }

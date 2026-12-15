@@ -160,6 +160,12 @@ def make_task(spec, cfg):
     )
 
 
+# Screen previews need enough detail for the large canvas and its focus mode.
+# Keep archive previews and the axes measurement pass at their original density.
+SCREEN_DPI = 240
+PREVIEW_DPI = 150
+
+
 def review_and_measure(task, result, spec):
     fig = result.figure
     if fig.get_layout_engine() is None:
@@ -168,7 +174,7 @@ def review_and_measure(task, result, spec):
         text.set_fontfamily(fonts())
     # Input titles and method names stay plain text. Only renderer-generated
     # numeric log ticks can contain Matplotlib's exponent markup.
-    fig.set_dpi(150)
+    fig.set_dpi(PREVIEW_DPI)
     for ax in fig.axes:
         for axis in (ax.xaxis, ax.yaxis):
             if axis.get_scale() == "log":

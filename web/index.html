@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>GFP Studio · 地球物理科研绘图</title>
+  <title>层迹 Foldline · 地球物理科研绘图</title>
   <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/tokens.css">
   <link rel="stylesheet" href="/assets/studio.css">
@@ -14,13 +14,20 @@
 <body>
   <a href="#content" class="skip">跳到主内容</a>
   <header id="top">
-    <a class="logo" href="#gallery"><img width="36" height="36" src="/assets/porcelain.png" alt="">GFP Studio</a>
+    <div class="brand-area">
+      <a class="logo" href="#plot" title="层迹 Foldline · 绘图工作台" aria-label="层迹 Foldline 绘图工作台"><img width="36" height="36" src="/assets/porcelain.png" alt=""><span lang="en">Foldline</span></a>
+      <div id="edits"></div>
+    </div>
+    <div id="document-head"></div>
+    <div id="commands"></div>
+  </header>
+  <div id="dock">
     <nav aria-label="主导航" id="nav"></nav>
     <div class="connections">
-      <button id="mcp" class="btn" title="连接 MCP">MCP 配置</button>
-      <button id="help" class="icon-btn" title="使用说明" aria-label="使用说明"></button>
+      <button id="mcp" title="MCP 配置" aria-label="MCP 配置">MCP</button>
+      <button id="help" title="使用说明" aria-label="使用说明">帮助</button>
     </div>
-  </header>
+  </div>
   <main id="content" tabindex="-1"><p class="busy">正在载入科研图型…</p></main>
   <dialog id="modal" aria-labelledby="modal-title"></dialog>
   <div id="notices" aria-live="polite" aria-atomic="true"></div>

@@ -3,15 +3,67 @@
 from __future__ import annotations
 
 import argparse
+import ctypes
 import json
 import os
+import struct
 import subprocess
 import sys
 import tempfile
 import zipfile
 from pathlib import Path
 
-from package_windows import ROOT, sha256
+from package_windows import ICON, ICON_ID, ROOT, sha256
+
+
+def verify_icon(exe: Path, source: Path = ICON) -> None:
+    """Read the actual Windows icon group without executing the binary."""
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    pointer = ctypes.c_void_p
+    kernel.LoadLibraryExW.argtypes = [ctypes.c_wchar_p, pointer, ctypes.c_uint32]
+    kernel.LoadLibraryExW.restype = pointer
+    kernel.FindResourceW.argtypes = [pointer, pointer, pointer]
+    kernel.FindResourceW.restype = pointer
+    kernel.SizeofResource.argtypes = [pointer, pointer]
+    kernel.SizeofResource.restype = ctypes.c_uint32
+    kernel.LoadResource.argtypes = [pointer, pointer]
+    kernel.LoadResource.restype = pointer
+    kernel.LockResource.argtypes = [pointer]
+    kernel.LockResource.restype = pointer
+    kernel.FreeLibrary.argtypes = [pointer]
+
+    module = kernel.LoadLibraryExW(str(exe.resolve()), None, 0x02)  # LOAD_LIBRARY_AS_DATAFILE
+    if not module:
+        raise ctypes.WinError(ctypes.get_last_error())
+
+    def resource(kind: int, number: int) -> bytes:
+        entry = kernel.FindResourceW(module, number, kind)
+        if not entry:
+            raise ValueError(f"缺少图标资源 {kind}/{number}")
+        length = kernel.SizeofResource(module, entry)
+        data = kernel.LockResource(kernel.LoadResource(module, entry))
+        if not data or not length:
+            raise ctypes.WinError(ctypes.get_last_error())
+        return ctypes.string_at(data, length)
+
+    try:
+        icon = source.read_bytes()
+        group = resource(14, ICON_ID)  # RT_GROUP_ICON
+        sizes = (16, 24, 32, 48, 64, 128, 256)
+        header = struct.pack("<HHH", 0, 1, len(sizes))
+        if group[:6] != header or icon[:6] != header:
+            raise ValueError("应用图标的类型或图像数量不匹配")
+        for i, size in enumerate(sizes):
+            # An ICO's 32-bit image offset becomes a 16-bit RT_ICON resource ID.
+            descriptor, offset = struct.unpack_from("<12sI", icon, 6 + 16 * i)
+            embedded, number = struct.unpack_from("<12sH", group, 6 + 14 * i)
+            if embedded != descriptor or descriptor[:2] != bytes([size % 256] * 2):
+                raise ValueError(f"图标目录与原稿不符，尺寸 {size} px")
+            length = int.from_bytes(descriptor[8:12], "little")
+            if resource(3, number) != icon[offset : offset + length]:  # RT_ICON
+                raise ValueError(f"图标内容与原稿不符，尺寸 {size} px")
+    finally:
+        kernel.FreeLibrary(module)
 
 
 def main():
@@ -19,6 +71,7 @@ def main():
     parser.add_argument("archive", type=Path)
     parser.add_argument("--all", action="store_true")
     parser.add_argument("--browser", action="store_true")
+    parser.add_argument("--check-icon", action="store_true", help="逐尺寸核对程序内嵌的白瓷图标")
     parser.add_argument("--captures", type=Path, help="Capture documentation from the unpacked app")
     args = parser.parse_args()
     archive = args.archive.resolve()
@@ -33,6 +86,9 @@ def main():
                 assert path.is_relative_to(folder) and ".gfp" not in path.parts
             z.extractall(parent)
         exe = folder / "gfp-studio.exe"
+        if args.check_icon:
+            verify_icon(exe)
+            print("Foldline icon verified at all seven sizes", flush=True)
         env = os.environ.copy()
         for key in ("GFP_PYTHON", "GFP_WORKSPACE", "VIRTUAL_ENV", "PYTHONPATH", "PYTHONHOME"):
             env.pop(key, None)

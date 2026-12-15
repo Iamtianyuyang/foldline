@@ -1,24 +1,34 @@
-import { $, api, cache, esc, getSpec, icon, main, modal, showDialog, state, toast, button, saveText } from './ui.js';
+import { $, api, cache, esc, getSpec, icon, main, head, commands, edits, modal, showDialog, state, toast, button, saveText } from './ui.js';
 import {gallery} from './gallery.js';
 import {dataPage,historyPage} from './records.js';
 import {editor} from './editor.js';
 
-const nav={gallery:'图型库',plot:'绘图工作台',data:'数据管理',history:'导出记录'};
+const nav={plot:'绘图工作台',gallery:'图型库',data:'数据管理',history:'导出记录'};
+const short={plot:'绘图',gallery:'图型库',data:'数据',history:'记录'};
 let epoch=0;
-let dispose;
+let dispose, focusSearch=false;
 async function route(){
   const current=++epoch;
   if(modal.open)modal.close();
   if(dispose){dispose();dispose=null}
   let [page,id]=location.hash.slice(1).split('/');
   if(page==='replay'&&id)page='plot';
+  if(!page)page='plot';
   if(!Object.hasOwn(nav,page))page='gallery';
+  document.body.dataset.page=page;
+  head.replaceChildren(); commands.replaceChildren(); edits.replaceChildren();
   if(page==='plot'&&getSpec(id))state.lastPlot=id;
   $('#nav').innerHTML=Object.entries(nav).map(([key,name])=>`
-    <a href="#${key==='plot'?key+'/'+state.lastPlot:key}" ${key===page?'aria-current="page"':''}>${icon(key)}${name}</a>`).join('');
-  document.title=nav[page]+' · GFP Studio';
+    <a href="#${key==='plot'?key+'/'+state.lastPlot:key}" aria-label="${name}" title="${name}" ${key===page?'aria-current="page"':''}>${icon(key,21)}<span>${short[key]}</span></a>`).join('');
+  document.title=nav[page]+' · 层迹 Foldline';
   window.scrollTo(0,0);
-  if(page==='gallery'){gallery();return}
+  if(page==='gallery'){
+    gallery();
+    if(focusSearch)$('#search').focus();
+    focusSearch=false;
+    return;
+  }
+  focusSearch=false;
   main.className='';main.innerHTML='<p class="busy">正在读取工作区…</p>';
   try{
     if(page==='history'){
@@ -38,11 +48,12 @@ async function route(){
       const spec=getSpec(config?.figure??id??state.lastPlot);
       if(!spec)throw new Error('图型不存在');
       state.lastPlot=spec.id;
+      $('#nav [aria-current]').href='#plot/'+spec.id;
       state.assign=null;
-      document.title=spec.name+' · GFP Studio';
+      document.title=spec.name+' · 层迹 Foldline';
       dispose=editor(spec,config,initial);
     }
-  }catch(e){failure(e)}
+  }catch(e){if(epoch===current)failure(e)}
 }
 function failure(error){
   main.innerHTML=`<div class="empty"><h2>加载失败</h2><p>${esc(error.message)}</p>
@@ -68,26 +79,30 @@ async function mcp(){
   }catch(e){box.textContent=e.message}
 }
 function help(){
-  showDialog('使用说明',`
-    <h3>从研究问题选择图型</h3><p>按研究方向筛选，或按 <kbd>/</kbd> 搜索。切换到清单视图查看输入要求，导出的图型清单会采用当前筛选结果。</p>
+  showDialog('层迹 Foldline · 使用说明',`
+    <h3>从单炮记录开始</h3><p>在「样式」调整色图和版面，在「数据」导入文件或下载示例。点击顶部的侧栏图标收起设置，点击画布下方的展开图标专注看图，按 <kbd>Esc</kbd> 退出。撤销与重做保留本次编辑的最近 40 步。</p>
+    <h3>图型库</h3><p>按研究方向筛选，或按 <kbd>/</kbd> 搜索。切换到清单视图查看输入要求，导出的图型清单会采用当前筛选结果。</p>
     <a class="link" href="/api/atlas.pdf" download>${icon('book',16)} 下载完整科研图谱 PDF</a>
     <h3>先预览，再导入数据</h3><p>每个图型都有合成示例，可在工作台下载。CSV 表格按标注的物理量和列顺序读取，网格支持 NPY、CSV、BIN，时间剖面还支持 SEG-Y / SU。上传上限为每份 32 MiB。</p>
-    <h3>论文方法对比</h3><p>将同网格、同单位的结果按顺序放入对比面板。首幅用作指标基准，所有面板共用一个色限和一条色标。选择附加残差图可生成同一基准下的误差组图。按物理范围裁剪时，指标只统计选区中的采样点。独立误差图按预测值在前、参考值在后的顺序读取。</p>
+    <h3>论文方法对比</h3><p>将同网格、同单位的结果按顺序放入对比面板。首幅用作指标基准，所有面板共用一个色限和一条色标。在「分析」中选择附加残差图可生成同一基准下的误差组图。按物理范围裁剪时，指标只统计选区中的采样点。独立误差图按预测值在前、参考值在后的顺序读取。</p>
     <a class="link" href="#plot/multi_method_comparison">打开多方法对比 ${icon('arrow',16)}</a>
-    <h3>查看审查与复现参数</h3><p>工作台展示坐标、色限与审查信息。导出保存 PNG 和 PDF，可选 SVG。复现清单含配置、计算指标、数据摘要和版本。分享前请确认其中的数据文件名可公开。</p>
+    <h3>查看审查与复现参数</h3><p>点击画布下方的「图件审查」核对坐标与色限，按「对比指标」查看误差统计。导出保存 PNG 和 PDF，可选 SVG。复现清单含配置、计算指标、数据摘要和版本。分享前请确认其中的数据文件名可公开。</p>
     <p>图型统计按可渲染的科研用途计数，配色和文件格式不重复计算。三维体与切片浏览使用 Python 包内的 CIGVis 工作流。</p>`);
 }
 async function init(){
-  $('#mcp').innerHTML=icon('plug',17)+'<span>MCP 配置</span>';
-  $('#mcp').onclick=mcp;$('#help').innerHTML=icon('help',21);$('#help').onclick=help;
+  $('#mcp').innerHTML=icon('plug',20)+'<span>MCP</span>';
+  $('#mcp').onclick=mcp;$('#help').innerHTML=icon('help',20)+'<span>帮助</span>';$('#help').onclick=help;
   $('.skip').onclick=e=>{e.preventDefault();main.focus()};
   state.catalog=await api('catalog');
   state.specs=state.catalog.figures;
+  $('.logo').onclick=e=>{e.preventDefault();location.hash='plot/'+state.lastPlot};
   state.favorites=new Set(cache('favorites',[]).filter(id=>getSpec(id)));
   addEventListener('hashchange',route);
   addEventListener('keydown',e=>{
-    if(e.key==='/'&&!modal.open&&$('#search')&&e.target.tagName!=='INPUT'){
-      e.preventDefault();$('#search').focus();
+    if(e.key==='/'&&!modal.open&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.closest('input,select,textarea,[contenteditable]')){
+      e.preventDefault();
+      if($('#search'))$('#search').focus();
+      else{focusSearch=true;location.hash='gallery'}
     }
   });
   await route();

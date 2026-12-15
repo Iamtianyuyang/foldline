@@ -15,7 +15,7 @@ import numpy as np
 from matplotlib import pyplot as plt
 
 from geophysics_forward_plotting.studio.data import CATALOG
-from geophysics_forward_plotting.studio.render import draw, style
+from geophysics_forward_plotting.studio.render import PREVIEW_DPI, SCREEN_DPI, draw, style
 from geophysics_forward_plotting.studio.samples import samples
 
 DOUBLE_COLUMN = {"well_logs", "impedance", "multi_method_comparison", "performance"}
@@ -52,12 +52,15 @@ def check(item, width):
             figure, report, _ = draw(config, samples(CATALOG[key], len(config["methods"])))
             problems = report["warnings"].copy()
             positions = [ax.get_position().bounds for ax in figure.axes]
-            figure.savefig(io.BytesIO(), format="png", dpi=150)
-            for ax, before in zip(figure.axes, positions, strict=True):
-                if ax.get_visible():
-                    problems.extend(axis_issues(ax))
-                    if not np.allclose(ax.get_position().bounds, before, atol=0.0009):
-                        problems.append("axes moved on export")
+            # The pointer readout uses the same normalized bounds at both densities.
+            for dpi in (PREVIEW_DPI, SCREEN_DPI):
+                figure.set_dpi(dpi)
+                figure.savefig(io.BytesIO(), format="png", dpi=dpi)
+                for ax, before in zip(figure.axes, positions, strict=True):
+                    if ax.get_visible():
+                        problems.extend(f"{dpi} dpi: {issue}" for issue in axis_issues(ax))
+                        if not np.allclose(ax.get_position().bounds, before, atol=0.0009):
+                            problems.append(f"{dpi} dpi: axes moved on export")
             problems.extend(str(item.message) for item in messages)
             return sorted(set(problems))
         finally:
@@ -83,7 +86,8 @@ def main():
         key = item["id"]
         if key not in selected:
             continue
-        for width in ((7,) if key in DOUBLE_COLUMN else (3.5, 5.5, 7)):
+        widths = (7,) if key in DOUBLE_COLUMN else (3.5, 5.5, 7)
+        for width in widths:
             issues = check(item, width)
             if issues:
                 failures += 1
@@ -91,7 +95,7 @@ def main():
             count += 1
     if failures:
         raise SystemExit(f"Layout issues in {failures} of {count} combinations")
-    print(f"Verified {count} figure and width combinations")
+    print(f"Verified {count} figure and width combinations at {PREVIEW_DPI} and {SCREEN_DPI} dpi")
 
 
 if __name__ == "__main__":

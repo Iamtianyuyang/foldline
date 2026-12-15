@@ -1,43 +1,27 @@
-# GFP Studio 0.2.0 本机验收记录
+# GFP Studio 本机验收记录
 
-2026 年 12 月 15 日在 Windows x64 上复核 [v0.2.0 发布包](https://github.com/Iamtianyuyang/geophysics-forward-plotting/releases/tag/v0.2.0)。本页数字对应本次 GitHub 发行及其源码。演示和数值测试使用合成数据，复核命令见[工程规范](engineering.md)。
+2026 年 12 月 15 日于 Windows x64 验收。演示和测试采用合成数据。命令见[工程规范](engineering.md)。当前工作台的界面名为层迹 Foldline，工程与发行包沿用 GFP Studio。
 
-## 发行包与演示
+## 层迹 Foldline 本地预览
 
-- 程序压缩包为 `GFP-Studio-0.2.0-windows-x64.zip`，共 111,147,154 字节。SHA-256 为 `2831233ecfbc5313241628aceb95010234c973d586ba5156a71839dbc25fb06c`。所有附件见[校验清单](https://github.com/Iamtianyuyang/geophysics-forward-plotting/releases/download/v0.2.0/SHA256SUMS.txt)。早期本地预览包可能同名，请按摘要区分。
-- [8 张截图](screenshots/manifest.json)从独立解压的程序采集，覆盖图型库、炮集、频谱、四面板对比、残差、曲线、导出和窄屏。桌面为 1440 × 900 px，窄屏为 390 × 844 px。
-- [两段 GIF](demos/manifest.json)在同一构建上录制，分别为 18.75 秒和 17.30 秒，画面为 1280 × 800 px。[MP4](https://github.com/Iamtianyuyang/geophysics-forward-plotting/releases/download/v0.2.0/GFP-Studio-0.2.0-demo.mp4) 为 1440 × 900 px，20 帧/秒，共 721 帧。指针由录制脚本标出，等待时间经过压缩。
-- 运行[同步检查](engineering.md#文档同步检查)，核对 58 个入口及页面、13 个子系统、公开接口、科研技能与媒体记录。对照源码核实安装的 Python 绘图包和技能文件，逐一读取三个 ZIP 内的文件，检查校验值和构建者本机目录残留。
+预览包 `GFP-Studio-0.2.0-Foldline-preview-windows-x64.zip` 共 110,890,580 字节，SHA-256 为 `5266897dc9b491f0436d0eafac65e15e781c120b5ad2e41c67d355550cb4c99d`。本地构建沿用源码版本，不占用下次发布的更新号。摘要仅对应这次构建，重新打包时以同目录的 `.zip.sha256` 为准。
 
-## 白瓷界面与排版
-
-[排版规范](../DESIGN.md)、[网页手册](design.html)和[打印版](../output/pdf/gfp-design-standard.pdf)共用工作台字阶。界面颜色与科研色标分别管理。
-
-| 检查 | 本机结果 |
+| 项目 | 实测结果 |
 |---|---|
-| 界面 | Windows Chromium 实测 320、390、520、540、541、800、801、896、897、1000、1001、1152、1153、1440、1535、1536、2047、2048 px。核对字号、行高、字距、Logo、1 至 5 列卡片、页边、参数栏、预览比例与键盘焦点 |
-| 基准尺寸 | 1440 × 900 px 下预览与参数为 1080 / 360 px。390 px 下单列卡片宽 358 px。根字号放大到 125% 后，正文 17.5 px、桌面侧栏 280 px |
-| 对比度 | 次级灰在瓷白上约 6.05∶1，在银灰选中底色上约 5.00∶1。输入框轮廓在白纸上约 3.39∶1，在雾灰底上约 3.11∶1 |
-| 版面 | 图解手册 7 页 A4，10 个字阶样张、3 条图宽标尺、8 个网页视口通过。逐页查看手册与 20 页科研图谱。PDF 宽度按文件验证，未使用实体打印机校准 |
+| 图标和可移植性 | 在含空格和中文的独立目录中解压并清除开发环境路径。七档程序图标均与 ICO 原稿相同。程序使用随包的 Python 3.12.11、Matplotlib 3.11.0、CIGVis 0.3.2。四面板请求与清单重绘得到相同元数据 |
+| 界面结构 | [浏览器测量](../scripts/verify_design.py)覆盖 320 至 2048 px 的 18 个宽度。1440 × 900 px 下，单行顶栏高 64 px，左侧导航宽 72 px，画布区与参数栏分别为 1026 × 836 和 342 × 836 px。根字号调至 125% 后正文 17.5 px，导航 90 px，学科栏 280 px |
+| 操作与状态 | [真实会话](../scripts/verify_browser.py)检查冷启动、键盘选页、反转色图、撤销重做、调整栏宽、收起设置、专注预览和跨页草稿。延迟返回预览，恢复示例后再撤销，确认等待期间看不到旧图和旧报告，导出保持禁用。随包首屏图与本机引擎的默认单炮预览均为 1680 × 1100 px，RGB 通道逐像素一致 |
+| 图型与屏宽 | 另用 Chromium 155 逐一打开 43 种图型，在 320、390、800、801、1280、1440 px 下检查共 258 个视图。19 种可换色模板反转后色限保持，撤销恢复原预览 PNG。320 px 下 5 个长图名在工具栏末尾省略，浏览器页签保留全名 |
+| 图件和样例 | CIGVis 和 Matplotlib 兼容路径各验证 121 种图型与纸宽组合，150 和 240 dpi 下的刻度、图例与坐标轴位置均通过检查。用预览包导出并重新导入 47 份 CSV 和 NPY，43 种图型均通过，单图最大平均 RGB 绝对差约为 2.90 × 10⁻⁷，通道范围 0 至 255 |
+| 论文导出 | 从独立解压的预览包导出 43/43 种图型，逐包检查 600 dpi PNG 的尺寸和有效内容、PDF 页宽与文字、SVG 结构、ZIP 和清单。四方法样例的 15 个指标、461 个取线位置、两组色限与[独立复算](#复核四方法示例)一致 |
+| 服务接口 | HTTP 输入校验和并发测试通过。大小端 SEG-Y、SU 和带偏移 BIN 与 NPY 的坐标及数值一致。8 个 MCP 工具通过，复核 46 Hz 谱峰和有符号偏差 1 Pa |
+| 工程回归 | Rust 7 项，Python 3.11.13 和 3.12.11 的兼容路径，以及 Python 3.12.11 配 CIGVis 0.3.2 的环境各 159 项。包含[资源编译和发布测试](../tests/test_release.py)与[文档同步测试](../tests/test_docs.py) |
+| 截图与演示 | [9 张实拍](screenshots/manifest.json)和[2 段 GIF](demos/manifest.json)来自调试程序、CIGVis 0.3.2 和 Chromium 155。两段演示分别为 23.25 秒和 17.90 秒。合并 MP4 为 1440 × 900 px、20 帧/秒、823 帧，计算等待已压缩 |
+| 版式 | [图解手册](design.html)与[打印稿](../output/pdf/gfp-design-standard.pdf)共 7 页 A4，10 个字阶样张、3 条图宽标尺、8 种网页宽度均通过。检查了 PDF 版面，尚未使用实体打印机校准 |
 
-## 程序与图件
+## 已发布的 v0.2.0
 
-| 项目 | 本机结果 | 主要依据 |
-|---|---|---|
-| 安装和迁移 | 通过 | 校验压缩包摘要，在含中文和空格的独立路径解压。清除开发环境变量，PATH 仅保留系统目录。自检选用随包解释器 |
-| 命令行 | 通过 | 从四方法配置生成图件，再以清单重绘。输出 ID 不同，原始图件元数据一致 |
-| HTTP 与工作区 | 通过 | 同源限制、请求体与文件名、临时区清理、原始文件变更拒绝、裁剪、并发预览、导出及删除 |
-| stdio MCP | 8 个工具通过 | 独立 Python MCP 客户端检索、描述、检查和导入数据，预览图像、导出、与 HTTP 比对同一记录。两份矩阵相差 1 Pa，测得 RMSE 和平均偏差均为 1 Pa。输入 46 Hz 正弦波，谱峰为 46 Hz |
-| 浏览器 | 通过 | Chromium 测试图型库、筛选、星标、CSV、PDF、导入、绘图、取线、残差、下载和重绘。检查 1440、1024、800、390 与 320 像素视口 |
-| 图型覆盖 | 9 个方向，43 种 | 与目录、图谱和每张缩略图核对。此计数描述当前模板种类 |
-| 出版导出 | 43/43 | 在解压副本中逐一生成 600 dpi PNG、PDF、SVG 和 ZIP，检查 PNG 尺寸与非空内容、PDF 页宽与可读文字、SVG XML、ZIP 和清单 |
-| 版面 | 每套环境 121/121 | 分别使用 CIGVis 和 Matplotlib 兼容路径。39 种图各用 3 个栏宽，4 种并排图仅用 7 英寸。检查相邻主刻度、图例边界、审查信息和保存时轴位置 |
-| 示例回读 | 47 份文件，43/43 种图 | 将下载的 CSV 与 NPY 经导入接口重新绘图。逐图比对坐标、刻度类型、色限、指标和图像。RGB 各通道以 0 至 255 表示，单图平均绝对差最大约 0.000235 |
-| 二进制数据 | 通过 | 大小端 SEG-Y 和 SU、带偏移的大端列优先 int16 BIN 对照同一 NPY，64 × 12 个值的 RMSE 为零。头段为 2 ms 时拒绝用户输入的 4 ms |
-| Python | 三套环境各 158 项通过 | CPython 3.11.13 和 3.12.11 的兼容路径，以及 3.12.11 配 CIGVis 0.3.2。包含[版本递增与发布构建](../tests/test_release.py)、[文档与示例](../tests/test_docs.py)的回归检查 |
-| Rust 和工程检查 | 7 项通过 | cargo test、fmt、Clippy 严格模式、Ruff、uv 锁文件、图型清单生成检查及 14 项 Agent Skills 校验 |
-
-Rust 编译器为 1.99.0。发行包使用 CPython 3.12.11、Matplotlib 3.11.0、NumPy 2.4.6、segyio 1.9.16 和 CIGVis 0.3.2。独立 MCP 测试客户端版本为 1.30.0。截图见[图型库](screenshots/gallery.png)、[方法对比](screenshots/comparison.png)、[残差](screenshots/residuals.png)、[取线](screenshots/profile.png)与[窄屏](screenshots/mobile.png)。
+[GitHub 发行包](https://github.com/Iamtianyuyang/geophysics-forward-plotting/releases/tag/v0.2.0)以图型库为首页。复算公开校验清单中的 6 份原始附件，摘要全部匹配。原始 ZIP 为 `GFP-Studio-0.2.0-windows-x64.zip`，111,147,154 字节，SHA-256 为 `2831233ecfbc5313241628aceb95010234c973d586ba5156a71839dbc25fb06c`。发行时的 8 张截图、两段动图、721 帧演示视频及其他测试结果见[标签下的验收记录](https://github.com/Iamtianyuyang/geophysics-forward-plotting/blob/v0.2.0/docs/verification.md)和[附件校验清单](https://github.com/Iamtianyuyang/geophysics-forward-plotting/releases/download/v0.2.0/SHA256SUMS.txt)。
 
 ## 复核四方法示例
 

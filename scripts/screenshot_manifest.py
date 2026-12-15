@@ -17,6 +17,7 @@ VIEWPORTS = {
     "spectrum": DESKTOP,
     "export": DESKTOP,
     "mobile": (390, 844),
+    "workbench-mobile": (390, 844),
 }
 
 

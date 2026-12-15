@@ -18,6 +18,8 @@ from release_version import read_version
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = read_version(ROOT)
+ICON = ROOT / "output/brand/foldline.ico"
+ICON_ID = 1
 LICENSES = {
     "gpl-3.0": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
     "lgpl-3.0": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118",
@@ -192,6 +194,42 @@ def notices(dest, packages):
     (directory / "dependencies.json").write_text(json.dumps(inventory, indent=2), "utf-8")
 
 
+def resource_compiler() -> Path:
+    """Use the developer prompt's SDK or the newest installed x64 compiler."""
+    if compiler := shutil.which("rc.exe"):
+        return Path(compiler).resolve()
+    roots = []
+    if sdk := os.environ.get("WINDOWSSDKDIR"):
+        roots.append(Path(sdk))
+    if programs := os.environ.get("PROGRAMFILES(X86)"):
+        roots.append(Path(programs) / "Windows Kits/10")
+    for root in roots:
+        compilers = {
+            tuple(map(int, p.parents[1].name.split("."))): p
+            for p in (root / "bin").glob("*/x64/rc.exe")
+            if all(part.isdigit() for part in p.parents[1].name.split("."))
+        }
+        if compilers:
+            return compilers[max(compilers)].resolve()
+    raise SystemExit("找不到 rc.exe，请安装 Windows SDK 或在开发者命令提示符中打包。")
+
+
+def compile_icon() -> Path:
+    # rc.exe only sees ASCII filenames, even on workstations with a Unicode path.
+    folder = ROOT / "build/windows"
+    folder.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=folder) as tmp:
+        work = Path(tmp)
+        shutil.copyfile(ICON, work / "app.ico")
+        (work / "app.rc").write_text(f'{ICON_ID} ICON "app.ico"\n', encoding="ascii")
+        subprocess.run([resource_compiler(), "/nologo", "app.rc"], cwd=work, check=True)
+        compiled = work / "app.res"
+        # Cargo fingerprints rustc arguments but not the contents of linker inputs.
+        destination = folder / f"foldline-{sha256(compiled)}.res"
+        compiled.replace(destination)
+        return destination
+
+
 def build_studio():
     """Keep source paths in Rust diagnostics independent of the build machine."""
     env = os.environ.copy()
@@ -203,7 +241,9 @@ def build_studio():
             prefixes[prefix] = label
     flags.extend(f"--remap-path-prefix={p}={alias}" for p, alias in prefixes.items())
     env["CARGO_ENCODED_RUSTFLAGS"] = "\x1f".join(flags)
-    subprocess.run(["cargo", "build", "--release", "--locked"], check=True, cwd=ROOT, env=env)
+    resource = compile_icon()
+    command = ["cargo", "rustc", "--release", "--locked", "--bin", "gfp-studio"]
+    subprocess.run([*command, "--", "-C", f"link-arg={resource}"], check=True, cwd=ROOT, env=env)
     exe = ROOT / "target/release/gfp-studio.exe"
     data = exe.read_bytes().lower()
     for prefix in prefixes:
@@ -212,8 +252,9 @@ def build_studio():
     return exe
 
 
-def package(output, light):
-    version = f"GFP-Studio-{VERSION}-windows-x64" + ("-light" if light else "")
+def package(output, light, preview=False):
+    suffix = "-Foldline-preview" if preview else ""
+    version = f"GFP-Studio-{VERSION}{suffix}-windows-x64" + ("-light" if light else "")
     output = output.resolve()
     output.mkdir(parents=True, exist_ok=True)
     final = output / version
@@ -263,5 +304,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=ROOT / "dist")
     parser.add_argument("--light", action="store_true", help="2D only, omit CIGVis")
+    parser.add_argument("--preview", action="store_true", help="使用独立的 Foldline-preview 文件名")
     args = parser.parse_args()
-    package(args.out, args.light)
+    package(args.out, args.light, args.preview)

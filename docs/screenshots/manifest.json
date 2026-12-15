@@ -2,47 +2,52 @@
   "command": "python scripts/verify_studio.py --browser --captures docs/screenshots",
   "chromium": "155.0.8059.12",
   "data": "工作台合成示例",
-  "ui_and_scenario_sha256": "61f5749bad2389208afe1047f2510c09b52cfc5d9624a138e490aef10cd63a51",
+  "ui_and_scenario_sha256": "f8a55356b7e288ca1478f05fbe772494cf38d63ce998ebba1b62026671187ff7",
   "files": {
     "gallery.png": {
       "width": 1440,
       "height": 900,
-      "sha256": "729d2bccb03e8ca288ce93206a4834b8b37bdb0d37ecfd887036b169524ce501"
+      "sha256": "3ca3e081f2f1aa641563df4f0472ffa791ec6665cfa072454ce0ed605f7cf44f"
     },
     "comparison.png": {
       "width": 1440,
       "height": 900,
-      "sha256": "fb2f5603948d2d56d1d6b282ca143356bc52ce32ac53d49015d92a837b4ab0ef"
+      "sha256": "dd482b516339979f54365b41edf9c95b77dad72255e2b415fa82d5ccb3ee55e2"
     },
     "residuals.png": {
       "width": 1440,
       "height": 900,
-      "sha256": "6762f3d1ccd624032b38039336ed5c7631b5cf4c03f614824ccab341363b7dd1"
+      "sha256": "3d1d1f863278c5e12115fe874acf23babbf471c464cdbe7b936d6ac5b8cc1bc1"
     },
     "profile.png": {
       "width": 1440,
       "height": 900,
-      "sha256": "4fb915f95f251faf792216b0fced66c96a290442d7a1c55760e7663a5beff071"
+      "sha256": "91ca417093ccb6a003eecaacb20a0c15376996e9f5c04030f1fb314aa71557bb"
     },
     "workbench.png": {
       "width": 1440,
       "height": 900,
-      "sha256": "7c7df6de22e90af9912fe79be99852d010cca190f28f41d9fd7cbd372ba2010a"
+      "sha256": "39bfaf23aeed1b5fe7f8666c25ea3684f7b27633f7a56c6a8a615fa99a8dfe51"
     },
     "spectrum.png": {
       "width": 1440,
       "height": 900,
-      "sha256": "213c0233ed2e247845af902c21b400448d8263914d89566c4b3489f1fc1debae"
+      "sha256": "6aee24d28ab9f6dc1a2ef88e421e6029c24245d2f613ddfb9e80aba19888b5be"
     },
     "export.png": {
       "width": 1440,
       "height": 900,
-      "sha256": "731140071592b58a44530518f7398361f416656fb0a967b066cf6daa8db895d8"
+      "sha256": "4568b715a259b02253c7023d3f2af15715f78ff614e3ea9e166a12d62f2a780a"
     },
     "mobile.png": {
       "width": 390,
       "height": 844,
-      "sha256": "f14a8b79e6f99918d4df486fed03b64baf3f1ccda9184674c9f932965e5bee1c"
+      "sha256": "f4d3ab92e7992d40dea113ea3e534f95b96fc2778446f47269f9aad064a3fd9b"
+    },
+    "workbench-mobile.png": {
+      "width": 390,
+      "height": 844,
+      "sha256": "afe3c8668f6514f82f4226599dd6ceef256296e998ad38a43fba7ffc95c99f1f"
     }
   }
 }

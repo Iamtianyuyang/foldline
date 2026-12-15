@@ -11,15 +11,17 @@
 | 入口 | 输入与产物 |
 |---|---|
 | [build_catalog.py](../../scripts/build_catalog.py) | 由图型目录生成 Markdown 和 CSV，支持只检查 |
-| [build_gallery.py](../../scripts/build_gallery.py) 与 [build_atlas.py](../../scripts/build_atlas.py) | 从示例绘图生成缩略图和 PDF 图谱 |
-| [design_tokens.py](../../scripts/design_tokens.py) 与 [build_design_guide.py](../../scripts/build_design_guide.py) | 核对设计数据和样式，验收屏幕与打印手册 |
+| [build_gallery.py](../../scripts/build_gallery.py) | 读取 Rust 解析的示例请求和可用色图，生成首屏示例、图型缩略图和色带采样表 |
+| [build_atlas.py](../../scripts/build_atlas.py) | 从示例绘图和目录生成 PDF 图谱 |
+| [design_tokens.py](../../scripts/design_tokens.py) 与 [build_design_guide.py](../../scripts/build_design_guide.py) | 生成和核对样式、白瓷图标与页签标志，验收屏幕与打印手册 |
+| [build_brand.py](../../scripts/build_brand.py) | 从矢量小标、白瓷原稿和字标生成双语组合图与 Windows ICO，在同环境复核生成结果 |
 | [studio_runtime.py](../../scripts/studio_runtime.py) | 为跨入口验证、样例回读和录制保留虚拟环境解释器路径。`--python auto` 交给工作台自行选择 |
 | [verify_studio.py](../../scripts/verify_studio.py) | 启动临时工作台，验证 HTTP、输入格式、MCP，可选浏览器流程和逐图导出 |
-| [verify_browser.py](../../scripts/verify_browser.py) 与 [screenshot_manifest.py](../../scripts/screenshot_manifest.py) | 浏览器交互通过后按需写出 PNG 和截图记录 |
+| [verify_browser.py](../../scripts/verify_browser.py) 与 [screenshot_manifest.py](../../scripts/screenshot_manifest.py) | 浏览器交互通过后按需写出桌面与窄屏 PNG，核对截图、动图与前端及相应采集脚本的摘要 |
 | [record_demo.py](../../scripts/record_demo.py) | 在临时工作区驱动浏览器，录制两段动图、摘要和连续播放的 MP4 |
 | [release_version.py](../../scripts/release_version.py) | 校验公开版本与两套包元数据，可只读查询下一更新号 |
 | [check_docs.py](../../scripts/check_docs.py) | 对照版本、源文件、接口、文档、截图与动图，失败返回非零状态 |
-| [package_windows.py](../../scripts/package_windows.py) 与 [verify_windows.py](../../scripts/verify_windows.py) | 构建便携包，再解压到独立目录验收 |
+| [package_windows.py](../../scripts/package_windows.py) 与 [verify_windows.py](../../scripts/verify_windows.py) | 编译程序图标和便携包，支持单独命名预览包。解压到独立目录后可逐尺寸验收程序图标 |
 | [sample_archive.py](../../scripts/sample_archive.py) 与 [verify_roundtrip.py](../../scripts/verify_roundtrip.py) | 样例归档和输入回读验证 |
 
 ## 数据流

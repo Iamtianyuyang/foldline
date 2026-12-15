@@ -111,16 +111,6 @@ class Recording:
         self.target(field)
         self.page.mouse.click(self.x, self.y)
 
-    def settings(self, offset: int):
-        form = self.page.locator("#settings")
-        self.move(1375, 580)
-        top, bottom = form.evaluate("el => [el.scrollTop, el.scrollHeight - el.clientHeight]")
-        end = min(offset, bottom)
-        for n in range(1, 14):
-            form.evaluate("(el,y) => el.scrollTop = y", round(top + smooth(n / 13) * (end - top)))
-            self.capture()
-        self.pause(0.35)
-
     def choose(self, field: Locator, value: str):
         self.target(field)
         field.select_option(value)
@@ -141,9 +131,16 @@ class Recording:
 
     def compare(self):
         p = self.page
+        self.ready()
+        self.pause(1.1)
+        self.click(p.locator("nav a[href='#gallery']"))
         self.gallery("反演与评价", "multi_method_comparison")
         expect(p.locator("tbody tr")).to_have_count(3)
-        self.settings(390)
+        self.click(p.locator("#measurements"))
+        expect(p.locator("#measure-panel")).to_be_visible()
+        self.pause(1.65)
+        self.click(p.locator("#measurements"))
+        self.pause(0.5)
         self.choose(p.locator("#residuals"), "signed")
         self.click(p.locator("input[name=profile]"))
         self.ready()
@@ -160,13 +157,24 @@ class Recording:
 
     def publish(self):
         p = self.page
-        self.gallery("地震勘探", "shot_record")
+        self.ready()
+        expect(p.locator(".plot-header h1")).to_have_text("单炮记录")
+        self.pause(1.45)
+        self.click(p.locator("#panel-toggle"))
+        expect(p.locator("#inspector")).to_be_hidden()
+        self.pause(0.7)
+        self.click(p.locator("#expand"))
+        expect(p.locator("#expand")).to_have_attribute("aria-pressed", "true")
+        self.pause(1.2)
         self.click(p.locator("#zoomin"))
         expect(p.locator("#percent")).to_have_text("120%")
         self.pause(0.65)
         self.click(p.locator("#fit"))
         self.pause(0.4)
-        self.settings(1000)
+        self.click(p.locator("#expand"))
+        self.click(p.locator("#panel-toggle"))
+        expect(p.locator("#inspector")).to_be_visible()
+        self.pause(0.6)
         self.choose(p.locator("#palette"), "gray")
         self.click(p.locator("input[name=svg]"))
         self.ready()
@@ -286,9 +294,7 @@ if __name__ == "__main__":
         default=ROOT / "target/release" / ("gfp-studio.exe" if os.name == "nt" else "gfp-studio"),
     )
     add_python_argument(cli)
-    cli.add_argument(
-        "--out", type=Path, default=ROOT / "dist" / "releases" / ("v" + read_version())
-    )
+    cli.add_argument("--out", type=Path, default=ROOT / "build" / "demo-preview")
     cli.add_argument("--demos", type=Path, default=ROOT / "docs/demos")
     args = cli.parse_args()
     run(args.bin.resolve(), args.python, args.out, args.demos)

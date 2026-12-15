@@ -12,7 +12,9 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "web"
 CSS = WEB / "tokens.css"
-BRAND = ROOT / "output/brand/gfp-studio-porcelain.png"
+BRAND = ROOT / "output/brand/foldline-porcelain.png"
+SYMBOL = BRAND.with_name("foldline-symbol.svg")
+FAVICON = WEB / "mark.svg"
 MARK = WEB / "porcelain.png"
 SIDECAR = ROOT / ".impeccable/design.json"
 
@@ -61,12 +63,26 @@ def luminance(value):
     return sum(channel(v) * k for v, k in zip(rgb, (0.2126, 0.7152, 0.0722), strict=True))
 
 
+def favicon(d):
+    """The monochrome mark must keep its shape even at 16 px."""
+    source = SYMBOL.read_text("utf-8")
+    colors = d["colors"]
+    return source.replace(
+        '  <path fill="currentColor"',
+        f'  <rect x="1" y="1" width="98" height="98" rx="24" fill="{colors["paper"]}" '
+        f'stroke="{colors["hair"]}" stroke-width="2"/>\n'
+        f'  <path fill="{colors["ink"]}"',
+    )
+
+
 def check(d):
     issues = []
     if not CSS.is_file() or CSS.read_text("utf-8") != css(d):
         issues.append("Stale web/tokens.css. Run python scripts/design_tokens.py")
     if not MARK.is_file() or MARK.read_bytes() != BRAND.read_bytes():
         issues.append("The white porcelain app mark must match the approved master")
+    if not FAVICON.is_file() or FAVICON.read_text("utf-8") != favicon(d):
+        issues.append("Stale Foldline favicon. Run python scripts/design_tokens.py")
     page = (WEB / "index.html").read_text("utf-8")
     for asset in (CSS.name, MARK.name, "mark.svg"):
         if f'/assets/{asset}"' not in page:
@@ -152,6 +168,7 @@ def main():
     if not args.check:
         CSS.write_text(css(d), encoding="utf-8", newline="\n")
         MARK.write_bytes(BRAND.read_bytes())
+        FAVICON.write_text(favicon(d), encoding="utf-8", newline="\n")
     check(d)
     print(f"GFP Studio: {len(d['typography'])} type roles, neutral palette and assets verified")
 

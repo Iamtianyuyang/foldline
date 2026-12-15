@@ -56,7 +56,7 @@ uv run --no-sync python scripts/verify_roundtrip.py
 uv run --no-sync python scripts/verify_studio.py --all
 ```
 
-- `verify_layout.py` 调用 Rust 目录返回的默认请求，逐一检查适用纸宽下的审查提示、相邻主刻度重叠、图例出界与导出时坐标轴偏移。支持在命令末尾指定若干图型 ID。
+- `verify_layout.py` 调用 Rust 目录返回的默认请求，在 150 dpi 归档预览及 240 dpi 实时预览下逐一检查各纸宽的审查提示、相邻主刻度重叠、图例出界与坐标轴偏移。支持在命令末尾指定若干图型 ID。
 - `verify_roundtrip.py` 将全部可下载的合成文件经由数据导入接口重新绘图，比对文件哈希、维度、数值范围、表头、物理轴与逐图预览差异。增加 `--samples` 并指定新 ZIP 路径，可将已通过检查的文件、预览图、JSON 请求、[导入说明](sample-data.txt)和索引表打成练习包。
 - `verify_studio.py --all` 在发布分辨率逐图生成 PNG、PDF、SVG 和 ZIP。检查 PNG 的像素、DPI 和非空内容，解析 PDF 页宽与文字、SVG XML、ZIP 完整性和清单。对有指标的图件检查 CSV。
 - `--browser --captures docs/screenshots` 使用真实浏览器记录界面，刷新文档截图。默认不重写仓库截图。
@@ -90,7 +90,7 @@ git diff --check
 
 阅读 [DESIGN.md](../DESIGN.md) 和[图解版](design.html)。视觉规则集中在规范中，工作台和图解手册从同一个来源读取颜色与字阶，图谱装饰也读取其中的颜色。科学图件的字体、轴方向和色标另由 `skills/`、绘图包与科研测试约束。
 
-1. 修改视觉规范时先编辑 `DESIGN.md`。同步正文中的用途表和 `.impeccable/design.json` 中相应的组件示例。运行 `python scripts/design_tokens.py`，它生成 `web/tokens.css` 并同步白瓷原稿。请勿直接修改这两个派生文件。
+1. 修改视觉规范时先编辑 `DESIGN.md`。同步正文中的用途表和 `.impeccable/design.json` 中的组件示例。运行 `python scripts/design_tokens.py` 生成 `web/tokens.css`，将[白瓷原稿](../output/brand/foldline-porcelain.png)同步到 `web/porcelain.png`，再按[单色标志](../output/brand/foldline-symbol.svg)和规范中的配色生成 `web/mark.svg`。这三个文件由脚本维护。
 2. 检查主色和背景对比度、字号来源、组件引用和原稿是否一致。工作台验收通过 Chromium 测量 320 至 2048 px 的 18 个视口，包含所有主网格边界，检查字重、行高、等宽数字、栏宽、焦点、按钮、画纸比例和横向溢出。另在 1440 px 下把根字号放大至 125% 检查排版。重新截图后人工复核标题、图例和长文件名。
 3. 修改 `docs/design.html`，再从同一源生成 A4 图解版。使用安装好微软雅黑、Segoe UI、Times New Roman 和中文回退字体的 Windows 工作站。先运行上文的 Chromium 安装命令，或设置 `CHROMIUM_BIN`。手册构建调用 [Playwright 的 PDF 打印接口](https://playwright.dev/python/docs/api/class-page#page-pdf)，按 CSS 纸型导出背景、目录与链接。检查七页正文和页脚净空、图片尺寸、十个字阶样张、栏宽标尺和八种屏幕宽度。用 PDF 阅读器按实际大小或 100% 打印第 6 页，避免适应纸张时缩放标尺。
 4. 若修改图型或示例，先完成下方“更新图型”的流程，再刷新截图和手册。图谱随 Rust 程序嵌入，排版手册由 Windows 打包脚本随包提供。二者都需检查最终文件。
@@ -98,10 +98,13 @@ git diff --check
 ```bash
 uv run --no-sync python scripts/design_tokens.py --check
 cargo build --locked
+uv run --no-sync python scripts/build_gallery.py --check-palettes
 uv run --no-sync python scripts/verify_studio.py --browser --captures docs/screenshots
 uv run --no-sync python scripts/build_design_guide.py
 uv run --no-sync python scripts/build_design_guide.py --check
 ```
+
+更新品牌时，先通过 `scripts/design_tokens.py` 同步白瓷原稿和页签矢量图，再在配好 Chromium 和中文字体的 Windows 工作站执行 `python scripts/build_brand.py`。它将[英文字标](../output/brand/foldline-wordmark.svg)与白瓷原稿排成[中英文组合图](../output/brand/foldline-lockup.png)，并把七档透明 PNG 封装进 [Windows 图标](../output/brand/foldline.ico)。16 和 24 px 使用矢量小标，32、48、64、128 和 256 px 使用白瓷原稿。`python scripts/build_brand.py --check` 在同一构建环境逐字节复核。中文系统字体或浏览器不同会影响栅格化结果。
 
 需要独立阅读网页时，先生成打印版，再调用 `uv run --no-sync python scripts/build_design_guide.py --standalone`。输出 `dist/porcelain/GFP-Studio-design-1.0.html`，内嵌全部图标、界面截图和样式，可单独复制到其他电脑。加上 `--check` 会比较离线版与源文件，并检查打印版文字。网页按设备系统字体显示，核对印刷尺寸请使用 PDF。
 
@@ -109,7 +112,7 @@ uv run --no-sync python scripts/build_design_guide.py --check
 
 ## 录制软件演示
 
-使用 `e2e` 环境、Chromium 和带 `libx264` 的 FFmpeg。将 `ffmpeg` 加入 PATH。先按下文构建免安装包。Windows 示例从已解压的程序启动，`--python auto` 让它选择内置解释器。
+使用 `e2e` 环境、Chromium 和带 `libx264` 的 FFmpeg。将 `ffmpeg` 加入 PATH。使用下列命令录制待发布的 Windows 版本前，先按下文构建免安装包。`--python auto` 让程序选择内置解释器，`--out` 明确指定本次发布的新目录。不要将已发布目录作为输出目标。
 
 ```powershell
 $version = python scripts/release_version.py
@@ -120,7 +123,9 @@ uv run --no-sync python scripts/record_demo.py --bin "$app/gfp-studio.exe" --pyt
 python scripts/check_docs.py
 ```
 
-[录制脚本](../scripts/record_demo.py)在空工作区打开图型库，分别展示比较波场和单炮导出。它只使用软件内的合成示例，在页面上标出鼠标位置和点击动作，缩短计算时的停留。两段 GIF 和[录制记录](demos/manifest.json)写入 `docs/demos/`，连续播放的 MP4 放在发行目录。源码开发时也可用 `--bin` 指定工作台程序，省略 `--python` 使用录制脚本的解释器。
+[录制脚本](../scripts/record_demo.py)在临时工作区从合成单炮记录开始。第一段从图型库进入多方法对比，展示指标、残差和取线。第二段收起设置、进入专注预览，调整单炮记录的色图后导出。脚本标出实际鼠标位置和点击动作，压缩计算等待时间。
+
+开发时可以用 `--bin` 指定工作台程序，省略 `--python` 沿用录制脚本的解释器。MP4 默认写入 `build/demo-preview/`。两段 GIF 和[录制记录](demos/manifest.json)默认写入 `docs/demos/`，试录时可加 `--demos build/demo-preview/demos` 以免覆盖首页演示。
 
 录制后检查完整播放和换页，确认物理单位、色标、指标和下载动作清晰可辨，画面无本机路径。若界面、采集脚本或公开版本变动，重新生成对应记录并复核手册。MP4 仅作为发布附件，仓库保留可在首页播放的 GIF。
 
@@ -138,7 +143,16 @@ uv run --no-sync python scripts/build_atlas.py
 cargo build --locked --release
 ```
 
-预览源为 `samples.py`，缩略图与图谱均调用真实的 `draw` 和图件审查。PDF 存放在 `output/pdf`，包括目录、示例和公式。图型目录、Web 资源和 PDF 在发布时嵌入二进制文件，任何改动后都应重新构建。设计依据见 [DESIGN.md](../DESIGN.md)。
+`samples.py` 提供合成输入。缩略图、首屏单炮示例和图谱均调用 `draw` 和图件审查。修改默认请求、示例、字体或渲染密度后，重新生成相应资源并复核首屏与实时预览的坐标、图题和色标。`build_gallery.py` 支持分项操作。
+
+| 参数 | 作用 |
+|---|---|
+| `--opening` | 仅重建 `web/opening.webp`，保留单炮记录的默认图题，按实时主图密度无损保存 |
+| `--only shot_record` | 更新单炮缩略图及首屏示例。指定其他图型 ID 时仅更新所选缩略图 |
+| `--palettes` | 从 Rust 目录列出的 Matplotlib 色图各取 33 个等距样点，写入 `web/palettes.js`。反向色图复用同一组样点 |
+| `--check-palettes` | 只读比较采样结果与已提交文件，发现差异时失败 |
+
+PDF 图谱存放在 `output/pdf`，含目录、示例和公式。图型目录、Web 资源和图谱随 Rust 程序发布，改动后重新构建。设计依据见 [DESIGN.md](../DESIGN.md)。
 
 ## Windows x64 免安装包
 
@@ -147,9 +161,13 @@ $version = python scripts/release_version.py
 $dest = "dist/releases/v$version"
 $app = "$dest/GFP-Studio-$version-windows-x64"
 uv run --no-sync python scripts/package_windows.py --out $dest
-uv run --no-sync python scripts/verify_windows.py "$app.zip" --browser --all
+uv run --no-sync python scripts/verify_windows.py "$app.zip" --check-icon --browser --all
 uv run --no-sync python scripts/verify_roundtrip.py --bin "$app/gfp-studio.exe" --python auto --samples "$dest/GFP-$version-samples.zip"
 ```
+
+打包机需安装 Windows SDK。脚本依次从 PATH、`WindowsSdkDir` 和默认 Windows Kits 目录查找 x64 版 `rc.exe`。它把图标编译为按内容摘要命名的资源，只链接到打包用的 Rust 程序。普通 `cargo build` 仍可跨平台运行。`--check-icon` 逐一比较解压后程序内嵌的七档图标与 ICO 原稿，复核尚未内嵌图标的历史归档时省略此参数。
+
+本地试用可执行 `python scripts/package_windows.py --preview --out dist/previews/foldline`。目录名、ZIP 和校验文件带有 `-Foldline-preview`，程序保留当前源码的版本号。验证时用 `python scripts/verify_windows.py` 指定实际生成的 ZIP 路径。
 
 打包脚本单独创建非编辑式环境，不引用开发虚拟环境中的项目源码。它复制指定的解释器和标准库、运行依赖、Rust 程序、示例、使用手册、排版规范、许可证和依赖清单。首次打包需下载 GNU 许可证文本并验证 SHA-256。项目环境位置与非编辑安装见 [uv 配置](https://docs.astral.sh/uv/concepts/projects/config/) 和 [uv 同步](https://docs.astral.sh/uv/concepts/projects/sync/)。SEG-Y 和 SU 由 [segyio](https://pypi.org/project/segyio/1.9.16/) 读取。相关版本与声明在包内 `notices`。
 

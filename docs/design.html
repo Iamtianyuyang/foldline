@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>GFP Studio · 字体、布局与比例规范</title>
+<title>层迹 Foldline · 字体、布局与比例规范</title>
 <link rel="icon" href="../web/mark.svg">
 <link rel="stylesheet" href="../web/tokens.css">
 <style>
@@ -86,8 +86,8 @@ nav code { color: var(--muted) }
 .tabular { display: grid; grid-template-columns: 1fr auto auto; gap: 4px 20px; margin-top: 10px }
 .ruler { display: grid; gap: 2px; margin-top: 10px }
 .ruler span { text-align: center; border-top: 2px solid var(--focus); padding-top: 5px; white-space: nowrap }
-.grid-width { grid-template-columns: 224fr 1216fr }
-.panel-width { grid-template-columns: 3fr 1fr }
+.grid-width { grid-template-columns: 72fr 224fr 1144fr }
+.panel-width { grid-template-columns: 72fr 1026fr 342fr }
 .breaks td, .breaks th { padding-block: 5px }
 .steps { display: flex; align-items: end; gap: 4px; margin: 18px 0 12px }
 .steps span { display: grid; justify-items: center; gap: 6px; flex: 1 }
@@ -136,7 +136,7 @@ nav code { color: var(--muted) }
   nav { grid-template-columns: repeat(2,minmax(0,1fr)) }
   .formulas { grid-template-columns: 1fr; gap: 2px }
   .formulas strong { margin-top: 12px }
-  .panel-width, .grid-width { grid-template-columns: 1fr 1fr }
+  .panel-width, .grid-width { grid-template-columns: 48px 1fr 1fr }
   .corners { gap: 8px }
   .illustration { padding: 16px }
   .measure { flex-wrap: wrap }
@@ -148,30 +148,30 @@ nav code { color: var(--muted) }
 <body>
 <main>
 <section class="sheet" id="identity" aria-label="白瓷标志与用色">
-  <header><b>GFP Studio</b><span>视觉规范　/　白瓷版</span></header>
+  <header><b>层迹 Foldline</b><span>视觉规范　/　白瓷版</span></header>
 
   <div class="cover">
     <div>
-      <div class="eyebrow">GFP Studio　/　设计规范 1.0</div>
+      <div class="eyebrow">层迹 Foldline　/　设计规范 1.0</div>
       <h1>字体、布局与比例</h1>
-      <p>工作台采用瓷白和石墨灰，颜色留给数据。<br>从屏幕到印刷，按最终阅读尺寸安排文字和图幅。</p>
+      <p>两道起伏的地层线构成字母 F。白瓷与石墨勾出界面，色彩留给图件。文字和图幅以最终阅读尺寸为准。</p>
     </div>
     <figure class="clear">
       <div class="fine">四边净空 ≥ D / 4</div>
-      <img src="../web/porcelain.png" alt="白瓷浮雕的字母 G 与三层地层">
+      <img src="../web/porcelain.png" alt="白瓷底座上的石墨色 F，两道横笔沿地层起伏">
     </figure>
   </div>
   <div class="block note">
     <h3>标志与字标</h3>
     <div class="brand-lockups">
-      <figure><div class="identity"><img src="../web/porcelain.png" alt="">GFP Studio</div>
+      <figure><div class="identity"><img src="../web/porcelain.png" alt="">Foldline</div>
         <figcaption>桌面　36 × 36&nbsp;px</figcaption></figure>
-      <figure><div class="identity compact"><img src="../web/porcelain.png" alt="">GFP Studio</div>
+      <figure><div class="identity compact"><img src="../web/porcelain.png" alt="">Foldline</div>
         <figcaption>窄屏　32 × 32&nbsp;px</figcaption></figure>
       <figure><div class="tiny"><img src="../web/mark.svg" alt="单色页签标志" width="16" height="16">
         <img src="../web/mark.svg" width="24" height="24" alt=""></div><figcaption>页签　16 至 24&nbsp;px</figcaption></figure>
     </div>
-    <p class="small">D 是完整图标的边长。独立标志或整组标志与周围内容至少相隔 D / 4。桌面和窄屏组合中，图标与字标相隔 8&nbsp;px，垂直居中。字标采用 20 / 24&nbsp;px、700 字重。保留原稿的浮雕、比例和透明边缘。</p>
+    <p class="small">D 是图标边长。独立展示时四周保留至少 D / 4 的净空。图标与字标相隔 8&nbsp;px，垂直居中。字标采用 20 / 24&nbsp;px、700 字重。图型库和工作台在 640&nbsp;px 及以下隐藏字标。</p>
   </div>
   <div class="room note">
     <h3>白瓷与石墨</h3>
@@ -184,7 +184,7 @@ nav code { color: var(--muted) }
       <div><div class="swatch" style="background:var(--ink)"></div><strong>墨黑</strong><code>#1D1D1F</code></div>
     </div>
     <div class="two small">
-      <p>纸面、导航、参数面板用瓷白。画布用雾灰。主操作用石墨底白字，选中项配合底色、字重或下划线。品牌与界面禁用绿色、青绿色。</p>
+      <p>纸面、导航、参数面板用瓷白。画布用雾灰。主操作用石墨底白字，选中项结合底色、字重与图标描边。品牌与界面禁用绿色、青绿色。</p>
       <p>文字对比度至少 4.5∶1，焦点和控件外框至少 3∶1。警示红只用于错误和危险操作，同时说明原因或补救方法。论文图保留科学色标。</p>
     </div>
   </div>
@@ -200,7 +200,7 @@ nav code { color: var(--muted) }
 </section>
 
 <section class="sheet" id="type" aria-label="界面字阶">
-  <header><b>GFP Studio</b><span>界面字阶　/　视觉规范</span></header>
+  <header><b>层迹 Foldline</b><span>界面字阶　/　视觉规范</span></header>
   <h2>界面文字的十个角色</h2>
   <p class="intro">样张直接读取工作台的字体样式。下列数字以浏览器初始字号 16&nbsp;px、缩放 100% 为基准。</p>
   <div class="scroll block">
@@ -209,10 +209,10 @@ nav code { color: var(--muted) }
       <tbody>
         <tr><td class="sample" data-role="headline" style="font:var(--type-headline);letter-spacing:var(--tracking-headline)">图型库</td><td>页面标题<span class="role">headline</span></td><td class="num">24 / 32</td><td class="num">600</td><td class="num">-0.02</td></tr>
         <tr><td class="sample" data-role="plot-title" style="font:var(--type-plot-title);letter-spacing:var(--tracking-plot-title)">多方法对比</td><td>工作台标题<span class="role">plot-title</span></td><td class="num">20 / 28</td><td class="num">600</td><td class="num">-0.015</td></tr>
-        <tr><td class="sample" data-role="wordmark" style="font:var(--type-wordmark);letter-spacing:var(--tracking-wordmark)">GFP Studio</td><td>品牌字标<span class="role">wordmark</span></td><td class="num">20 / 24</td><td class="num">700</td><td class="num">-0.03</td></tr>
+        <tr><td class="sample" data-role="wordmark" style="font:var(--type-wordmark);letter-spacing:var(--tracking-wordmark)">Foldline</td><td>品牌字标<span class="role">wordmark</span></td><td class="num">20 / 24</td><td class="num">700</td><td class="num">-0.03</td></tr>
         <tr><td class="sample" data-role="title" style="font:var(--type-title)">波场快照</td><td>分组标题<span class="role">title</span></td><td class="num">16 / 24</td><td class="num">600</td><td class="num">0</td></tr>
         <tr><td class="sample" data-role="body" style="font:var(--type-body)">选择参考场与比较方法。</td><td>正文<span class="role">body</span></td><td class="num">14 / 22</td><td class="num">400</td><td class="num">0</td></tr>
-        <tr><td class="sample" data-role="navigation" style="font:var(--type-navigation)">导出记录</td><td>导航<span class="role">navigation</span></td><td class="num">14 / 20</td><td class="num">500</td><td class="num">0</td></tr>
+        <tr><td class="sample" data-role="navigation" style="font:var(--type-navigation)">地震勘探</td><td>导航<span class="role">navigation</span></td><td class="num">14 / 20</td><td class="num">500</td><td class="num">0</td></tr>
         <tr><td class="sample" data-role="label" style="font:var(--type-label)">采样间距 (km)</td><td>标签<span class="role">label</span></td><td class="num">13 / 20</td><td class="num">400</td><td class="num">0</td></tr>
         <tr><td class="sample" data-role="action" style="font:var(--type-action)">导出图件</td><td>操作<span class="role">action</span></td><td class="num">13 / 20</td><td class="num">600</td><td class="num">0</td></tr>
         <tr><td class="sample" data-role="caption" style="font:var(--type-caption);letter-spacing:var(--tracking-caption)">深度 1.25&nbsp;km · 合成示例</td><td>辅助<span class="role">caption</span></td><td class="num">12 / 18</td><td class="num">400</td><td class="num">0.01</td></tr>
@@ -241,21 +241,21 @@ nav code { color: var(--muted) }
 </section>
 
 <section class="sheet" id="library" aria-label="图型库与网格">
-  <header><b>GFP Studio</b><span>图型库与网格　/　视觉规范</span></header>
+  <header><b>层迹 Foldline</b><span>图型库与网格　/　视觉规范</span></header>
   <h2>图型库的分栏和卡片尺寸</h2>
-  <p class="intro">桌面为图型选择留出固定侧栏，剩余空间平均分栏。卡片展示完整图幅，缩略区宽高比为 17∶10。</p>
+  <p class="intro">主导航宽 72&nbsp;px，紧邻学科筛选栏。图型区平均分栏，缩略图用 17∶10 的白纸完整展示图幅，图注在下方。</p>
   <figure class="block">
-    <img class="shot" src="screenshots/gallery.png" width="1440" height="900" alt="GFP Studio 桌面图型库，左侧按学科筛选，右侧三列科研图型">
-    <div class="ruler grid-width fine"><span>侧栏 224</span><span>内容 1216&nbsp;px　·　左右各 32&nbsp;px　·　列间距 20&nbsp;px</span></div>
-    <figcaption>1440 × 900&nbsp;px 实测。每张卡片宽 (1440 − 224 − 2 × 32 − 2 × 20) / 3 ≈ 370.67&nbsp;px。图内为合成数据。</figcaption>
+    <img class="shot" src="screenshots/gallery.png" width="1440" height="900" alt="层迹 Foldline 桌面图型库，左侧按学科筛选，右侧三列科研图型">
+    <div class="ruler grid-width fine"><span>72</span><span>筛选 224</span><span>图型区 1144&nbsp;px　·　左右各 32&nbsp;px　·　列间距 20&nbsp;px</span></div>
+    <figcaption>1440 × 900&nbsp;px 实测。每张卡片宽 (1440 − 72 − 224 − 2 × 32 − 2 × 20) / 3 ≈ 346.67&nbsp;px。图内为合成数据。</figcaption>
   </figure>
   <div class="block scroll">
     <table class="breaks">
-      <thead><tr><th>窗口宽度 W（px）</th><th>列数</th><th>左栏</th><th>单侧页边 / 间距</th><th>工作台参数栏</th></tr></thead>
+      <thead><tr><th>窗口宽度 W（px）</th><th>列数</th><th>筛选栏</th><th>单侧页边 / 间距</th><th>工作台参数栏</th></tr></thead>
       <tbody>
         <tr><td>W ≥ 2048</td><td>5</td><td>224</td><td>32 / 20</td><td>400</td></tr>
-        <tr><td>1536 ≤ W &lt; 2048</td><td>4</td><td>224</td><td>32 / 20</td><td>25% W，最多 400</td></tr>
-        <tr><td>1152 &lt; W &lt; 1536</td><td>3</td><td>224</td><td>32 / 20</td><td>25% W，至少 320</td></tr>
+        <tr><td>1536 ≤ W &lt; 2048</td><td>4</td><td>224</td><td>32 / 20</td><td>25% A，最多 400</td></tr>
+        <tr><td>1152 &lt; W &lt; 1536</td><td>3</td><td>224</td><td>32 / 20</td><td>25% A，至少 320</td></tr>
         <tr><td>1000 &lt; W ≤ 1152</td><td>3</td><td>208</td><td>24 / 16</td><td>320</td></tr>
         <tr><td>896 &lt; W ≤ 1000</td><td>2</td><td>208</td><td>24 / 16</td><td>320</td></tr>
         <tr><td>800 &lt; W ≤ 896</td><td>2</td><td>208</td><td>24 / 16</td><td>296</td></tr>
@@ -264,57 +264,57 @@ nav code { color: var(--muted) }
       </tbody>
     </table>
   </div>
-  <p class="fine" style="margin-top:10px">上表尺寸单位为 px，假定浏览器初始字号为 16&nbsp;px。滚动条占位从实际可用宽度中扣除。清单视图始终为单列。</p>
+  <p class="fine" style="margin-top:10px">单位为 px，浏览器初始字号为 16&nbsp;px。A 为扣除主导航和滚动条后的工作区宽度。清单视图固定单列。</p>
   <footer><a href="#identity">GFP Studio　·　白瓷版 1.0</a><b>03　/　07</b></footer>
 </section>
 
 <section class="sheet" id="desk" aria-label="绘图工作台">
-  <header><b>GFP Studio</b><span>绘图工作台　/　视觉规范</span></header>
+  <header><b>层迹 Foldline</b><span>绘图工作台　/　视觉规范</span></header>
   <h2>桌面工作台的 3∶1 分栏</h2>
-  <p class="intro">在 1440&nbsp;px 宽的工作台中，预览区占 75%，参数栏占 25%。缩放图件时保持原始宽高比。</p>
+  <p class="intro">扣除主导航后，1440&nbsp;px 宽的窗口剩下 1368&nbsp;px。绘图区分得 75%，其余留给可收起的参数栏。</p>
   <figure class="block">
     <img class="shot" src="screenshots/comparison.png" width="1440" height="900" alt="多方法对比实测界面，左区是对比图和指标，参数在右">
-    <div class="ruler panel-width fine"><span>预览与审查 1080 × 772&nbsp;px</span><span>参数 360 × 772&nbsp;px</span></div>
-    <figcaption>1440 × 900&nbsp;px 实测。顶栏与导出栏各高 64&nbsp;px。左区包含 48&nbsp;px 的预览工具栏。图内为合成数据。</figcaption>
+    <div class="ruler panel-width fine"><span>72</span><span>绘图区 1026 × 836&nbsp;px</span><span>参数 342 × 836&nbsp;px</span></div>
+    <figcaption>1440 × 900&nbsp;px 实测。单行顶栏高 64&nbsp;px，集中放置图名、来源、编辑与导出操作。图内为合成数据。</figcaption>
   </figure>
   <div class="two block note">
     <div><h3>画纸和审查</h3>
-      <p>默认居中适配画纸。20&nbsp;px 点阵只出现在纸外。审查区通常最多占左区高度的 38%，展开后最多占 55%，超出内容在区域内滚动。</p>
-      <p>比较表的第一列左对齐，其余列右对齐。统计范围、单位和基准跟随表头，缩放时依然可读。</p>
+      <p>画纸按原比例居中，缩放工具在下方。审查与指标按需展开，最多占绘图区高度的 38%，超出部分在区域内滚动。</p>
+      <p>指标表首列固定在左侧，数值右对齐。专注预览占满视口，保留缩放与退出操作。</p>
     </div>
     <div><h3>参数和来源</h3>
-      <p>参数栏宽度随视口变化，常规范围为 320 至 400&nbsp;px。每组上下留 20&nbsp;px，左右留 24&nbsp;px。字段上方写标签，把单位放在名称后面。</p>
-      <p>数据来源、成对参数均按 1∶1 排列，成对字段间隔 12&nbsp;px。空间不足时改为上下排列。</p>
+      <p>参数区按样式、数据分组。多方法对比和误差图另设分析页。分组内边距通常为 24&nbsp;px，窄屏左右缩至 16&nbsp;px。</p>
+      <p>数据来源、成对参数均按 1∶1 排列，字段间隔 12&nbsp;px。换源时同时清空原图与审查结果。</p>
     </div>
   </div>
   <div class="block illustration small">
-    <strong>图件外的内容</strong>　导出记录与数据管理的内容宽度取 1184&nbsp;px 和可用宽度 94% 中较小者。普通弹窗宽度上限为 512&nbsp;px，图件弹窗为 880&nbsp;px。二者都不超过视口宽度的 94% 和可视高度的 90%。
+    <strong>图件外的内容</strong>　数据和记录页按视口宽度的 94% 减去主导航宽度排版，最宽 1184&nbsp;px。弹窗最宽 512&nbsp;px，图件弹窗最宽 880&nbsp;px，两者均不超过视口宽度的 94% 和可视高度的 90%。
   </div>
   <footer><a href="#identity">GFP Studio　·　白瓷版 1.0</a><b>04　/　07</b></footer>
 </section>
 
 <section class="sheet" id="narrow" aria-label="窄屏与控件">
-  <header><b>GFP Studio</b><span>窄屏与控件　/　视觉规范</span></header>
+  <header><b>层迹 Foldline</b><span>窄屏与控件　/　视觉规范</span></header>
   <h2>窄屏保留图件、单位与来源</h2>
-  <p class="intro">宽度不足时先移动工具和参数，再调整列数。标题和文件名允许换行，不压扁图件或缩小主要文字。</p>
+  <p class="intro">先移动导航和参数，再调整列数。保留物理单位和来源，图注和文件名允许换行。表格可以单独滚动。</p>
   <div class="phone block">
     <figure>
-      <img class="shot" src="screenshots/mobile.png" width="390" height="844" alt="390 像素宽的图型库，顶部两行导航，单列图件">
-      <figcaption>390 × 844&nbsp;px 浏览器视口，合成示例。单侧留 16&nbsp;px，卡片宽 358&nbsp;px。</figcaption>
+      <img class="shot" src="screenshots/workbench-mobile.png" width="390" height="844" alt="窄屏单炮记录，画纸居中，设置在下，导航位于底部">
+      <figcaption>390 × 844&nbsp;px 浏览器视口。单炮记录为合成示例。</figcaption>
     </figure>
     <div>
       <section>
         <h3>800&nbsp;px 及以下</h3>
-        <p>品牌行高 56&nbsp;px，导航行高 48&nbsp;px。学科筛选改为横向滚动。工作台的画纸在上，参数在下。按钮和输入框高 44&nbsp;px，触控区域优先留足 44&nbsp;px。</p>
+        <p>单行顶栏高 60&nbsp;px，底部导航高 60&nbsp;px，另加安全区。学科筛选可横向滚动。画纸在上，设置在下。主要按钮与输入框高 44&nbsp;px。</p>
       </section>
       <section>
         <h3>图型库和工作台</h3>
-        <p>540&nbsp;px 及以下保留一列，卡片间隔 12&nbsp;px。520&nbsp;px 及以下把来源与缩放工具分行，默认收起指标表，审查区展开后最多占绘图区高度的 60%。</p>
+        <p>540&nbsp;px 及以下图型库单列，卡片间隔 12&nbsp;px。520&nbsp;px 及以下缩放与审查分行，展开的审查或指标区最多占绘图区高度的 42%。</p>
       </section>
       <section>
         <h3>主操作与键盘焦点</h3>
         <div class="measure"><span class="main">导出图件</span><span>取消</span><span class="focused">查看详情</span></div>
-        <p class="small">桌面控件高 36&nbsp;px，操作组只突出一个主操作。焦点环宽 2&nbsp;px，外偏移 2&nbsp;px。禁用按钮保留原位置，透明度为 55%。</p>
+        <p class="small">桌面主按钮高 36&nbsp;px。焦点环宽 2&nbsp;px，外偏移 2&nbsp;px。禁用按钮留在原位，不透明度为 55%，顶栏图标按钮为 37%。</p>
       </section>
       <section>
         <h3>组件圆角</h3>
@@ -346,7 +346,7 @@ nav code { color: var(--muted) }
 </section>
 
 <section class="sheet" id="print" aria-label="论文图幅与字号">
-  <header><b>GFP Studio</b><span>论文图幅与字号　/　视觉规范</span></header>
+  <header><b>层迹 Foldline</b><span>论文图幅与字号　/　视觉规范</span></header>
   <h2>按最终版面选择图宽和字号</h2>
   <p class="intro">论文画幅以英寸计，文字以 pt 计。先按目标栏宽绘制，再核对印刷成品中的主刻度和色标。</p>
   <div class="block inch small">
@@ -384,7 +384,7 @@ nav code { color: var(--muted) }
           <tr><td>7&nbsp;in</td><td class="num">2100</td><td class="num">3150</td><td class="num">4200</td></tr>
         </tbody>
       </table>
-      <p class="fine" style="margin-top:10px">预览用 150&nbsp;dpi，正式栅格默认 600&nbsp;dpi，最低 300&nbsp;dpi。PDF 另核对物理宽度和字体。</p>
+      <p class="fine" style="margin-top:10px">实时主图 240&nbsp;dpi，包内预览 150&nbsp;dpi。正式栅格默认 600&nbsp;dpi，最低 300&nbsp;dpi。PDF 另核对物理宽度和字体。</p>
     </div>
   </div>
   <p class="note block small"><strong>期刊另有规定时</strong>　根据实际栏宽重新排版，保留量纲、轴方向和审查记录。以印刷成品上的字号为准，避免整张缩小后出现标注不可读的问题。</p>
@@ -392,7 +392,7 @@ nav code { color: var(--muted) }
 </section>
 
 <section class="sheet" id="comparison" aria-label="方法对比与验收">
-  <header><b>GFP Studio</b><span>方法对比与验收　/　视觉规范</span></header>
+  <header><b>层迹 Foldline</b><span>方法对比与验收　/　视觉规范</span></header>
   <h2>比较方法时保持同一标尺</h2>
   <p class="intro">先对齐单位、网格、采样中心和显示范围。整组数据共用色限，幅值相同的点显示相同的颜色。</p>
   <div class="plate block">
@@ -423,7 +423,7 @@ nav code { color: var(--muted) }
     <ul class="checks small">
       <li>时间、深度剖面向下，地图北向上，局部东、北坐标等比例。选择的物理范围和实际取样位置可核对。</li>
       <li>图例、指数、负号、单位、色标与面板编号均未裁切。放大到最终印刷尺寸检查是否重叠或缺字。</li>
-      <li>栅格像素与图宽、分辨率相符。图件中没有界面背景、圆角、点阵、品牌水印或投影。</li>
+      <li>栅格像素与图宽、分辨率相符。图件中没有界面背景、圆角、品牌水印或投影。</li>
       <li>改界面后核对桌面与窄屏截图，复查键盘焦点和滚动。改科研模板后重跑所有适用纸宽的版面检查。</li>
     </ul>
   </div>

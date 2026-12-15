@@ -79,11 +79,15 @@ def test_release_remaps_paths_and_checks_result(monkeypatch, tmp_path):
 
     monkeypatch.setattr(package_windows, "ROOT", tmp_path)
     monkeypatch.setenv("CARGO_ENCODED_RUSTFLAGS", "-C\x1fdebuginfo=0")
+    resource = tmp_path / "测试 图标.res"
+    monkeypatch.setattr(package_windows, "compile_icon", lambda: resource)
     exe = tmp_path / "target/release/gfp-studio.exe"
     exe.parent.mkdir(parents=True)
 
     def check_command(command, *, check, cwd, env):
         assert check and cwd == tmp_path and "--locked" in command
+        assert command[:2] == ["cargo", "rustc"]
+        assert command[-3:] == ["--", "-C", f"link-arg={resource}"]
         flags = env["CARGO_ENCODED_RUSTFLAGS"].split("\x1f")
         assert flags[:2] == ["-C", "debuginfo=0"]
         assert f"--remap-path-prefix={tmp_path}=/gfp" in flags
@@ -96,6 +100,34 @@ def test_release_remaps_paths_and_checks_result(monkeypatch, tmp_path):
         exe.write_bytes(str(tmp_path).encode(encoding))
         with pytest.raises(RuntimeError, match="Build path"):
             package_windows.build_studio()
+
+
+def test_windows_icon_resource_tracks_changes(monkeypatch, tmp_path):
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    import package_windows as package
+
+    monkeypatch.setattr(package, "ROOT", tmp_path)
+    source = tmp_path / "品牌 图标.ico"
+    monkeypatch.setattr(package, "ICON", source)
+    monkeypatch.setattr(package.shutil, "which", lambda _: None)
+    sdk = tmp_path / "Windows Kits"
+    monkeypatch.setenv("WINDOWSSDKDIR", str(sdk))
+    for version in ("10.0.9999.0", "10.0.26100.0"):
+        compiler = sdk / "bin" / version / "x64/rc.exe"
+        compiler.parent.mkdir(parents=True)
+        compiler.touch()
+
+    def simulate_compiler(command, *, check, cwd):
+        assert check and command[0] == compiler.resolve()
+        assert (cwd / "app.rc").read_text().strip() == f'{package.ICON_ID} ICON "app.ico"'
+        (cwd / "app.res").write_bytes((cwd / "app.ico").read_bytes())
+
+    monkeypatch.setattr(package.subprocess, "run", simulate_compiler)
+    source.write_bytes(b"initial")
+    first = package.compile_icon()
+    assert first.is_file() and first == package.compile_icon()
+    source.write_bytes(b"changed")
+    assert first != package.compile_icon()
 
 
 def test_studio_scripts_keep_virtual_environment_interpreter(monkeypatch, tmp_path):

@@ -1,4 +1,4 @@
-import { $,api,button,empty,esc,fmt,getSpec,icon,main,modal,showDialog,sizeOf,stamp,state,toast } from './ui.js';
+import { $,api,button,commands,empty,esc,fmt,getSpec,icon,main,modal,showDialog,sizeOf,stamp,state,toast } from './ui.js';
 import {inputHint} from './gallery.js';
 
 export const linkedFile=(row,file,title,primary=false)=>`<a class="btn${primary?' primary':''}" href="/api/exports/${row.id}/${file}" download>${icon('download',15)}${title}</a>`;
@@ -112,15 +112,18 @@ function info(d){
 export function dataPage(){
   const draw=()=>{
     main.className='records';
-    main.innerHTML=`<div class="section-head"><div class="titleline"><h1>数据管理</h1><span>${state.datasets.length} 份</span></div>${button('upload','upload','导入数据',true)}</div>
+    commands.innerHTML=button('upload','upload','导入数据',true);
+    main.innerHTML=`<div class="section-head"><div class="titleline"><h1>数据管理</h1><span>${state.datasets.length} 份</span></div></div>
       <p class="subtle">本地保存导入的副本。绘图前请核对物理单位、坐标顺序和采样间隔。</p>
       ${state.datasets.length?`<ul class="recordlist">${state.datasets.map(d=>`
         <li><span class="file-icon">${icon('data',23)}</span><div class="grow"><h2>${esc(d.name)}</h2>${dataInfo(d)}</div>
         <span class="range">${fmt(d.minimum)} — ${fmt(d.maximum)}${d.sample_interval_s?` · Δt ${d.sample_interval_s} s`:''}</span>
         <time>${stamp(d.created)}</time>
         <button class="btn" data-info="${d.id}">查看详情</button>
-        <button class="icon-btn" data-delete="${d.id}" aria-label="删除数据">${icon('trash')}</button></li>`).join('')}</ul>`:empty('data','当前工作区没有数据','可以导入本机文件，或在工作台中下载示例数据。')}`;
+        <button class="icon-btn" data-delete="${d.id}" aria-label="删除数据">${icon('trash')}</button></li>`).join('')}</ul>`:`<button class="empty upload-empty" id="new-dataset">${icon('upload',32)}
+        <strong>从本机导入数据</strong><span>NPY、CSV、BIN、SEG-Y 或 SU · 每份最多 32 MiB</span></button>`}`;
     $('#upload').onclick=()=>uploadDialog(draw);
+    $('#new-dataset')?.addEventListener('click',()=>$('#upload').click());
     main.querySelectorAll('[data-info]').forEach(b=>b.onclick=()=>info(state.datasets.find(d=>d.id===b.dataset.info)));
     main.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{
       const d=state.datasets.find(x=>x.id===b.dataset.delete);
@@ -131,8 +134,8 @@ export function dataPage(){
 }
 export function historyPage(){
   main.className='records';
-  main.innerHTML=`<div class="section-head"><div class="titleline"><h1>导出记录</h1><span>${state.exports.length} 项</span></div>
-    <a class="btn primary" href="#gallery">${icon('plus',17)}新建图件</a></div>
+  commands.innerHTML=`<a class="btn primary" href="#gallery">${icon('plus',17)}新建图件</a>`;
+  main.innerHTML=`<div class="section-head"><div class="titleline"><h1>导出记录</h1><span>${state.exports.length} 项</span></div></div>
     <p class="subtle">浏览器和 MCP 的导出记录保存在同一工作区。打开原配置可以调整参数并重新绘图。</p>
     ${state.exports.length?`<ul class="recordlist exports">${state.exports.map(row=>`
     <li><button data-open="${row.id}" class="mini" aria-label="查看图件"><img alt="" loading="lazy" src="/api/exports/${row.id}/preview.png"></button>

@@ -1,6 +1,6 @@
-# GFP Studio
+# GFP Studio · Foldline
 
-GFP Studio is a local workbench for publication figures and reproducible comparisons in geophysics. The [Chinese project home](README.md) includes two recorded workflows and screenshots from the running app. The interface and the primary manuals are in Chinese.
+GFP Studio is a local workbench for publication figures and reproducible comparisons in geophysics. The [Chinese project home](README.md) includes two recorded workflows and screenshots from the running app. The interface and the primary manuals are in Chinese. The current source opens the Foldline (层迹) editor on a synthetic shot gather. The v0.2.0 download and video below show the earlier gallery-first version.
 
 [Download GFP Studio for Windows x64](https://github.com/Iamtianyuyang/geophysics-forward-plotting/releases/download/v0.2.0/GFP-Studio-0.2.0-windows-x64.zip) · [Watch the 36-second demo](https://github.com/Iamtianyuyang/geophysics-forward-plotting/releases/download/v0.2.0/GFP-Studio-0.2.0-demo.mp4) · [Release notes](https://github.com/Iamtianyuyang/geophysics-forward-plotting/releases/tag/v0.2.0)
 

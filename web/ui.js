@@ -1,5 +1,19 @@
 // Local-only UI primitives. User strings are always escaped before interpolation.
 const paths = {
+ undo:'M9 4 3.5 9.5 9 15M4 9.5h10a6 6 0 0 1 0 12h-3',
+ redo:'m15 4 5.5 5.5L15 15m5-5.5H10a6 6 0 0 0 0 12h3',
+ panel:'M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm9 0v16m3-12h1m-1 4h1',
+ expand:'M14.5 4H20v5.5M20 4l-6.25 6.25M9.5 20H4v-5.5M4 20l6.25-6.25',
+ shrink:'M20 4l-6 6m0-5v5h5M4 20l6-6m-5 0h5v5',
+ fit:'M3 8V5h4m10 0h4v3m0 8v3h-4M7 19H3v-3M7 9h10v6H7z',
+ sheet:'M5 3h10l4 4v14H5zM14 3v5h5M8 16l2-3 2 2 2-3 2 4',
+ swap:'M3 8h17l-4-4m5 12H4l4 4',
+ watch:'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0ZM7.5 12l3.1 3 6-6.5',
+ brush:'m11 13 7-10a2 2 0 0 1 3 3l-10 9M4 16c.8-4 6-4.2 7-1 .9 3.1-2.6 5.6-9 5 1.3-1 1.8-2.6 2-4Z',
+ save:'M12 15V3m-4.5 4.5L12 3l4.5 4.5M7 10H5a1.5 1.5 0 0 0-1.5 1.5v8A1.5 1.5 0 0 0 5 21h14a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 19 10h-2',
+ table:'M3 5h18v14H3zM3 10h18M9 10v9m6-9v9M3 14.5h18',
+ up:'m6 15 6-6 6 6',
+ info:'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0ZM12 11v6m0-10v.4',
  gallery: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
  list: 'M3 5h1m4 0h13M3 12h1m4 0h13M3 19h1m4 0h13',
  plot: 'M3 19v-15m0 15h18M6 14h2l3-8 3 10 2-6 2 3h3',
@@ -39,7 +53,10 @@ export const esc = v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&l
 export const $ = (q,root=document)=>root.querySelector(q);
 export const main = $('#content');
 export const modal = $('#modal');
-export const state = {favorites:new Set(), datasets:[], exports:[], specs:[], lastPlot:'multi_method_comparison'};
+export const state = {favorites:new Set(), datasets:[], exports:[], specs:[], lastPlot:'shot_record'};
+export const head = $('#document-head');
+export const commands = $('#commands');
+export const edits = $('#edits');
 export const getSpec = id=>state.specs.find(s=>s.id===id);
 export function cache(key, fallback){
   try {return JSON.parse(localStorage.getItem('gfp.'+key)) ?? fallback} catch {return fallback}

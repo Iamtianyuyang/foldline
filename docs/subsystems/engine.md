@@ -22,7 +22,8 @@
 
 1. 先取得并发名额，再等互斥锁。取走可复用的子进程，若为空则按[入口选定的解释器](runtime.md)启动 `python -I -B -X utf8 -u -m geophysics_forward_plotting.studio.worker`。
 2. 写入请求、换行并刷新管道，读取一行回复。成功时核对软件版本和目录项数。此检查无法识别同版本、同项数但内容不同的目录。
-3. Python 每次请求结束时关闭所有 Matplotlib 图并执行垃圾回收。Rust 根据回复类型决定复用或回收，随后释放锁与名额。
+3. 两种绘图操作都写入暂存目录的 `preview.png`。`preview` 按 `SCREEN_DPI` 提供实时主图，曲线与残差附图的预览各用 150 dpi。`render` 按 `PREVIEW_DPI` 生成归档预览，按请求的 `dpi` 导出正式图。具体用途见[使用手册](../studio.md#导出与复现)。
+4. Python 每次请求结束时关闭所有 Matplotlib 图并执行垃圾回收。Rust 根据回复类型决定复用或回收，随后释放锁与名额。
 
 ## 状态管理
 

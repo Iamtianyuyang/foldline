@@ -26,7 +26,7 @@ from geophysics_forward_plotting.utils.export import save_figure
 
 from .comparison import save_profile
 from .data import CATALOG, read, require
-from .render import draw, style
+from .render import PREVIEW_DPI, SCREEN_DPI, draw, style
 from .samples import SEED, samples
 
 
@@ -94,7 +94,7 @@ def render(cfg, inputs, folder, export):
         report["input_columns"] = spec["columns"]
         report["input_note"] = spec["note"]
         files = ["preview.png"]
-        fig.savefig(folder / "preview.png", dpi=150)
+        fig.savefig(folder / "preview.png", dpi=PREVIEW_DPI if export else SCREEN_DPI)
         formats = ("png", "pdf", "svg") if cfg["svg"] else ("png", "pdf")
         if "profile" in attachments:
             files += save_profile(attachments["profile"], folder, cfg, export)
