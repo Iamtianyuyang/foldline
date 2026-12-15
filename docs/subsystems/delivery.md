@@ -13,6 +13,7 @@
 | [build_catalog.py](../../scripts/build_catalog.py) | 由图型目录生成 Markdown 和 CSV，支持只检查 |
 | [build_gallery.py](../../scripts/build_gallery.py) 与 [build_atlas.py](../../scripts/build_atlas.py) | 从示例绘图生成缩略图和 PDF 图谱 |
 | [design_tokens.py](../../scripts/design_tokens.py) 与 [build_design_guide.py](../../scripts/build_design_guide.py) | 核对设计数据和样式，验收屏幕与打印手册 |
+| [studio_runtime.py](../../scripts/studio_runtime.py) | 为跨入口验证、样例回读和录制保留虚拟环境解释器路径。`--python auto` 交给工作台自行选择 |
 | [verify_studio.py](../../scripts/verify_studio.py) | 启动临时工作台，验证 HTTP、输入格式、MCP，可选浏览器流程和逐图导出 |
 | [verify_browser.py](../../scripts/verify_browser.py) 与 [screenshot_manifest.py](../../scripts/screenshot_manifest.py) | 浏览器交互通过后按需写出 PNG 和截图记录 |
 | [record_demo.py](../../scripts/record_demo.py) | 在临时工作区驱动浏览器，录制两段动图、摘要和连续播放的 MP4 |

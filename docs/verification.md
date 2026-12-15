@@ -34,7 +34,7 @@
 | 版面 | 每套环境 121/121 | 分别使用 CIGVis 和 Matplotlib 兼容路径。39 种图各用 3 个栏宽，4 种并排图仅用 7 英寸。检查相邻主刻度、图例边界、审查信息和保存时轴位置 |
 | 示例回读 | 47 份文件，43/43 种图 | 将下载的 CSV 与 NPY 经导入接口重新绘图。逐图比对坐标、刻度类型、色限、指标和图像。RGB 各通道以 0 至 255 表示，单图平均绝对差最大约 0.000235 |
 | 二进制数据 | 通过 | 大小端 SEG-Y 和 SU、带偏移的大端列优先 int16 BIN 对照同一 NPY，64 × 12 个值的 RMSE 为零。头段为 2 ms 时拒绝用户输入的 4 ms |
-| Python | 三套环境各 157 项通过 | CPython 3.11.13 和 3.12.11 的兼容路径，以及 3.12.11 配 CIGVis 0.3.2。包含[版本递增与发布构建](../tests/test_release.py)、[文档与示例](../tests/test_docs.py)的回归检查 |
+| Python | 三套环境各 158 项通过 | CPython 3.11.13 和 3.12.11 的兼容路径，以及 3.12.11 配 CIGVis 0.3.2。包含[版本递增与发布构建](../tests/test_release.py)、[文档与示例](../tests/test_docs.py)的回归检查 |
 | Rust 和工程检查 | 7 项通过 | cargo test、fmt、Clippy 严格模式、Ruff、uv 锁文件、图型清单生成检查及 14 项 Agent Skills 校验 |
 
 Rust 编译器为 1.99.0。发行包使用 CPython 3.12.11、Matplotlib 3.11.0、NumPy 2.4.6、segyio 1.9.16 和 CIGVis 0.3.2。独立 MCP 测试客户端版本为 1.30.0。截图见[图型库](screenshots/gallery.png)、[方法对比](screenshots/comparison.png)、[残差](screenshots/residuals.png)、[取线](screenshots/profile.png)与[窄屏](screenshots/mobile.png)。

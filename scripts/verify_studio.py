@@ -10,7 +10,6 @@ import os
 import re
 import struct
 import subprocess
-import sys
 import tempfile
 import time
 import zipfile
@@ -23,6 +22,7 @@ import httpx
 import numpy as np
 from PIL import Image
 from pypdf import PdfReader
+from studio_runtime import add_python_argument
 
 SAMPLING = dict(dx=0.05, dy=0.004, x0=-2.5, y0=0.7, order="yx")
 HEADERS = {"x-gfp": "studio"}
@@ -368,17 +368,16 @@ def main():
     parser.add_argument(
         "--bin", default="target/debug/gfp-studio" + (".exe" if os.name == "nt" else "")
     )
-    parser.add_argument("--python", default=sys.executable, help="use auto for a portable build")
+    add_python_argument(parser)
     parser.add_argument(
         "--all", action="store_true", help="export every template at publication DPI"
     )
     parser.add_argument("--browser", action="store_true")
     parser.add_argument("--captures", type=Path)
     args = parser.parse_args()
-    py = None if args.python == "auto" else Path(args.python).resolve()
     with tempfile.TemporaryDirectory(prefix="GFP 测线 ") as folder:
         root = Path(folder)
-        with server(Path(args.bin).resolve(), root, py) as (url, client):
+        with server(Path(args.bin).resolve(), root, args.python) as (url, client):
             status = ok(client.get("status")).json()
             print(url, status["engine"], flush=True)
             api_checks(client, root)

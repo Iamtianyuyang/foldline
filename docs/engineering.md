@@ -60,7 +60,7 @@ uv run --no-sync python scripts/verify_studio.py --all
 - `verify_roundtrip.py` 将全部可下载的合成文件经由数据导入接口重新绘图，比对文件哈希、维度、数值范围、表头、物理轴与逐图预览差异。增加 `--samples` 并指定新 ZIP 路径，可将已通过检查的文件、预览图、JSON 请求、[导入说明](sample-data.txt)和索引表打成练习包。
 - `verify_studio.py --all` 在发布分辨率逐图生成 PNG、PDF、SVG 和 ZIP。检查 PNG 的像素、DPI 和非空内容，解析 PDF 页宽与文字、SVG XML、ZIP 完整性和清单。对有指标的图件检查 CSV。
 - `--browser --captures docs/screenshots` 使用真实浏览器记录界面，刷新文档截图。默认不重写仓库截图。
-- `--bin` 可指定另一可执行文件。`--python auto` 测试程序自己的运行时查找逻辑。应至少执行一次发布构建的完整验收。
+- `--bin` 可指定另一可执行文件。验收、回读和录制脚本默认沿用当前虚拟环境，`--python` 接受解释器路径，保留符号链接。`--python auto` 测试程序自己的运行时查找逻辑。应至少执行一次发布构建的完整验收。
 - 仓库的 CI 配置在 Linux 检查两种 Python 版本和浏览器流程，在 Windows 与 Linux 构建 Rust 并运行 CIGVis 联调。手动触发流程还会检查版面、回读示例并逐图导出。实际运行状态应以 CI 日志为准。
 
 ## 文档同步检查

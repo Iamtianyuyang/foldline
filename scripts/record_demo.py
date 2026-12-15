@@ -8,7 +8,6 @@ import math
 import os
 import shutil
 import subprocess
-import sys
 import tempfile
 import zipfile
 from pathlib import Path
@@ -16,6 +15,7 @@ from pathlib import Path
 from playwright.sync_api import Locator, Page, expect, sync_playwright
 from release_version import ROOT, read_version
 from screenshot_manifest import demo_manifest
+from studio_runtime import add_python_argument
 from verify_studio import ok, server
 
 FPS = 20
@@ -285,11 +285,10 @@ if __name__ == "__main__":
         type=Path,
         default=ROOT / "target/release" / ("gfp-studio.exe" if os.name == "nt" else "gfp-studio"),
     )
-    cli.add_argument("--python", default=sys.executable, help="Use auto for a portable build")
+    add_python_argument(cli)
     cli.add_argument(
         "--out", type=Path, default=ROOT / "dist" / "releases" / ("v" + read_version())
     )
     cli.add_argument("--demos", type=Path, default=ROOT / "docs/demos")
     args = cli.parse_args()
-    runtime = None if args.python == "auto" else Path(args.python).resolve()
-    run(args.bin.resolve(), runtime, args.out, args.demos)
+    run(args.bin.resolve(), args.python, args.out, args.demos)

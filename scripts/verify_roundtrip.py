@@ -8,12 +8,12 @@ import hashlib
 import io
 import json
 import os
-import sys
 import tempfile
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
+from studio_runtime import add_python_argument
 from verify_studio import ok, server
 
 
@@ -80,18 +80,17 @@ def main():
     parser.add_argument(
         "--bin", default="target/debug/gfp-studio" + (".exe" if os.name == "nt" else "")
     )
-    parser.add_argument("--python", default=sys.executable, help="use auto for a portable build")
+    add_python_argument(parser)
     parser.add_argument("--samples", type=Path, help="optional new ZIP of verified examples")
     args = parser.parse_args()
     if args.samples and args.samples.exists():
         parser.error("Sample archive already exists. Select another path.")
-    py = None if args.python == "auto" else Path(args.python).resolve()
     failures = []
     files = 0
     worst = 0
     with (
         tempfile.TemporaryDirectory(prefix="GFP 数据校验 ") as folder,
-        server(Path(args.bin).resolve(), Path(folder), py) as (_, client),
+        server(Path(args.bin).resolve(), Path(folder), args.python) as (_, client),
     ):
         catalog = ok(client.get("catalog")).json()["figures"]
         destination = None

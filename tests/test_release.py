@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import argparse
+import os
+import sys
 from pathlib import Path
 
 import pytest
@@ -93,3 +96,21 @@ def test_release_remaps_paths_and_checks_result(monkeypatch, tmp_path):
         exe.write_bytes(str(tmp_path).encode(encoding))
         with pytest.raises(RuntimeError, match="Build path"):
             package_windows.build_studio()
+
+
+def test_studio_scripts_keep_virtual_environment_interpreter(monkeypatch, tmp_path):
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    from studio_runtime import add_python_argument
+
+    monkeypatch.chdir(tmp_path)
+    link = Path(".venv/bin/python")
+    link.parent.mkdir(parents=True)
+    if os.name == "posix":
+        link.symlink_to(sys.executable)
+        assert link.absolute() != link.resolve()
+    monkeypatch.setattr(sys, "executable", str(tmp_path / link))
+    parser = argparse.ArgumentParser()
+    add_python_argument(parser)
+    assert parser.parse_args([]).python == tmp_path / link
+    assert parser.parse_args(["--python", str(link)]).python == tmp_path / link
+    assert parser.parse_args(["--python", "auto"]).python is None
