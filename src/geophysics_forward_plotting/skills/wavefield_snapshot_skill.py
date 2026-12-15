@@ -97,5 +97,6 @@ class WavefieldSnapshotSkill(BaseSkill):
             metadata={
                 "expected_image_shapes": [data.shape],
                 "expected_y_direction": "down",
+                "symmetric_clim": True,
             },
         )

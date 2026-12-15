@@ -1,6 +1,6 @@
 ---
 name: figure-review
-description: Review a figure task for geophysical convention compliance — checks colorbar/axis labels, DPI ≥ 300, symmetric color limits on amplitude data, and unified clim on multi-panel comparisons — returning warnings without modifying the figure. Runs automatically after every plot; invoke explicitly for a standalone pre-submission check.
+description: Review a figure task for geophysical convention compliance — checks colorbar/axis labels, DPI ≥ 300, symmetric color limits on amplitude data, and unified clim on multi-panel comparisons — returning warnings without modifying the figure. Runs by default in PlottingAgent; invoke explicitly for a standalone pre-submission check.
 ---
 
 # Skill: figure-review
@@ -18,40 +18,22 @@ Returns a list of warnings and suggestions — does not modify the figure.
 
 ## What Is Checked
 
-| Check                             | Severity | Description                                           |
-|-----------------------------------|----------|-------------------------------------------------------|
-| colorbar_label missing            | WARNING  | Colorbar must have a label describing the quantity    |
-| x_label missing                   | WARNING  | X axis must have a label with units                   |
-| y_label missing                   | WARNING  | Y axis must have a label with units                   |
-| title too long                    | INFO     | Title > 60 chars may be truncated in papers           |
-| DPI < 300                         | WARNING  | Publication requires DPI ≥ 300 (default 600)          |
-| multi-method with no global clim  | WARNING  | Must confirm unified clim for comparison figures      |
-| shot_record with symmetric=False  | WARNING  | Amplitude data must use symmetric clim                |
-| wavefield with symmetric=False    | WARNING  | Wavefield amplitude must be symmetric                 |
-| Axes missing xlabel/ylabel        | WARNING  | Each matplotlib Axes must have labeled axes           |
-| Rendered image shape changed      | ERROR    | CIGVis must preserve `(vertical, horizontal)` order    |
-| CIGVis order not restored         | ERROR    | Global order changes must not leak into later figures  |
-| Export format missing PDF         | INFO     | Vector PDF preferred for journal submission           |
+The configuration check warns about empty x/y labels, DPI below 300 and missing
+colorbar labels for tasks other than performance, wiggle and research. It flags
+an unspecified comparison symmetry setting or explicitly disabled symmetry for
+shots and snapshots. A title over 60 characters produces an informational
+message. The check cannot infer whether a label has the correct physical unit.
 
-### Typography and Sizing Checks (Paper Standards)
+The rendered review inspects visible Matplotlib data axes and colorbar labels.
+Given the corresponding result metadata, it verifies image count and shape,
+downward axis limits, signed color symmetry and shared comparison limits,
+extent, colormap and colorbar count. Non-Matplotlib handles need separate
+inspection.
 
-| Property       | Expected value                                    |
-|----------------|---------------------------------------------------|
-| Font family    | serif (Times New Roman)                           |
-| Tick labelsize | 10 pt                                             |
-| Axis label     | 11 pt                                             |
-| Subplot title  | 13 pt                                             |
-| Suptitle       | 14 pt                                             |
-| DPI            | 600 (publication default)                         |
-| Export         | PDF + PNG                                         |
-
-### Figure Size Guidelines
-
-| Layout         | Width (in) | Use when                              |
-|----------------|------------|---------------------------------------|
-| Single column  | 3.5        | Velocity, wavefield, performance      |
-| 1.5 column     | 5.5        | Shot record, wiggle, error map        |
-| Double column  | 7.0        | Multi-method comparison (2×2)         |
+Check CIGVis global order restoration in the backend tests. Check fonts, paper
+widths and the files actually exported separately against the publication
+targets in the root plotting skill. These properties are outside the automatic
+figure review.
 
 ## Inputs
 
@@ -60,8 +42,8 @@ Optionally, a `FigureResult` with a matplotlib Figure for deeper inspection.
 
 ## Outputs
 
-- `FigureResult.review_messages`: list of warning/info strings
-- `FigureResult.summary`: "N 条提示" summary
+- `FigureResult.review_messages`: list of error, warning and information messages
+- `FigureResult.summary`: message count for a standalone review task
 
 ## Integration
 
@@ -74,7 +56,7 @@ from geophysics_forward_plotting.agent.review import run_review
 messages = run_review(task, result)
 ```
 
-Or via CLI:
+Use the CLI for a configuration-only check. It does not render or inspect an image.
 ```bash
 gfp review examples/configs/shot_record.yaml
 ```
@@ -114,7 +96,7 @@ Review the configuration for a shot record figure:
 - colorbar_label: None (missing)
 - dpi: 150
 
-Expected output:
-  WARNING: colorbar_label 未设置
-  WARNING: DPI=150 低于论文最低要求（300 dpi）
+Expected messages include
+  WARNING: colorbar_label is missing
+  WARNING: DPI=150 is below the 300 dpi minimum
 ```

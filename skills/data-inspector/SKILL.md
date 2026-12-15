@@ -9,7 +9,8 @@ description: Load NPY, raw BIN, SEG-Y, and Seismic Unix (SU) files referenced by
 
 Turn `.npy`, `.bin`, `.sgy`/`.segy`, and `.su` paths into a populated
 `DataContext` so plotting skills receive arrays plus source and sampling metadata. This is the first step of every
-`PlottingAgent.run()` call when the caller passes `data_paths` but no in-memory arrays.
+`PlottingAgent.run()` call. In-memory arrays are inspected directly. Files are
+loaded when `raw_data` is empty.
 
 ## When to Use
 
@@ -44,11 +45,13 @@ and the intended 3D geometry are known.
 |-------------------|--------------------------------------------------------------|
 | `shape` / `ndim`  | Directly from the loaded array                               |
 | `inferred_layout` | 2D → `nz_nx` / `nt_nx`; 3D → `nz_ny_nx`                       |
-| `data_kind`       | Velocity vs amplitude vs error vs volume, from value range   |
+| `data_kind`       | Category selected from the task type   |
 | `value_range`     | `(min, max)` of the primary array                            |
 
-`parameters.data_layout` is authoritative when present. Inspect in-memory
-`DataContext.raw_data` as rigorously as arrays loaded from paths.
+`parameters.data_layout` takes precedence over the first source layout, then
+an existing context layout, then the task/shape heuristic. A heuristic cannot
+establish physical units. Inspect in-memory `DataContext.raw_data` as rigorously
+as arrays loaded from paths.
 
 ## Outputs
 

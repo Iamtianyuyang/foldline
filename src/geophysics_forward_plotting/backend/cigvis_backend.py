@@ -216,6 +216,9 @@ def _cigvis_plot2d(
     else:
         fig = ax.figure
 
+    # Let the page layout engine reserve space for a regular continuous colorbar.
+    # The CIGVis axes divider is still needed for discrete and foreground bars.
+    shared_layout = show_colorbar and not discrete and not fg
     try:
         # CIGVis transposes plot2d input when line_first=True. The framework
         # contract is already vertical-first, so disable that transpose here.
@@ -229,7 +232,7 @@ def _cigvis_plot2d(
                 title=title or None,
                 xlabel=x_label or None,
                 ylabel=y_label or None,
-                cbar=(colorbar_label or "") if show_colorbar else None,
+                cbar=(colorbar_label or "") if show_colorbar and not shared_layout else None,
                 discrete=discrete,
                 tick_labels=list(tick_labels) if tick_labels else None,
                 show_legend=show_legend,
@@ -246,6 +249,8 @@ def _cigvis_plot2d(
                 show=False,
                 ax=ax,
             )
+        if shared_layout:
+            fig.colorbar(ax.images[-1], ax=ax, label=colorbar_label)
     except Exception as exc:
         if created_axes:
             plt.close(fig)
@@ -506,15 +511,32 @@ def _cigvis_plot_multi_traces(
         plt.close(fig)
         raise BackendRenderError(f"cigvis.plot_multi_traces failed: {exc}") from exc
 
-    labels: list[str] = []
-    for label in ax.get_xticklabels():
-        try:
-            displayed_index = int(float(label.get_text()))
-            original_index = source_indices[displayed_index]
-            labels.append(f"{x0 + original_index * dx:g}")
-        except (ValueError, IndexError):
-            labels.append(label.get_text())
-    ax.set_xticks(ax.get_xticks(), labels)
+    # CIGVis lays out traces by waveform span. Calibrate each existing artist
+    # (including its positive fill) to the physical receiver axis instead.
+    from matplotlib.transforms import Affine2D
+
+    if len(ax.lines) != len(source_indices) or (
+        fill_positive and len(ax.collections) != len(source_indices)
+    ):
+        plt.close(fig)
+        raise BackendRenderError("Unexpected CIGVis trace artist layout")
+    peak = float(np.abs(traces).max()) or 1.0
+    spacing = dx * skip
+    positions = x0 + source_indices * dx
+    for i, (line, position) in enumerate(zip(ax.lines, positions, strict=True)):
+        raw = traces[:, i]
+        x = np.asarray(line.get_xdata())
+        factor = float(np.ptp(raw)) / (float(np.ptp(x)) or 1.0)
+        factor *= spacing * 0.9 * gain * scale / peak
+        shift = position + raw[0] * spacing * 0.9 * gain * scale / peak - x[0] * factor
+        transform = Affine2D().scale(factor, 1).translate(shift, 0) + ax.transData
+        line.set_transform(transform)
+        if fill_positive:
+            ax.collections[i].set_transform(transform)
+    ticks = positions[::max(1, int(np.ceil(len(positions) / 8)))]
+    ax.set_xticks(ticks, labels=[f"{x:g}" for x in ticks])
+    margin = spacing * max(1, gain)
+    ax.set_xlim(positions[0] - margin, positions[-1] + margin)
     if title:
         ax.set_title(title)
     _set_y_direction(ax, downward=True)

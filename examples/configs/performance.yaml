@@ -1,6 +1,8 @@
-# 性能图 — 单栏图 (85 mm)
+# 性能图 — 单栏图
 task_type: performance
 title: "Runtime vs Grid Size"
+x_label: "Grid size (cells)"
+y_label: "Runtime (s)"
 output_dir: examples/outputs
 figure_size: [3.5, 2.6]
 dpi: 600
@@ -17,4 +19,3 @@ parameters:
     - 2.101
     - 5.024
   metric_label: "Runtime (s)"
-  chart_type: bar

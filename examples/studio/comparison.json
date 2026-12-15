@@ -1,0 +1,13 @@
+{
+  "figure": "multi_method_comparison",
+  "source": "demo",
+  "title": "Synthetic wavefield comparison",
+  "methods": ["Reference", "Method A", "Method B", "Method C"],
+  "region": [0.3, 7.2, 0.3, 3.3],
+  "profile_at": 1.8,
+  "residuals": "signed",
+  "percentile": 99.0,
+  "width": 7,
+  "dpi": 600,
+  "svg": true
+}

@@ -1,88 +1,26 @@
-# Geophysical Plotting Conventions
+# 科研规则索引
 
-These conventions are enforced by `FigureReviewSkill` and documented in `core/conventions.py`.
+任务选择与交付顺序见 [AGENTS.md](../AGENTS.md#科研任务)。各专项说明直接链接到 [skills/](../skills/)，便于维护同一处原文。下表按要解决的问题查找。
 
-## Axis Conventions
+| 研究步骤 | 详细规则 |
+|---|---|
+| 确认任务类别与默认行为 | [绘图总入口](../skills/geophysics-forward-plotting/SKILL.md) |
+| 判读文件、数组形状、单位和物理轴 | [数据检查](../skills/data-inspector/SKILL.md) |
+| 选择 CIGVis API，核对调用时的轴序 | [后端用法](../skills/cigvis-api-plotting/SKILL.md) |
+| 展示地下介质结构 | [速度模型](../skills/velocity-model-plotting/SKILL.md) |
+| 展示某一时刻的空间场 | [波场快照](../skills/wavefield-snapshot-plotting/SKILL.md) |
+| 查看传播事件与到时 | [单炮记录](../skills/shot-record-plotting/SKILL.md) |
+| 比较地震道波形与极性 | [变面积图](../skills/wiggle-plotting/SKILL.md) |
+| 并排展示同一问题的多个解 | [多方法对比](../skills/multi-method-comparison/SKILL.md) |
+| 定位参考场和预测场的差异 | [误差图](../skills/error-map-plotting/SKILL.md) |
+| 对照时间、加速比和硬件设置 | [性能绘图](../skills/performance-plotting/SKILL.md) |
+| 联合分析精度、成本和局限 | [方法评估](../skills/method-evaluation/SKILL.md) |
+| 从体数据生成三维视图 | [体绘制](../skills/volume-3d-plotting/SKILL.md) |
+| 交互选择体数据切片 | [切片查看器](../skills/sliceviewer-plotting/SKILL.md) |
+| 审查结果和交付物 | [图件审查](../skills/figure-review/SKILL.md) |
 
-| Figure Type         | X Axis                      | Y Axis                    | Y Direction |
-|---------------------|----------------------------|--------------------------|-------------|
-| Velocity Model      | Distance (km)              | Depth (km)               | Downward ↓  |
-| Shot Record         | Receiver position (km)     | Time (s)                 | Downward ↓  |
-| Wavefield Snapshot  | Distance (km)              | Depth (km)               | Downward ↓  |
-| Error Map           | Distance (km)              | Depth (km)               | Downward ↓  |
-| Wiggle              | Distance (km)              | Time (s)                 | Downward ↓  |
-| 3D Volume (slices)  | X/Inline (km)              | Depth (km)               | Downward ↓  |
+## 按实现核对结果
 
-**Rule:** Depth and time axes ALWAYS point downward in geophysical figures.
-
-## Color and Colormap Conventions
-
-| Data Type          | Colormap Type | Clim         | Recommended Colormaps     |
-|--------------------|---------------|--------------|--------------------------|
-| Velocity           | Sequential    | Asymmetric   | `jet`, `turbo`, `viridis` |
-| Amplitude          | Diverging     | Symmetric    | `seismic`, `RdBu_r`, `gray` |
-| Error (signed)     | Diverging     | Symmetric    | `seismic`, `bwr`, `RdBu_r`  |
-| Error (absolute)   | Sequential    | Asymmetric   | `viridis`, `hot`, `afmhot`  |
-| Error (relative)   | Diverging     | Symmetric    | `seismic`, `PuOr`           |
-
-**Rule:** Symmetric clim `[-v, +v]` must be used for amplitude and signed error.
-
-## Multi-Panel Comparison
-
-- **All panels MUST use the same `vmin` / `vmax`** (global across all methods).
-- **One shared colorbar** — never one per subplot.
-- **Same extent** (physical coordinates) across all panels.
-- **Same colormap** across all panels.
-
-Violation of unified clim is the most common and most impactful error in comparison figures.
-
-## Colorbar Labels (Mandatory)
-
-| Figure Type        | Colorbar Label              |
-|--------------------|-----------------------------|
-| Velocity Model     | `Velocity (m/s)`            |
-| Shot Record        | `Amplitude`                 |
-| Wavefield Snapshot | `Amplitude`                 |
-| Error (signed)     | `Signed Error`              |
-| Error (absolute)   | `Absolute Error`            |
-| Error (relative)   | `Relative Error`            |
-| 3D Volume          | `Amplitude` or `Velocity`   |
-
-**Rule:** Colorbar label is mandatory on all figures. Missing label = immediate review warning.
-
-## Export Conventions
-
-| Format | Resolution | Use Case                     |
-|--------|-----------|------------------------------|
-| PNG    | 600 dpi   | Default publication quality  |
-| PDF    | Vector    | Journal submission (LaTeX)   |
-| SVG    | Vector    | Web / slide figures          |
-
-Minimum acceptable DPI: 300. Default: 600.
-
-## Coordinate System
-
-- Arrays are typically stored as `(nz, nx)` for 2D spatial data (depth × distance).
-- Arrays are stored as `(nt, nx)` for shot records (time × trace).
-- Arrays are stored as `(nz, ny, nx)` for 3D volumes.
-- Always verify axis order before plotting to avoid transposed figures.
-
-### CIGVis Order Mapping
-
-- CIGVis defaults to `LINE_FIRST=True`; raw `cigvis.plot2d` therefore transposes
-  input. The framework temporarily uses `LINE_FIRST=False` for normalized
-  `(nt/nz, nx)` images and restores the previous global value.
-- CIGVis 3D examples use `(x, y, z/time)`. Convert framework
-  `(nz, ny, nx)` volumes with `transpose(2, 1, 0)` at the backend boundary.
-- Convert native `(z, y, x)` slice indices to explicit CIGVis
-  `{"x": [x], "y": [y], "z": [z]}` positions.
-- Do not transpose SliceViewer volumes. Set `display_axes=(vertical, horizontal)`
-  in native data-axis indices.
-- Verify the rendered 2D image shape and actual y limits, not only labels.
-
-## Physical Coordinates vs Array Indices
-
-**Always use physical coordinates** (km, s) on axes, not array indices (0, 1, 2, ...).
-
-Correct: `x = x0 + np.arange(nx) * dx`
-Wrong: `x = np.arange(nx)`
+- 核对工作台输入列、单位和预处理条件时查[图型清单](catalog.md)。选定程序入口后，查[数据准备](subsystems/data.md)或 [Python 任务](subsystems/python.md)确认数组在哪一步转换。
+- 核对误差定义、参考顺序、选区、取线或性能基准时查[论文对比](studio.md#论文对比)。遇到同一方法不同实现的数值差异，先用相同网格、同一基准和相同的物理范围复算。
+- 核对图幅、字体和导出时查[版面规范](../DESIGN.md)与[成品说明](studio.md#导出与复现)。审核时区分时间或深度剖面、平面地图、曲线与离散标记，按各自物理含义检查方向和图例。

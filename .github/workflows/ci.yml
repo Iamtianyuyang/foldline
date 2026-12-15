@@ -5,39 +5,74 @@ on:
     branches: [main, master]
   pull_request:
     branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  MPLBACKEND: Agg
+  PYTHONUTF8: "1"
 
 jobs:
-  test:
+  scientific:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     strategy:
+      fail-fast: false
       matrix:
         python-version: ["3.11", "3.12"]
-
     steps:
       - uses: actions/checkout@v4
-
-      - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-
-      - name: Install dependencies
+      - run: python -m pip install uv
+      - name: Install locked scientific environment
+        run: uv sync --locked --python ${{ matrix.python-version }} --extra dev --extra cli --extra studio
+      - run: uv run --no-sync ruff check src tests scripts
+      - run: uv run --no-sync gfp agent-skills validate
+      - run: uv run --no-sync python scripts/build_catalog.py --check
+      - name: Check GFP design tokens, type roles, contrast and brand files
+        run: uv run --no-sync python scripts/design_tokens.py --check
+      - name: Check shared instructions, subsystem docs, interfaces and screenshots
+        run: uv run --no-sync python scripts/check_docs.py
+      - run: uv run --no-sync python -m pytest -q --tb=short
+      - name: Validate legacy API
         run: |
-          pip install -e ".[dev,plot]"
-
-      - name: Lint with ruff
+          uv run --no-sync python -c "from geophysics_forward_plotting import FigureTask, FigureResult, PlottingAgent, SkillRegistry; print(PlottingAgent().available_skills())"
+  studio:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install uv
+      - run: uv sync --locked --python 3.12 --extra studio --extra cigvis --extra e2e --extra dev --extra cli
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+      - run: cargo build --locked
+      - name: Test CIGVis-first rendering
+        run: uv run --no-sync python -m pytest -q --tb=short
+      - name: Exercise HTTP and MCP on Windows
+        if: runner.os == 'Windows'
+        run: uv run --no-sync python scripts/verify_studio.py
+      - name: Install Chromium on Linux
+        if: runner.os == 'Linux'
+        run: uv run --no-sync python -m playwright install --with-deps chromium
+      - name: Exercise HTTP, MCP and real browser flows
+        if: runner.os == 'Linux'
+        run: uv run --no-sync python scripts/verify_studio.py --browser
+      - name: Check all publication exports, sample imports and paper widths on demand
+        if: github.event_name == 'workflow_dispatch'
         run: |
-          ruff check src/ tests/
-
-      - name: Validate Agent Skills catalog
-        run: |
-          python scripts/manage_agent_skills.py validate
-
-      - name: Run tests
-        run: |
-          pytest tests/ -v --tb=short
-
-      - name: Check imports
-        run: |
-          python -c "from geophysics_forward_plotting import PlottingAgent, SkillRegistry, FigureTask, FigureResult; print('imports OK')"
-          python -c "from geophysics_forward_plotting import PlottingAgent; a = PlottingAgent(); print('skills:', a.available_skills())"
+          uv run --no-sync python scripts/verify_layout.py
+          uv run --no-sync python scripts/verify_roundtrip.py
+          uv run --no-sync python scripts/verify_studio.py --all

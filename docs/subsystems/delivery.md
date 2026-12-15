@@ -1,0 +1,40 @@
+# 构建、文档与验收
+
+[子系统索引](README.md) · [整体架构](../architecture.md)
+
+## 职责
+
+维护可重复的开发环境、可交付资源和发布前验收。具体命令以[工程规范](../engineering.md)为准，已经测过的构建单独记在[验收记录](../verification.md)。
+
+## 接口
+
+| 入口 | 输入与产物 |
+|---|---|
+| [build_catalog.py](../../scripts/build_catalog.py) | 由图型目录生成 Markdown 和 CSV，支持只检查 |
+| [build_gallery.py](../../scripts/build_gallery.py) 与 [build_atlas.py](../../scripts/build_atlas.py) | 从示例绘图生成缩略图和 PDF 图谱 |
+| [design_tokens.py](../../scripts/design_tokens.py) 与 [build_design_guide.py](../../scripts/build_design_guide.py) | 核对设计数据和样式，验收屏幕与打印手册 |
+| [verify_studio.py](../../scripts/verify_studio.py) | 启动临时工作台，验证 HTTP、输入格式、MCP，可选浏览器流程和逐图导出 |
+| [verify_browser.py](../../scripts/verify_browser.py) 与 [screenshot_manifest.py](../../scripts/screenshot_manifest.py) | 浏览器交互通过后按需写出 PNG 和截图记录 |
+| [record_demo.py](../../scripts/record_demo.py) | 在临时工作区驱动浏览器，录制两段动图、摘要和连续播放的 MP4 |
+| [release_version.py](../../scripts/release_version.py) | 校验公开版本与两套包元数据，可只读查询下一更新号 |
+| [check_docs.py](../../scripts/check_docs.py) | 对照版本、源文件、接口、文档、截图与动图，失败返回非零状态 |
+| [package_windows.py](../../scripts/package_windows.py) 与 [verify_windows.py](../../scripts/verify_windows.py) | 构建便携包，再解压到独立目录验收 |
+| [sample_archive.py](../../scripts/sample_archive.py) 与 [verify_roundtrip.py](../../scripts/verify_roundtrip.py) | 样例归档和输入回读验证 |
+
+## 数据流
+
+生成静态资源后重编嵌入它们的 Rust 程序。用调试程序与 Python 环境执行协议和界面检查，确认后再制作发行包。[发布构建](../engineering.md#版本与-github-发布)先重映射编译路径，核对 Python 安装内容与源码。打包时带上内置运行时、示例、许可证、[便携说明](../portable.txt)、工作台及 MCP 手册、图型清单等。便携包内的说明链接应能在解压目录中打开。
+
+[CI](../../.github/workflows/ci.yml) 的 `scientific` 在 Ubuntu 上覆盖 Python 3.11 和 3.12。`studio` 在 Windows 和 Ubuntu 上使用 Python 3.12，Linux 还跑 Chromium。手动触发时增加图幅、回读和全图导出检查。
+
+## 状态管理
+
+`Cargo.lock` 和 `uv.lock` 固定依赖解析。提交受版本管理的公开资源及来源记录。调试构建、临时工作区、本机环境和分发目录与源码分开。验证脚本产生的本机结果不代表远程 CI 已通过。新版发布需另存产物和摘要，避免混用已经分发的包。
+
+## 依赖关系
+
+依赖[图型源](catalog.md)、[科学绘图](science.md)、[浏览器资源](frontend.md)、Rust、uv 和各脚本所需的可选依赖。实机浏览器、中文字体与 Windows x64 打包各有独立环境要求。录制另需 FFmpeg，使用免安装包无需安装录制工具。
+
+## 验证
+
+修改生成器时检查产物差异并运行对应的只读校验。修改阅读入口或图型时从首页按链接实际执行一遍。涉及版面用 [verify_layout.py](../../scripts/verify_layout.py) 和 [verify_design.py](../../scripts/verify_design.py)，涉及分发则执行[免安装包验收](../engineering.md#windows-x64-免安装包)。

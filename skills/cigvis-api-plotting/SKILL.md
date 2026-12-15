@@ -15,7 +15,7 @@ rendering to CIGVis instead of recreating its visualization primitives.
 
 - Use after the root `geophysics-forward-plotting` router for every 1D, 2D, or
   3D geophysical view.
-- Use before modifying `CigvisBackend` or writing direct CIGVis calls.
+- Use before modifying the `cigvis_backend` module or writing direct CIGVis calls.
 - Use when adding faults, RGT, horizons, wells, bodies, points, arbitrary lines,
   point clouds, splats, colorbars, axes, or linked comparisons.
 - Use when a plot is transposed, mirrored, upside down, or labeled with the

@@ -20,7 +20,5 @@ def extent_from_task(
     x0: float = 0.0,
     y0: float = 0.0,
 ) -> tuple[float, float, float, float]:
-    """返回 matplotlib imshow extent=[xmin, xmax, ymax, ymin]（y 轴向下）。"""
-    xmax = x0 + (nx - 1) * dx
-    ymax = y0 + (ny - 1) * dy
-    return (x0, xmax, ymax, y0)
+    """Image boundaries, with pixel centres at the physical sample coordinates."""
+    return (x0 - dx / 2, x0 + (nx - 0.5) * dx, y0 + (ny - 0.5) * dy, y0 - dy / 2)

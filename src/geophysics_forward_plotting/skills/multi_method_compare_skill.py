@@ -17,6 +17,7 @@ from geophysics_forward_plotting.backend import cigvis_backend
 from geophysics_forward_plotting.backend.adapters import (
     apply_publication_style,
     to_vertical_first_2d,
+    vertical_sampling,
 )
 from geophysics_forward_plotting.backend.matplotlib_backend import _get_mpl
 from geophysics_forward_plotting.core.enums import TaskType
@@ -46,16 +47,18 @@ class MultiMethodCompareSkill(BaseSkill):
             to_vertical_first_2d(array, context.inferred_layout)
             for array in context.raw_data
         ]
-        if not arrays:
-            raise DataValidationError("MultiMethodCompareSkill 需要至少一个数组")
+        if len(arrays) < 2:
+            raise DataValidationError("多方法对比至少需要两个数组")
+        if len({a.shape for a in arrays}) != 1:
+            raise DataValidationError("对比图必须使用形状相同的物理网格")
 
         n = len(arrays)
         if n > 4:
             raise DataValidationError("对比图最多支持 4 个方法")
 
         names = list(task.method_names) or [f"Method {i+1}" for i in range(n)]
-        if len(names) < n:
-            names += [f"Method {i+1}" for i in range(len(names), n)]
+        if len(names) != n:
+            raise DataValidationError("方法名与数组数量不一致")
 
         # 全局 clim（禁止各面板独立归一化）
         all_data = np.concatenate([a.ravel() for a in arrays])
@@ -66,22 +69,18 @@ class MultiMethodCompareSkill(BaseSkill):
         style = PlotStyle()
         cmap = task.parameters.get("cmap", style.diverging_cmap if sym else style.sequential_cmap)
 
-        # 布局：1 个用 1x1，2 个用 1x2，3~4 个用 2x2
+        # figure_size describes the full page, including the shared colorbar.
         ncols = min(n, 2)
         nrows = 1 if n <= 2 else 2
-        fw, fh = task.figure_size
-        fig_w = fw * ncols + 1.2   # 为 colorbar 预留空间
-        fig_h = fh * nrows
 
         plt = _get_mpl()
 
         # 用 GridSpec 预留 colorbar 列，避免 tight_layout 后叠加
-        gs = plt.GridSpec(
+        fig = plt.figure(figsize=task.figure_size, dpi=task.dpi, layout="constrained")
+        gs = fig.add_gridspec(
             nrows, ncols + 1,
             width_ratios=[1] * ncols + [0.05],
-            wspace=0.3, hspace=0.35,
         )
-        fig = plt.figure(figsize=(fig_w, fig_h), dpi=task.dpi)
 
         axes = []
         for r in range(nrows):
@@ -94,11 +93,11 @@ class MultiMethodCompareSkill(BaseSkill):
         cbar_ax = fig.add_subplot(gs[:, -1])
 
         dx = task.dx or 1.0
-        dz = task.dz or task.dt or 1.0
+        dz, y0, temporal = vertical_sampling(task, context)
         nt_or_nz, nx = arrays[0].shape
-        ext = extent_from_task(nx=nx, ny=nt_or_nz, dx=dx, dy=dz, x0=task.x0, y0=task.z0)
+        ext = extent_from_task(nx=nx, ny=nt_or_nz, dx=dx, dy=dz, x0=task.x0, y0=y0)
         xsample = np.arange(nx, dtype=float) * dx + task.x0
-        ysample = np.arange(nt_or_nz, dtype=float) * dz + task.z0
+        ysample = np.arange(nt_or_nz, dtype=float) * dz + y0
 
         last_im = None
         for idx, (arr, name) in enumerate(zip(arrays, names, strict=True)):
@@ -110,9 +109,9 @@ class MultiMethodCompareSkill(BaseSkill):
                 extent=ext,
                 cmap=cmap,
                 clim=(vmin, vmax),
-                x_label=task.x_label or "",
-                y_label=task.y_label or "",
-                title=name,
+                x_label=task.x_label or "Distance (km)",
+                y_label=task.y_label or ("Time (s)" if temporal else "Depth (km)"),
+                title=f"({chr(97 + idx)}) {name}",
                 xsample=xsample,
                 ysample=ysample,
                 downward=True,
@@ -137,7 +136,6 @@ class MultiMethodCompareSkill(BaseSkill):
 
         from geophysics_forward_plotting.core.defaults import SUPTITLE_FONT_SIZE
         fig.suptitle(task.title, fontsize=SUPTITLE_FONT_SIZE)
-        fig.subplots_adjust(left=0.08, right=0.94, bottom=0.08, top=0.92)
         apply_publication_style(fig, style)
 
         saved = save_figure(
@@ -155,6 +153,7 @@ class MultiMethodCompareSkill(BaseSkill):
                 "expected_image_shapes": [array.shape for array in arrays],
                 "expected_y_direction": "down",
                 "shared_clim": True,
+                "symmetric_clim": sym,
                 "clim": (vmin, vmax),
             },
         )

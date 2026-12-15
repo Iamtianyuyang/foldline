@@ -1,4 +1,4 @@
-# 四方法对比 — 双栏图 (170 mm)
+# 四方法对比 — 双栏图
 task_type: multi_method_comparison
 title: "Wavefield Comparison at $t$ = 500 ms"
 data_paths:
@@ -7,10 +7,10 @@ data_paths:
   - examples/data/method_coarse.npy
   - examples/data/method_smooth.npy
 method_names:
-  - "(a) Pseudo-Spectral"
-  - "(b) Deepwave"
-  - "(c) Coarse ($\\Delta x$ = 20 m)"
-  - "(d) Smoothed"
+  - "Pseudo-Spectral"
+  - "Deepwave"
+  - "Coarse ($\\Delta x$ = 20 m)"
+  - "Smoothed"
 output_dir: examples/outputs
 dx: 0.01
 dz: 0.01

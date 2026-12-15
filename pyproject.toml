@@ -4,15 +4,15 @@ build-backend = "hatchling.build"
 
 [project]
 name = "geophysics-forward-plotting"
-version = "0.1.0"
-description = "CIGVis-first agent and skills framework for publication-grade geophysical forward-modeling figures"
+version = "0.2.0"
+description = "Scientific renderer and Agent Skills for the GFP Studio Rust geophysics workbench and MCP server"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { file = "LICENSE" }
 authors = [{ name = "geophysics-forward-plotting contributors" }]
 keywords = ["geophysics", "seismic", "visualization", "cigvis", "forward-modeling"]
 classifiers = [
-  "Development Status :: 3 - Alpha",
+  "Development Status :: 4 - Beta",
   "License :: OSI Approved :: MIT License",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
@@ -24,6 +24,12 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+studio = [
+  "matplotlib>=3.8",
+  "segyio>=1.9",
+]
+atlas = ["reportlab>=4.2,<5", "pypdf>=5,<8"]
+e2e = ["mcp>=1.23,<2", "playwright>=1.52,<2", "httpx>=0.27,<1", "pypdf>=5,<8"]
 cigvis = ["cigvis"]
 cigvis-3d = ["cigvis[default]"]
 sliceviewer = ["cigvis[sliceviewer]"]

@@ -21,6 +21,11 @@ venv/
 .opencode/skills/
 dist/
 build/
+.gfp/
+/outputs/
+/target/
+/tmp/pdfs/
+/.impeccable/review/
 examples/outputs/*
 !examples/outputs/.gitkeep
 !examples/outputs/*.png

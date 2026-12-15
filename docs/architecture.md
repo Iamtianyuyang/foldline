@@ -1,137 +1,62 @@
-# Architecture
+# GFP Studio 系统架构
 
-## Overview
+[产品范围](product.md) · [子系统索引](subsystems/README.md) · [工程规范](engineering.md)
 
-```
-geophysics-forward-plotting
-│
-├── PlottingAgent          ← 主入口：接收任务、路由、执行、审查
-│   ├── TaskRouter         ← 按 task_type 定位技能
-│   ├── Planner            ← YAML/dict → FigureTask
-│   └── ReviewPipeline     ← 后处理规范检查
-│
-├── SkillRegistry          ← 注册和管理所有技能
-│
-├── Skills（执行层）
-│   ├── DataInspectorSkill
-│   ├── VelocityModelSkill
-│   ├── ShotRecordSkill
-│   ├── WavefieldSnapshotSkill
-│   ├── MultiMethodCompareSkill
-│   ├── WiggleSkill
-│   ├── ErrorMapSkill
-│   ├── PerformanceSkill
-│   ├── Volume3DSkill
-│   ├── SliceViewerSkill
-│   ├── StyleSkill
-│   ├── FigureReviewSkill
-│   └── ExportSkill
-│
-├── Backend（渲染层）
-│   ├── CigvisBackend      ← cigvis 封装（2D / 3D / SliceViewer）
-│   ├── MatplotlibBackend  ← 统计图 / fallback
-│   └── Adapters           ← FigureTask → backend 参数转换
-│
-└── Core（领域模型）
-    ├── FigureTask         ← 用户请求的规范化表示
-    ├── DataContext        ← 数组 + 物理元数据
-    ├── FigureResult       ← 图件 + 保存路径 + 审查消息
-    ├── PlotStyle          ← 论文风格参数
-    ├── Conventions        ← 地球物理绘图约定
-    └── Enums / Exceptions
+## 系统边界
+
+工作台有三种操作入口，复用同一套 Rust 请求解析和文件处理逻辑。每次启动程序都创建自己的进程。浏览器通过回环 HTTP 访问服务，MCP 客户端通过标准输入输出启动另一进程，命令行按需执行一次任务。独立 Python API 另有任务模型。
+
+```mermaid
+flowchart TD
+    UI[浏览器工作台] --> HTTP[本机 HTTP]
+    Client[MCP 客户端] --> MCP[stdio 工具]
+    CLI[Rust CLI] --> WS[Workspace]
+    HTTP --> WS
+    MCP --> WS
+    Catalog[catalog.json] --> R[Request.resolve]
+    WS --> R
+    WS --> Storage[(本地工作区)]
+    WS --> E[Engine]
+    E -->|逐行 JSON| Worker[Python worker]
+    Catalog --> Worker
+    Worker --> Data[读取、校验与裁剪]
+    Data --> Draw[模板绘图与指标]
+    Draw --> Plot[PlottingAgent 与专用渲染函数]
+    Direct[Python API 与 gfp] --> Plot
+    Plot --> Backend[CIGVis 适配与 Matplotlib]
+    Draw --> Review[审查与附图]
+    Review -->|暂存文件与报告| WS
 ```
 
-## CigvisBackend 设计
+模块图表示代码调用与文件交接。`Workspace` 与 `Engine` 在每个 Rust 实例内独立存在。进程间通过相同的工作区路径看到已发布数据和导出记录，内存队列、浏览器草稿和进行中的请求互不共享。只读目录查询无需启动绘图进程。
 
-## Data I/O Boundary
+## 从一次请求到一份清单
 
-`core.io.load_array_with_metadata` is the single file-loading boundary used by
-the Agent and CLI. It supports NPY, explicit-layout BIN, SEG-Y, and SU. SEG-Y/SU
-are read with `segyio`, normalized to `(samples, traces)` by default, and retain
-trace count, sample count, sample coordinates, and sample interval metadata.
-DataInspector owns loading so metadata is not discarded by an earlier CLI step.
+1. **选图**　Rust 编译时嵌入图型目录，Python 从包资源读取同一份源数据。工作台取目录和示例请求，MCP 先检索再描述图型。引擎通信校验包版本和目录条数，条数相同不能保证模板内容相同。
+2. **接收输入**　浏览器提交字节，MCP 指定收件目录中的文件名，命令行可显式导入本地路径。三者汇合到 [Workspace](subsystems/workspace.md)。通过检查后，数据副本和清单才进入可见目录。
+3. **准备绘图**　[请求解析](subsystems/catalog.md)校验来源、模板和参数。工作区按 ID 解析输入，仅向[本机工作进程](subsystems/engine.md)传入可信路径、读取参数与暂存路径。真实数据复查哈希，合成数据走确定性示例路径。
+4. **计算与审查**　[数据层](subsystems/data.md)规范化数组。[科学绘图](subsystems/science.md)按图型选择绘图路径，生成坐标、指标与审查结果。屏幕光标使用测量后的轴位置。文件留在本次请求的暂存目录。
+5. **返回或发布**　预览读取图像后清理暂存区。导出先写清单、打包，再把整个目录重命名到最终位置。重绘复用配置并创建新 ID。一次工作进程成功回复不代表归档已经完成。
 
-Raw binary shape, dtype, endianness, order, and offset are configuration, not
-heuristics. Three-dimensional SEG-Y reshaping also requires a verified explicit
-shape because flattened trace order alone does not prove inline/crossline geometry.
+## 状态和故障边界
 
-### 封装原则
+| 边界 | 长期保存 | 仅在运行时存在 | 出错时优先核对 |
+|---|---|---|---|
+| 浏览器 | 当前站点的星标和显示方式 | 当前标签页草稿、预览、请求版本 | 路由、过期响应、服务与工作区是否切换 |
+| Rust 进程 | 已发布的数据、清单和图件保存在磁盘 | 队列许可、进程句柄、正在处理的暂存目录 | 参数解析、排队、工作区权限与剩余空间 |
+| Python 进程 | 字体缓存及交给 Rust 发布的文件 | 数组、画布、后端设置、每次请求的审查结果 | 依赖、头段、形状、坐标与图件边界 |
+| Python 直接调用 | 调用方选择的输出路径 | 执行技能注册表、任务和结果对象 | 任务类型、工作目录和显式数据布局 |
 
-`cigvis_backend.py` **不复制 CIGVis 内部实现**，只做接口适配：
+没有跨进程全局调度器或数据库事务。多人并发编辑、自动备份与灾难恢复不在当前支持范围。发布与删除的具体顺序见[工作区说明](subsystems/workspace.md)。
 
-1. 将 `FigureTask` / `DataContext` 转换为 cigvis 所需的参数格式。
-2. 将框架的 `(nt/nz, nx)` 2D 契约适配到 CIGVis 的全局
-   `LINE_FIRST` 设置，并在调用后恢复原设置。
-3. 将 `(nz, ny, nx)` 体数据和切片索引统一转换为 CIGVis
-   `(x, y, z/time)`，overlay 使用同一转换。
-4. 处理 CIGVis API 在不同版本间的差异（集中维护）。
-5. 提供 `is_available()` 检查，使上层 Skills 可安全降级。
+## 区分两套调用方式
 
-### 任务分工
-
-| 任务类型                | 优先 backend     | Fallback              |
-|------------------------|------------------|-----------------------|
-| 2D image (速度模型等)   | `cigvis.plot2d` | matplotlib imshow     |
-| 1D seismogram / wiggle | `plot1d` / `plot_multi_traces` | matplotlib |
-| 3D volume 渲染          | `create_slices` + `plot3D` | BackendUnavailableError|
-| 浏览器 3D              | `cigvis.viserplot` | BackendUnavailableError|
-| SliceViewer            | `create_slice` + `show` | BackendUnavailableError|
-| 性能图 / 统计图         | matplotlib       | —（无 fallback 需要）  |
-
-### Fallback 策略
-
-- **2D 图件**：cigvis 不可用时自动 fallback 到 matplotlib（`_mpl_plot2d`）。
-- **性能图**：默认使用 matplotlib，不依赖 cigvis。
-- **3D / SliceViewer**：cigvis 不可用时**抛出 `BackendUnavailableError`**，给出清晰的安装提示，不静默失败。
-- **CIGVis 已安装但 API 调用错误**：抛出 `BackendRenderError`，不把参数错误
-  伪装成 matplotlib fallback。
-
-### 数据方向边界
-
-| 领域布局 | backend 输入 | CIGVis 实际输入 |
+| 项目 | Studio 工作台 | 独立 Python 包 |
 |---|---|---|
-| 炮记录 | `(nt, nx)` | 2D 保持 `(nt, nx)`，关闭 CIGVis 自动转置 |
-| 速度/波场 | `(nz, nx)` | 2D 保持 `(nz, nx)`，关闭 CIGVis 自动转置 |
-| 3D 正演体 | `(nz, ny, nx)` | 转为 `(nx, ny, nz)` |
-| CIGVis 原生体 | `(nx, ny, nz)` | 保持不变 |
+| 入口 | 浏览器、`gfp-studio`、MCP | `gfp` 或直接调用类 |
+| 输入契约 | [Request](subsystems/catalog.md)，JSON 的 `figure` 和 `source` | [FigureTask](subsystems/python.md)，YAML 或对象中的 `task_type` |
+| 数据引用 | 导入后用数据 ID，或明确选择示例 | 路径及读取选项，或内存中的 `DataContext` |
+| 输出 | 工作区中的清单、归档及可选附图 | `FigureResult` 和所选文件，方法评估返回 `EvaluationReport` |
+| 三维与切片 | 不在工作台目录中 | 由专用技能和可选 CIGVis 能力提供 |
 
-SliceViewer 是维度通用 API，不做 3D 转置；对 `(nz, ny, nx)` 使用
-`display_axes=(0, 2)` 显示“深度-距离”切片。
-
-## CIGVis Gallery 参考
-
-本项目所有 2D/3D 图件能力优先参考 CIGVis 已有实现：
-
-- 2D 图件：https://cigvis.readthedocs.io/en/latest/gallery/index.html#d-image
-- 1D 地震道：https://cigvis.readthedocs.io/en/latest/gallery/index.html#d-trace
-- 3D 体数据：https://cigvis.readthedocs.io/en/latest/gallery/index.html#d-seismic-volume
-- SliceViewer：https://cigvis.readthedocs.io/en/latest/gallery/index.html#sliceviewer
-- Colormap：https://cigvis.readthedocs.io/en/latest/gallery/index.html#colormap
-
-## 数据流
-
-```
-用户调用 PlottingAgent.run(task, context)
-  ↓
-TaskRouter.route(task)
-  → 在 SkillRegistry 中查找匹配 skill
-  ↓
-skill.run(task, context)
-  → 调用 CigvisBackend 或 MatplotlibBackend
-  → 返回 FigureResult
-  ↓
-skill.review(result)    ← skill 内部检查
-  ↓
-ReviewPipeline.run_review(task, result)  ← 全局规范检查
-  ↓
-FigureResult（含 figure + saved_paths + review_messages）
-```
-
-## 扩展方式
-
-新增一个绘图 Skill 只需要：
-
-1. 继承 `BaseSkill`，实现 `can_handle` 和 `run`。
-2. 在 `PlottingAgent._build_default_registry()` 中注册。
-3. 在 `skills/<name>/SKILL.md` 中添加技能说明。
-4. 可选：在 `examples/configs/` 和 `examples/scripts/` 中添加示例。
+同名研究任务可能拥有不同输入字段、输出目录和图件布局。跨入口迁移时依据各自契约重新构造请求。文本 Agent Skills 负责引导 Agent 选择任务，其安装不会增加 Studio 图型或注册新的可执行类。

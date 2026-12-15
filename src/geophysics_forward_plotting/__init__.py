@@ -1,5 +1,7 @@
 """CIGVis-first geophysical forward-modeling plotting framework."""
 
+from pathlib import Path
+
 from geophysics_forward_plotting.agent import (
     EvaluationReport,
     MethodEvaluationAgent,
@@ -18,5 +20,5 @@ __all__ = [
     "PlottingAgent",
     "SkillRegistry",
 ]
-__version__ = "0.1.0"
+__version__ = Path(__file__).with_name("version.txt").read_text(encoding="ascii").strip()
 

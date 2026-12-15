@@ -143,7 +143,7 @@ def _load_seismic(
                 seismic.mmap()
             traces = np.asarray(seismic.trace.raw[:]).copy()
             samples = np.asarray(getattr(seismic, "samples", ()), dtype=float)
-            sample_interval_us = _segy_sample_interval_us(segyio, seismic)
+            sample_interval_us = _segy_sample_interval_us(segyio, seismic, is_su=is_su)
     except Exception as exc:
         raise DataValidationError(f"Failed to read seismic file {source}: {exc}") from exc
 
@@ -194,7 +194,24 @@ def _load_seismic(
     return data, metadata
 
 
-def _segy_sample_interval_us(segyio_module: Any, seismic: Any) -> float | None:
+def _segy_sample_interval_us(segyio_module: Any, seismic: Any, *, is_su: bool) -> float | None:
+    # SU starts at the first trace and has no SEG-Y binary header. Calling
+    # tools.dt on it can read arbitrary trace bytes as a global sample interval.
+    if hasattr(seismic, "attributes"):
+        field = segyio_module.TraceField.TRACE_SAMPLE_INTERVAL
+        intervals = np.unique(seismic.attributes(field)[:])
+        intervals = intervals[intervals != 0]
+        if len(intervals) > 1:
+            raise DataValidationError("Trace headers disagree about the sampling interval")
+        trace_dt = float(intervals[0]) if len(intervals) else None
+        if is_su:
+            return trace_dt
+        binary_dt = float(seismic.bin[segyio_module.BinField.Interval])
+        if trace_dt and binary_dt and trace_dt != binary_dt:
+            raise DataValidationError("Binary and trace sampling intervals disagree")
+        return binary_dt or trace_dt
+    if is_su:
+        return None
     try:
         value = float(segyio_module.tools.dt(seismic, fallback_dt=0.0))
     except (AttributeError, TypeError, ValueError):

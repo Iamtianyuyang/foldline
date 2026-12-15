@@ -1,4 +1,4 @@
-# 波场快照 — 单栏图 (85 mm)
+# 波场快照 — 单栏图
 task_type: wavefield_snapshot
 title: "Acoustic Wavefield"
 data_paths:

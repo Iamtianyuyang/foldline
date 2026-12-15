@@ -23,7 +23,12 @@ Used to quantify and visualize method accuracy in geophysical papers.
 | `task_type`      | `"error_map"`| Required                                               |
 | `data_paths`     | list[str]    | **Two** `.npy` files: `[predicted, reference]`         |
 | `dx`             | float        | Horizontal spacing (km)                                |
-| `dz`             | float        | Depth spacing (km)                                     |
+| `dz`, `z0`      | float        | Depth spacing and first depth centre (km) for spatial fields |
+| `dt`, `t0`      | float        | Time spacing and first time centre (s) for seismic gathers |
+
+Use `parameters.data_layout` to declare `nt_nx` for a time-by-trace gather or
+`nz_nx` for a depth-by-distance grid. Set the sampling and origin for that same
+physical axis. A hand-written label cannot select the axis.
 
 Optional via `parameters`:
 - `error_mode`: `"signed"` (default), `"absolute"`, or `"relative"`
@@ -34,8 +39,8 @@ Optional via `parameters`:
 | Mode        | Formula                     | Colormap          | Symmetric clim |
 |-------------|-----------------------------|--------------------|----------------|
 | `signed`    | `pred - ref`                | **Diverging**      | Yes            |
-| `absolute`  | `|pred - ref|`              | **Sequential**     | No             |
-| `relative`  | `(pred - ref) / |ref|`      | **Diverging**      | Yes            |
+| `absolute`  | `abs(pred - ref)`              | **Sequential**     | No             |
+| `relative`  | `(pred - ref) / max(abs(ref), 1e-10)` | **Diverging** | Yes |
 
 ## Outputs
 

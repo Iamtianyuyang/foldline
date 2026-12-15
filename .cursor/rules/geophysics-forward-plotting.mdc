@@ -1,10 +1,7 @@
 ---
-description: CIGVis-first scientific plotting and Agent Skills routing rules
+description: GFP Studio 统一项目规范与工程经验
 globs: "{src,tests,examples,skills}/**/*"
 alwaysApply: true
 ---
 
-Follow `AGENTS.md`. Treat `skills/` as the canonical Agent Skills catalog. Before changing
-a geophysical plot, read `skills/geophysics-forward-plotting/SKILL.md`, the matching
-specialized skill, and `skills/figure-review/SKILL.md`.
-
+遵循仓库根目录的 [AGENTS.md](../../AGENTS.md) 和 [LESSONS.md](../../LESSONS.md)。

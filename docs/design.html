@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>GFP Studio · 字体、布局与比例规范</title>
+<link rel="icon" href="../web/mark.svg">
+<link rel="stylesheet" href="../web/tokens.css">
+<style>
+@page { size: A4; margin: 0 }
+* { box-sizing: border-box }
+body, h1, h2, h3, p, figure, ul, dl, dd { margin: 0 }
+body {
+  color: var(--text); background: var(--ground); font: var(--type-body);
+  font-variant-numeric: tabular-nums; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+img { max-width: 100%; display: block; height: auto }
+a { color: inherit; text-decoration-color: var(--border); text-underline-offset: 4px }
+strong, th, h1, h2, h3 { color: var(--ink); font-weight: 600 }
+h1 { font-size: 40px; line-height: 1.25; letter-spacing: -.035em; margin: 0 0 12px }
+h2 { margin-top: 32px; font-size: 30px; line-height: 40px; letter-spacing: -.025em }
+h3 { font: var(--type-title); margin: 0 0 8px }
+p + p { margin-top: 8px }
+.two > p + p { margin-top: 0 }
+code { font: var(--type-code); overflow-wrap: anywhere }
+.sheet {
+  width: 210mm; height: 296.7mm; margin: 28px auto; padding: 12mm 15mm 11mm;
+  background: var(--paper); display: flex; flex-direction: column;
+  box-shadow: 0 2px 16px #0000000a; break-after: page;
+}
+.sheet:last-child { break-after: auto }
+.sheet > * { flex-shrink: 0 }
+header, footer, .row {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+header, footer, figcaption, .fine {
+  font: var(--type-caption); letter-spacing: var(--tracking-caption); color: var(--muted);
+}
+header { padding-bottom: 12px; border-bottom: 1px solid var(--hair) }
+header b { font: var(--type-title); color: var(--ink); letter-spacing: -.02em }
+footer { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--hair) }
+footer a { text-decoration: none }
+footer b { font: var(--type-action); color: var(--ink) }
+.intro { color: var(--muted); margin-top: 6px }
+.block { margin-top: 24px }
+.room { margin-top: 32px }
+.note { border-top: 1px solid var(--hair); padding-top: 15px }
+.two, .three { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 28px }
+.three { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 20px }
+.small, td { font: var(--type-label) }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--hair) }
+th { font: var(--type-action); background: var(--ground) }
+th:first-child, td:first-child { padding-left: 12px }
+.num { text-align: right; white-space: nowrap }
+.shot { outline: 1px solid var(--hair); width: 100% }
+figcaption { margin-top: 8px }
+.illustration { background: var(--ground); padding: 20px; border-radius: var(--radius-card) }
+.cover { display: grid; align-items: center; grid-template-columns: 1fr 240px; gap: 24px; margin: 32px 0 12px }
+.cover p { max-width: 28em }
+.eyebrow { margin-bottom: 14px; color: var(--muted); font: var(--type-action) }
+.clear { border: 1px dashed var(--border); padding: 39px; aspect-ratio: 1; position: relative }
+.clear img { width: 160px }
+.clear .fine { position: absolute; top: 10px; left: 0; right: 0; text-align: center }
+.identity { display: flex; align-items: center; gap: var(--space-icon); color: var(--ink);
+  font: var(--type-wordmark); letter-spacing: var(--tracking-wordmark) }
+.identity img { width: var(--brand-size) }
+.brand-lockups { display: flex; flex-wrap: wrap; gap: 24px 36px; margin: 18px 0 16px }
+.brand-lockups figure { display: flex; flex-direction: column; justify-content: flex-end; gap: 4px }
+.brand-lockups figcaption { margin-top: 4px }
+.brand-lockups .compact img { width: 32px }
+.brand-lockups .tiny { display: flex; align-items: center; gap: 12px; height: 36px }
+.color-strip { display: grid; grid-template-columns: repeat(6,1fr); gap: 8px; margin: 12px 0 16px }
+.swatch { height: 44px; border-radius: var(--radius-control); box-shadow: inset 0 0 0 1px #00000014 }
+.color-strip code { display: block; color: var(--muted); margin-top: 2px }
+.color-strip strong { display: block; margin-top: 6px }
+nav { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px 24px; font: var(--type-label) }
+nav a { text-decoration: none; display: flex; align-items: baseline; gap: 14px }
+nav a:hover { text-decoration: underline }
+nav code { color: var(--muted) }
+.type-chart td { padding-block: 7px }
+.type-chart .role { display: block; color: var(--muted); font: var(--type-caption) }
+.type-chart .sample { color: var(--ink); white-space: nowrap }
+.type-chart td:last-child, .type-chart th:last-child { padding-right: 12px }
+.tabular { display: grid; grid-template-columns: 1fr auto auto; gap: 4px 20px; margin-top: 10px }
+.ruler { display: grid; gap: 2px; margin-top: 10px }
+.ruler span { text-align: center; border-top: 2px solid var(--focus); padding-top: 5px; white-space: nowrap }
+.grid-width { grid-template-columns: 224fr 1216fr }
+.panel-width { grid-template-columns: 3fr 1fr }
+.breaks td, .breaks th { padding-block: 5px }
+.steps { display: flex; align-items: end; gap: 4px; margin: 18px 0 12px }
+.steps span { display: grid; justify-items: center; gap: 6px; flex: 1 }
+.steps i { display: block; background: var(--focus); width: 13px; border-radius: 2px }
+.phone { display: grid; grid-template-columns: 226px minmax(0,1fr); gap: 34px }
+.phone section + section { margin-top: 22px }
+.measure { display: flex; align-items: center; gap: 12px; margin: 12px 0 }
+.measure span { padding: 0 16px; border: 1px solid var(--border); border-radius: var(--radius-control);
+  height: var(--button-primary-height); display: flex; align-items: center; font: var(--type-action) }
+.measure .main { background: var(--primary); border-color: var(--primary); color: var(--paper) }
+.measure .focused { outline: 2px solid var(--focus); outline-offset: 2px }
+.corners { display: flex; gap: 20px; margin: 14px 0 12px }
+.corners span { display: grid; place-items: center; width: 56px; height: 44px; border: 1px solid var(--border) }
+.inch { display: grid; grid-template-columns: minmax(0,1fr); gap: 16px }
+.inch div { max-width: 100%; background: var(--ground); border-inline: 1px solid var(--focus);
+  display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; flex-wrap: wrap }
+.serif { font-family: "Times New Roman", STIXGeneral, serif; color: var(--ink) }
+.print-chart td { padding-block: 10px }
+.plate { display: grid; grid-template-columns: minmax(0,54fr) minmax(0,46fr); gap: 24px; align-items: center }
+#comparison .block { margin-top: 20px }
+#comparison .note { padding-top: 12px }
+.formulas { display: grid; grid-template-columns: 118px minmax(0,1fr) minmax(0,1fr); gap: 10px 16px }
+.formulas .serif { font-size: 12pt }
+.checks { display: grid; gap: 8px; list-style: none; padding: 0 }
+.checks li { padding-left: 23px; position: relative }
+.checks li::before { position: absolute; content: ""; left: 0; top: 5px; width: 10px; height: 10px;
+  border: 1px solid var(--muted); border-radius: 2px }
+@media print {
+  body { background: var(--paper) }
+  .sheet { margin: 0; box-shadow: none }
+}
+@media screen and (max-width: 55em) {
+  .sheet { width: 100%; height: auto; padding: 24px max(16px,4vw); margin: 0 0 16px }
+  footer { margin-top: 32px }
+  .scroll { overflow-x: auto; padding-bottom: 4px }
+  table:not(.pixels) { min-width: 580px }
+  .pixels th, .pixels td { padding-inline: 4px }
+  h1 { font-size: 32px }
+  h2 { font-size: 26px; line-height: 34px }
+  .ruler span { white-space: normal }
+}
+@media screen and (max-width: 42em) {
+  .two, .three, .plate, .phone, .cover { grid-template-columns: minmax(0,1fr); gap: 20px }
+  .phone figure, .clear { width: min(240px,100%); margin: auto }
+  .color-strip { grid-template-columns: repeat(3,1fr); gap: 12px }
+  nav { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .formulas { grid-template-columns: 1fr; gap: 2px }
+  .formulas strong { margin-top: 12px }
+  .panel-width, .grid-width { grid-template-columns: 1fr 1fr }
+  .corners { gap: 8px }
+  .illustration { padding: 16px }
+  .measure { flex-wrap: wrap }
+  .steps { gap: 2px }
+  header, footer { gap: 4px; flex-wrap: wrap }
+}
+</style>
+</head>
+<body>
+<main>
+<section class="sheet" id="identity" aria-label="白瓷标志与用色">
+  <header><b>GFP Studio</b><span>视觉规范　/　白瓷版</span></header>
+
+  <div class="cover">
+    <div>
+      <div class="eyebrow">GFP Studio　/　设计规范 1.0</div>
+      <h1>字体、布局与比例</h1>
+      <p>工作台采用瓷白和石墨灰，颜色留给数据。<br>从屏幕到印刷，按最终阅读尺寸安排文字和图幅。</p>
+    </div>
+    <figure class="clear">
+      <div class="fine">四边净空 ≥ D / 4</div>
+      <img src="../web/porcelain.png" alt="白瓷浮雕的字母 G 与三层地层">
+    </figure>
+  </div>
+  <div class="block note">
+    <h3>标志与字标</h3>
+    <div class="brand-lockups">
+      <figure><div class="identity"><img src="../web/porcelain.png" alt="">GFP Studio</div>
+        <figcaption>桌面　36 × 36&nbsp;px</figcaption></figure>
+      <figure><div class="identity compact"><img src="../web/porcelain.png" alt="">GFP Studio</div>
+        <figcaption>窄屏　32 × 32&nbsp;px</figcaption></figure>
+      <figure><div class="tiny"><img src="../web/mark.svg" alt="单色页签标志" width="16" height="16">
+        <img src="../web/mark.svg" width="24" height="24" alt=""></div><figcaption>页签　16 至 24&nbsp;px</figcaption></figure>
+    </div>
+    <p class="small">D 是完整图标的边长。独立标志或整组标志与周围内容至少相隔 D / 4。桌面和窄屏组合中，图标与字标相隔 8&nbsp;px，垂直居中。字标采用 20 / 24&nbsp;px、700 字重。保留原稿的浮雕、比例和透明边缘。</p>
+  </div>
+  <div class="room note">
+    <h3>白瓷与石墨</h3>
+    <div class="color-strip small">
+      <div><div class="swatch" style="background:var(--paper)"></div><strong>瓷白</strong><code>#FFFFFF</code></div>
+      <div><div class="swatch" style="background:var(--ground)"></div><strong>雾灰</strong><code>#F5F5F7</code></div>
+      <div><div class="swatch" style="background:var(--hair)"></div><strong>分隔灰</strong><code>#DEDEE3</code></div>
+      <div><div class="swatch" style="background:var(--muted)"></div><strong>次级灰</strong><code>#626269</code></div>
+      <div><div class="swatch" style="background:var(--primary)"></div><strong>石墨</strong><code>#262628</code></div>
+      <div><div class="swatch" style="background:var(--ink)"></div><strong>墨黑</strong><code>#1D1D1F</code></div>
+    </div>
+    <div class="two small">
+      <p>纸面、导航、参数面板用瓷白。画布用雾灰。主操作用石墨底白字，选中项配合底色、字重或下划线。品牌与界面禁用绿色、青绿色。</p>
+      <p>文字对比度至少 4.5∶1，焦点和控件外框至少 3∶1。警示红只用于错误和危险操作，同时说明原因或补救方法。论文图保留科学色标。</p>
+    </div>
+  </div>
+  <nav class="room note" aria-label="图解目录">
+    <a href="#type"><code>02</code>界面字阶</a>
+    <a href="#library"><code>03</code>图型库与网格</a>
+    <a href="#desk"><code>04</code>绘图工作台</a>
+    <a href="#narrow"><code>05</code>窄屏与控件</a>
+    <a href="#print"><code>06</code>论文图幅与字号</a>
+    <a href="#comparison"><code>07</code>方法对比与验收</a>
+  </nav>
+  <footer><a href="#identity">GFP Studio　·　白瓷版 1.0</a><b>01　/　07</b></footer>
+</section>
+
+<section class="sheet" id="type" aria-label="界面字阶">
+  <header><b>GFP Studio</b><span>界面字阶　/　视觉规范</span></header>
+  <h2>界面文字的十个角色</h2>
+  <p class="intro">样张直接读取工作台的字体样式。下列数字以浏览器初始字号 16&nbsp;px、缩放 100% 为基准。</p>
+  <div class="scroll block">
+    <table class="type-chart">
+      <thead><tr><th>实际样张</th><th>用途与样式名</th><th class="num">字号 / 行高 px</th><th class="num">字重</th><th class="num">字距 em</th></tr></thead>
+      <tbody>
+        <tr><td class="sample" data-role="headline" style="font:var(--type-headline);letter-spacing:var(--tracking-headline)">图型库</td><td>页面标题<span class="role">headline</span></td><td class="num">24 / 32</td><td class="num">600</td><td class="num">-0.02</td></tr>
+        <tr><td class="sample" data-role="plot-title" style="font:var(--type-plot-title);letter-spacing:var(--tracking-plot-title)">多方法对比</td><td>工作台标题<span class="role">plot-title</span></td><td class="num">20 / 28</td><td class="num">600</td><td class="num">-0.015</td></tr>
+        <tr><td class="sample" data-role="wordmark" style="font:var(--type-wordmark);letter-spacing:var(--tracking-wordmark)">GFP Studio</td><td>品牌字标<span class="role">wordmark</span></td><td class="num">20 / 24</td><td class="num">700</td><td class="num">-0.03</td></tr>
+        <tr><td class="sample" data-role="title" style="font:var(--type-title)">波场快照</td><td>分组标题<span class="role">title</span></td><td class="num">16 / 24</td><td class="num">600</td><td class="num">0</td></tr>
+        <tr><td class="sample" data-role="body" style="font:var(--type-body)">选择参考场与比较方法。</td><td>正文<span class="role">body</span></td><td class="num">14 / 22</td><td class="num">400</td><td class="num">0</td></tr>
+        <tr><td class="sample" data-role="navigation" style="font:var(--type-navigation)">导出记录</td><td>导航<span class="role">navigation</span></td><td class="num">14 / 20</td><td class="num">500</td><td class="num">0</td></tr>
+        <tr><td class="sample" data-role="label" style="font:var(--type-label)">采样间距 (km)</td><td>标签<span class="role">label</span></td><td class="num">13 / 20</td><td class="num">400</td><td class="num">0</td></tr>
+        <tr><td class="sample" data-role="action" style="font:var(--type-action)">导出图件</td><td>操作<span class="role">action</span></td><td class="num">13 / 20</td><td class="num">600</td><td class="num">0</td></tr>
+        <tr><td class="sample" data-role="caption" style="font:var(--type-caption);letter-spacing:var(--tracking-caption)">深度 1.25&nbsp;km · 合成示例</td><td>辅助<span class="role">caption</span></td><td class="num">12 / 18</td><td class="num">400</td><td class="num">0.01</td></tr>
+        <tr><td class="sample" data-role="code" style="font:var(--type-code)">gfp-studio mcp</td><td>等宽文本<span class="role">code</span></td><td class="num">13 / 20</td><td class="num">400</td><td class="num">0</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="two block">
+    <div>
+      <h3>中文与西文</h3>
+      <p>苹果设备使用系统字体与苹方，Windows 优先使用 Segoe UI 与微软雅黑，其他平台回退至 Noto Sans CJK SC 或系统无衬线字体。</p>
+      <p>每页只设一个一级标题。连续中文每行以 32 至 38 个汉字为宜。图型名称上中文、下英文，英文可换行。辅助文字不承载主要操作。</p>
+    </div>
+    <div>
+      <h3>数值与单位</h3>
+      <p>方法名左对齐，数值列用等宽数字并右对齐。数字与拉丁单位间留空格，换行时保留两者。代码采用系统等宽字体，保留原始字符。</p>
+      <div class="tabular small note" aria-label="示例表格">
+        <strong>方法</strong><strong class="num">耗时 (s)</strong><strong class="num">加速比</strong>
+        <span>基准</span><span class="num">12.00</span><span class="num">1.00</span>
+        <span>方法 A</span><span class="num">4.80</span><span class="num">2.50</span>
+      </div>
+      <p class="fine">示意数值，首行为基准。</p>
+    </div>
+  </div>
+  <footer><a href="#identity">GFP Studio　·　白瓷版 1.0</a><b>02　/　07</b></footer>
+</section>
+
+<section class="sheet" id="library" aria-label="图型库与网格">
+  <header><b>GFP Studio</b><span>图型库与网格　/　视觉规范</span></header>
+  <h2>图型库的分栏和卡片尺寸</h2>
+  <p class="intro">桌面为图型选择留出固定侧栏，剩余空间平均分栏。卡片展示完整图幅，缩略区宽高比为 17∶10。</p>
+  <figure class="block">
+    <img class="shot" src="screenshots/gallery.png" width="1440" height="900" alt="GFP Studio 桌面图型库，左侧按学科筛选，右侧三列科研图型">
+    <div class="ruler grid-width fine"><span>侧栏 224</span><span>内容 1216&nbsp;px　·　左右各 32&nbsp;px　·　列间距 20&nbsp;px</span></div>
+    <figcaption>1440 × 900&nbsp;px 实测。每张卡片宽 (1440 − 224 − 2 × 32 − 2 × 20) / 3 ≈ 370.67&nbsp;px。图内为合成数据。</figcaption>
+  </figure>
+  <div class="block scroll">
+    <table class="breaks">
+      <thead><tr><th>窗口宽度 W（px）</th><th>列数</th><th>左栏</th><th>单侧页边 / 间距</th><th>工作台参数栏</th></tr></thead>
+      <tbody>
+        <tr><td>W ≥ 2048</td><td>5</td><td>224</td><td>32 / 20</td><td>400</td></tr>
+        <tr><td>1536 ≤ W &lt; 2048</td><td>4</td><td>224</td><td>32 / 20</td><td>25% W，最多 400</td></tr>
+        <tr><td>1152 &lt; W &lt; 1536</td><td>3</td><td>224</td><td>32 / 20</td><td>25% W，至少 320</td></tr>
+        <tr><td>1000 &lt; W ≤ 1152</td><td>3</td><td>208</td><td>24 / 16</td><td>320</td></tr>
+        <tr><td>896 &lt; W ≤ 1000</td><td>2</td><td>208</td><td>24 / 16</td><td>320</td></tr>
+        <tr><td>800 &lt; W ≤ 896</td><td>2</td><td>208</td><td>24 / 16</td><td>296</td></tr>
+        <tr><td>540 &lt; W ≤ 800</td><td>2</td><td>横向筛选</td><td>16 / 16</td><td>画纸下方</td></tr>
+        <tr><td>W ≤ 540</td><td>1</td><td>横向筛选</td><td>16 / 12</td><td>画纸下方</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="fine" style="margin-top:10px">上表尺寸单位为 px，假定浏览器初始字号为 16&nbsp;px。滚动条占位从实际可用宽度中扣除。清单视图始终为单列。</p>
+  <footer><a href="#identity">GFP Studio　·　白瓷版 1.0</a><b>03　/　07</b></footer>
+</section>
+
+<section class="sheet" id="desk" aria-label="绘图工作台">
+  <header><b>GFP Studio</b><span>绘图工作台　/　视觉规范</span></header>
+  <h2>桌面工作台的 3∶1 分栏</h2>
+  <p class="intro">在 1440&nbsp;px 宽的工作台中，预览区占 75%，参数栏占 25%。缩放图件时保持原始宽高比。</p>
+  <figure class="block">
+    <img class="shot" src="screenshots/comparison.png" width="1440" height="900" alt="多方法对比实测界面，左区是对比图和指标，参数在右">
+    <div class="ruler panel-width fine"><span>预览与审查 1080 × 772&nbsp;px</span><span>参数 360 × 772&nbsp;px</span></div>
+    <figcaption>1440 × 900&nbsp;px 实测。顶栏与导出栏各高 64&nbsp;px。左区包含 48&nbsp;px 的预览工具栏。图内为合成数据。</figcaption>
+  </figure>
+  <div class="two block note">
+    <div><h3>画纸和审查</h3>
+      <p>默认居中适配画纸。20&nbsp;px 点阵只出现在纸外。审查区通常最多占左区高度的 38%，展开后最多占 55%，超出内容在区域内滚动。</p>
+      <p>比较表的第一列左对齐，其余列右对齐。统计范围、单位和基准跟随表头，缩放时依然可读。</p>
+    </div>
+    <div><h3>参数和来源</h3>
+      <p>参数栏宽度随视口变化，常规范围为 320 至 400&nbsp;px。每组上下留 20&nbsp;px，左右留 24&nbsp;px。字段上方写标签，把单位放在名称后面。</p>
+      <p>数据来源、成对参数均按 1∶1 排列，成对字段间隔 12&nbsp;px。空间不足时改为上下排列。</p>
+    </div>
+  </div>
+  <div class="block illustration small">
+    <strong>图件外的内容</strong>　导出记录与数据管理的内容宽度取 1184&nbsp;px 和可用宽度 94% 中较小者。普通弹窗宽度上限为 512&nbsp;px，图件弹窗为 880&nbsp;px。二者都不超过视口宽度的 94% 和可视高度的 90%。
+  </div>
+  <footer><a href="#identity">GFP Studio　·　白瓷版 1.0</a><b>04　/　07</b></footer>
+</section>
+
+<section class="sheet" id="narrow" aria-label="窄屏与控件">
+  <header><b>GFP Studio</b><span>窄屏与控件　/　视觉规范</span></header>
+  <h2>窄屏保留图件、单位与来源</h2>
+  <p class="intro">宽度不足时先移动工具和参数，再调整列数。标题和文件名允许换行，不压扁图件或缩小主要文字。</p>
+  <div class="phone block">
+    <figure>
+      <img class="shot" src="screenshots/mobile.png" width="390" height="844" alt="390 像素宽的图型库，顶部两行导航，单列图件">
+      <figcaption>390 × 844&nbsp;px 浏览器视口，合成示例。单侧留 16&nbsp;px，卡片宽 358&nbsp;px。</figcaption>
+    </figure>
+    <div>
+      <section>
+        <h3>800&nbsp;px 及以下</h3>
+        <p>品牌行高 56&nbsp;px，导航行高 48&nbsp;px。学科筛选改为横向滚动。工作台的画纸在上，参数在下。按钮和输入框高 44&nbsp;px，触控区域优先留足 44&nbsp;px。</p>
+      </section>
+      <section>
+        <h3>图型库和工作台</h3>
+        <p>540&nbsp;px 及以下保留一列，卡片间隔 12&nbsp;px。520&nbsp;px 及以下把来源与缩放工具分行，默认收起指标表，审查区展开后最多占绘图区高度的 60%。</p>
+      </section>
+      <section>
+        <h3>主操作与键盘焦点</h3>
+        <div class="measure"><span class="main">导出图件</span><span>取消</span><span class="focused">查看详情</span></div>
+        <p class="small">桌面控件高 36&nbsp;px，操作组只突出一个主操作。焦点环宽 2&nbsp;px，外偏移 2&nbsp;px。禁用按钮保留原位置，透明度为 55%。</p>
+      </section>
+      <section>
+        <h3>组件圆角</h3>
+        <div class="corners small">
+          <span style="border-radius:var(--radius-segment)">4</span><span style="border-radius:var(--radius-control)">8</span>
+          <span style="border-radius:var(--radius-card)">12</span><span style="border-radius:var(--radius-dialog)">16</span>
+        </div>
+        <p class="small">从左到右依次为分段选项、按钮和字段、图型卡片、对话框。科研图件四角保持直角。</p>
+      </section>
+    </div>
+  </div>
+  <div class="room note">
+    <h3>以 4&nbsp;px 为间距基准</h3>
+    <div class="steps fine">
+      <span><i style="height:4px"></i>4</span>
+      <span><i style="height:8px"></i>8</span>
+      <span><i style="height:12px"></i>12</span>
+      <span><i style="height:16px"></i>16</span>
+      <span><i style="height:20px"></i>20</span>
+      <span><i style="height:24px"></i>24</span>
+      <span><i style="height:32px"></i>32</span>
+      <span><i style="height:40px"></i>40</span>
+      <span><i style="height:48px"></i>48</span>
+      <span><i style="height:64px"></i>64</span>
+    </div>
+    <p class="small">4 用于文字内部，8 用于图标和文字，12 用于成对字段，16 用于紧凑边距，20 用于卡片间隔，24 用于分区，32 用于桌面页边。40、48、64 留给较大的结构。细线和图标轮廓按视觉需要设定。</p>
+  </div>
+  <footer><a href="#identity">GFP Studio　·　白瓷版 1.0</a><b>05　/　07</b></footer>
+</section>
+
+<section class="sheet" id="print" aria-label="论文图幅与字号">
+  <header><b>GFP Studio</b><span>论文图幅与字号　/　视觉规范</span></header>
+  <h2>按最终版面选择图宽和字号</h2>
+  <p class="intro">论文画幅以英寸计，文字以 pt 计。先按目标栏宽绘制，再核对印刷成品中的主刻度和色标。</p>
+  <div class="block inch small">
+    <div style="width:3.5in" data-inches="3.5"><strong>单栏</strong><span>3.5&nbsp;in　/　88.9&nbsp;mm</span></div>
+    <div style="width:5.5in" data-inches="5.5"><strong>一栏半</strong><span>5.5&nbsp;in　/　139.7&nbsp;mm</span></div>
+    <div style="width:7in" data-inches="7"><strong>双栏</strong><span>7&nbsp;in　/　177.8&nbsp;mm</span></div>
+  </div>
+  <p class="fine" style="margin-top:10px">用 A4 纸按实际大小打印本页，上方三条标尺对应真实栏宽。选择适应纸张或在窄屏上浏览时仅供示意。</p>
+  <div class="block scroll">
+    <table class="print-chart">
+      <thead><tr><th>元素</th><th>实际字号样张</th><th>字号</th><th>排版要求</th></tr></thead>
+      <tbody>
+        <tr><td>总图题</td><td class="serif" style="font-size:14pt">Method comparison</td><td>14&nbsp;pt</td><td>覆盖整组面板</td></tr>
+        <tr><td>面板标题</td><td class="serif" style="font-size:13pt">(a) Reference</td><td>13&nbsp;pt</td><td>按行从左向右编号</td></tr>
+        <tr><td>轴与色标标题</td><td class="serif" style="font-size:11pt">Distance (km)</td><td>11&nbsp;pt</td><td>物理量名称后写单位</td></tr>
+        <tr><td>主刻度与标注</td><td class="serif" style="font-size:10pt">−0.50　 0.00　 0.50</td><td>10&nbsp;pt</td><td>刻度向内，轴线约 0.7&nbsp;pt</td></tr>
+        <tr><td>常规图例</td><td class="serif" style="font-size:9pt">Observed　 Predicted</td><td>9&nbsp;pt</td><td>避免遮挡曲线和极值</td></tr>
+        <tr><td>密集标注</td><td class="serif" style="font-size:8pt">1200　 1400　 1600</td><td>8&nbsp;pt</td><td>限等值线数值等辅助信息</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="two block">
+    <div>
+      <h3>字体与图高</h3>
+      <p class="small">英文和数字优先用 Times New Roman，备用 STIXGeneral，数学用 STIX。中文需有完整字形。新增单幅图先按高宽比 0.7 至 0.9 试排，再按物理尺度修正。</p>
+      <p class="small">工作台既有单幅默认图高为 max(2.8, 0.655 × 图宽) in。独立误差图再加 0.38&nbsp;in 的公式区，方位玫瑰图采用正方形。组图按各自模板排版。</p>
+    </div>
+    <div>
+      <h3>栅格输出宽度（px）</h3>
+      <table class="breaks pixels">
+        <thead><tr><th>图宽</th><th class="num">300&nbsp;dpi</th><th class="num">450&nbsp;dpi</th><th class="num">600&nbsp;dpi</th></tr></thead>
+        <tbody>
+          <tr><td>3.5&nbsp;in</td><td class="num">1050</td><td class="num">1575</td><td class="num">2100</td></tr>
+          <tr><td>5.5&nbsp;in</td><td class="num">1650</td><td class="num">2475</td><td class="num">3300</td></tr>
+          <tr><td>7&nbsp;in</td><td class="num">2100</td><td class="num">3150</td><td class="num">4200</td></tr>
+        </tbody>
+      </table>
+      <p class="fine" style="margin-top:10px">预览用 150&nbsp;dpi，正式栅格默认 600&nbsp;dpi，最低 300&nbsp;dpi。PDF 另核对物理宽度和字体。</p>
+    </div>
+  </div>
+  <p class="note block small"><strong>期刊另有规定时</strong>　根据实际栏宽重新排版，保留量纲、轴方向和审查记录。以印刷成品上的字号为准，避免整张缩小后出现标注不可读的问题。</p>
+  <footer><a href="#identity">GFP Studio　·　白瓷版 1.0</a><b>06　/　07</b></footer>
+</section>
+
+<section class="sheet" id="comparison" aria-label="方法对比与验收">
+  <header><b>GFP Studio</b><span>方法对比与验收　/　视觉规范</span></header>
+  <h2>比较方法时保持同一标尺</h2>
+  <p class="intro">先对齐单位、网格、采样中心和显示范围。整组数据共用色限，幅值相同的点显示相同的颜色。</p>
+  <div class="plate block">
+    <figure>
+      <img src="../web/thumbs/multi_method_comparison.webp" alt="四幅合成波场，第一幅为参考，共用右侧色标">
+      <figcaption>工作台双栏组图缩样，数据为合成示例。</figcaption>
+    </figure>
+    <div class="small">
+      <h3>方法组图</h3>
+      <p><strong>两幅</strong>　1 × 2，7 × 3.45&nbsp;in。</p>
+      <p><strong>三至四幅</strong>　2 × 2，7 × 5.7&nbsp;in。三幅时第四格列出当前选区的误差摘要。</p>
+      <p><strong>取线</strong>　7 × 5.4&nbsp;in，上下两区高度比 3∶2。上区为各方法剖面，下区显示预测值与参考值之差。</p>
+      <p><strong>色限</strong>　主图共用一条色标，附加残差组图在组内另设一条。有符号振幅和有符号误差的色限关于零对称。</p>
+    </div>
+  </div>
+  <div class="block note">
+    <h3>把公式和基准写在图件附近</h3>
+    <p class="small">多方法比较中首幅是参考场 R，其余各幅为预测场 P。独立误差图按 P、R 的顺序输入。d 为有符号差。</p>
+    <div class="formulas small" style="margin-top:16px">
+      <strong>有符号差</strong><span class="serif">d = P − R</span><span>保留原物理量单位。</span>
+      <strong>逐点相对误差</strong><span class="serif">d / max(|R|, 10<sup>−10</sup>)</span><span>分母有下限，保留正负号。</span>
+      <strong>整体相对 L2</strong><span class="serif">||d||<sub>2</sub> / ||R||<sub>2</sub></span><span>参考范数为零时未定义。</span>
+      <strong>耗时加速比</strong><span class="serif">S<sub>i</sub> = T<sub>0</sub> / T<sub>i</sub></span><span>首行方法为基准，标明名称。</span>
+    </div>
+  </div>
+  <div class="block note">
+    <h3>交付前逐项检查</h3>
+    <ul class="checks small">
+      <li>时间、深度剖面向下，地图北向上，局部东、北坐标等比例。选择的物理范围和实际取样位置可核对。</li>
+      <li>图例、指数、负号、单位、色标与面板编号均未裁切。放大到最终印刷尺寸检查是否重叠或缺字。</li>
+      <li>栅格像素与图宽、分辨率相符。图件中没有界面背景、圆角、点阵、品牌水印或投影。</li>
+      <li>改界面后核对桌面与窄屏截图，复查键盘焦点和滚动。改科研模板后重跑所有适用纸宽的版面检查。</li>
+    </ul>
+  </div>
+  <p class="block note small"><strong>后续维护</strong>　界面规范见 <code>DESIGN.md</code>。科研规则以 <code>skills/</code> 和绘图包为准。变更时同步前端、截图和本手册。</p>
+  <footer><a href="#identity">GFP Studio　·　白瓷版 1.0</a><b>07　/　07</b></footer>
+</section>
+</main>
+</body>
+</html>

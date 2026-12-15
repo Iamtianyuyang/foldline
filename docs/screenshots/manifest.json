@@ -1,0 +1,48 @@
+{
+  "command": "python scripts/verify_studio.py --browser --captures docs/screenshots",
+  "chromium": "155.0.8059.12",
+  "data": "工作台合成示例",
+  "ui_and_scenario_sha256": "61f5749bad2389208afe1047f2510c09b52cfc5d9624a138e490aef10cd63a51",
+  "files": {
+    "gallery.png": {
+      "width": 1440,
+      "height": 900,
+      "sha256": "729d2bccb03e8ca288ce93206a4834b8b37bdb0d37ecfd887036b169524ce501"
+    },
+    "comparison.png": {
+      "width": 1440,
+      "height": 900,
+      "sha256": "fb2f5603948d2d56d1d6b282ca143356bc52ce32ac53d49015d92a837b4ab0ef"
+    },
+    "residuals.png": {
+      "width": 1440,
+      "height": 900,
+      "sha256": "6762f3d1ccd624032b38039336ed5c7631b5cf4c03f614824ccab341363b7dd1"
+    },
+    "profile.png": {
+      "width": 1440,
+      "height": 900,
+      "sha256": "4fb915f95f251faf792216b0fced66c96a290442d7a1c55760e7663a5beff071"
+    },
+    "workbench.png": {
+      "width": 1440,
+      "height": 900,
+      "sha256": "7c7df6de22e90af9912fe79be99852d010cca190f28f41d9fd7cbd372ba2010a"
+    },
+    "spectrum.png": {
+      "width": 1440,
+      "height": 900,
+      "sha256": "213c0233ed2e247845af902c21b400448d8263914d89566c4b3489f1fc1debae"
+    },
+    "export.png": {
+      "width": 1440,
+      "height": 900,
+      "sha256": "731140071592b58a44530518f7398361f416656fb0a967b066cf6daa8db895d8"
+    },
+    "mobile.png": {
+      "width": 390,
+      "height": 844,
+      "sha256": "f14a8b79e6f99918d4df486fed03b64baf3f1ccda9184674c9f932965e5bee1c"
+    }
+  }
+}

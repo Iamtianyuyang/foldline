@@ -1,4 +1,4 @@
-# 速度模型 — 单栏图 (85 mm)
+# 速度模型 — 单栏图
 task_type: velocity_model
 title: "Velocity Model"
 data_paths:

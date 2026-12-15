@@ -1,0 +1,5 @@
+# Some PDF generators produce ASCII-only streams. Keep offsets and hashes intact.
+*.pdf binary
+*.gif binary
+*.png binary
+*.ico binary

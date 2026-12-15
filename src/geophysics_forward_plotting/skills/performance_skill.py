@@ -48,6 +48,9 @@ class PerformanceSkill(BaseSkill):
             )
 
         metric_label = params.get("metric_label", "Time (s)")
+        baseline = str(params.get("baseline") or "").strip()
+        if "speedup" in metric_label.lower() and not baseline:
+            raise DataValidationError("加速比必须指定 parameters.baseline 基准方法")
         style = PlotStyle()
 
         # 单系列模式：parameters["values"] = [v1, v2, ...]
@@ -80,6 +83,10 @@ class PerformanceSkill(BaseSkill):
                 " 或 parameters['series']（多系列）"
             )
 
+        xlabel = task.x_label or "Method"
+        if baseline:
+            xlabel += f" (baseline: {baseline})"
+        fig.axes[0].set_xlabel(xlabel)
         apply_publication_style(fig, style)
         saved = save_figure(
             fig,
@@ -91,5 +98,6 @@ class PerformanceSkill(BaseSkill):
         return FigureResult(
             figure=fig,
             saved_paths=saved,
+            metadata={"baseline": baseline},
             summary=f"性能图已保存至 {[str(p) for p in saved]}",
         )

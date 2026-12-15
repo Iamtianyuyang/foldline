@@ -1,6 +1,6 @@
 ---
 name: performance-plotting
-description: Plot a bar or line chart comparing computational performance (wall-clock time, memory, speedup) across methods or grid sizes, with mandatory metric units and a named baseline. Use when the user wants a benchmark or efficiency figure; data is passed via task parameters, not .npy files.
+description: Compare runtime, memory or speedup with single-series or grouped bars. Use task parameters for values, give the metric and its unit, and name the baseline for speedup.
 ---
 
 # Skill: performance-plotting
@@ -36,13 +36,13 @@ Multi-series mode:
 - `parameters["series"]`: dict[str, list[float]] — e.g. `{"FD": [1.2, 3.4], "RTM": [4.5, 8.9]}`
 - `parameters["metric_label"]`: str
 
-Optional:
-- `parameters["chart_type"]`: `"bar"` (default) or `"line"`
-- `parameters["baseline"]`: str — name of baseline method (for annotation)
+If `categories` is absent, the skill uses `method_names`. A metric label containing
+`speedup` requires `parameters["baseline"]`. Pass the computed ratios and state
+how each value was obtained. The skill annotates the baseline on the x axis.
 
 ## Outputs
 
-- `FigureResult.figure`: matplotlib Figure (bar or line chart)
+- `FigureResult.figure`: Matplotlib figure with single-series or grouped bars
 - `FigureResult.saved_paths`: exported paths
 
 ## Geophysical Conventions
@@ -80,7 +80,7 @@ Optional:
 
 ## Default Behavior
 
-- chart_type: `bar`
+- `values` selects a single series. Use `series` alone for grouped bars.
 - Matplotlib backend (cigvis not used for statistical charts)
 - DPI: 600
 - Spines: top and right hidden (publication style)
@@ -88,7 +88,7 @@ Optional:
 ## Example Prompt
 
 ```
-Plot a grouped bar chart comparing wall-clock time for 3 methods:
+Plot wall-clock time as one bar for each of three methods.
 FD=1.2s, RTM=4.5s, FWI=18.3s.
 Y axis: "Time (s)". Title: "Computational Time Comparison".
 Export as PNG (600 dpi).

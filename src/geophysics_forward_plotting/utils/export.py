@@ -12,12 +12,16 @@ def save_figure(
     output_dir: Path,
     formats: tuple[str, ...],
     dpi: int = 600,
+    *,
+    preserve_size: bool = False,
 ) -> list[Path]:
     """将 matplotlib Figure 保存为指定格式，返回所有保存路径。"""
+    if not formats:
+        return []
     output_dir.mkdir(parents=True, exist_ok=True)
     saved: list[Path] = []
     for fmt in formats:
         dest = output_dir / f"{stem}.{fmt}"
-        fig.savefig(dest, dpi=dpi, bbox_inches="tight")
+        fig.savefig(dest, dpi=dpi, bbox_inches=None if preserve_size else "tight")
         saved.append(dest)
     return saved

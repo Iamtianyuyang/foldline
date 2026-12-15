@@ -1,36 +1,40 @@
-# Repository Agent Instructions
+# GFP Studio 统一开发规范
 
-## Agent Skills
+所有在本仓库工作的 Agent 共用本文件和 [LESSONS.md](LESSONS.md)。工具入口只引用这两处，不另写一套规则。
 
-Treat `skills/` as the canonical Agent Skills catalog. Do not duplicate scientific
-plotting rules in tool-specific instruction files.
+## 开始工作
 
-For any geophysical plotting, figure review, or method-evaluation request:
+1. 阅读 [LESSONS.md](LESSONS.md)，从[文档索引](docs/README.md)定位产品目标、实现边界和验收办法。查阅[子系统索引](docs/subsystems/README.md)中本次涉及的模块及其调用方。
+2. 结构性代码探索使用安装的 `codebase-memory` 技能。先检查索引覆盖与新鲜度，再核对源码、测试和实际运行结果。索引缺失或只覆盖部分语言时直接阅读对应文件。
+3. 先检查工作区已有修改。保留他人未提交的工作、原始数据、历史导出和已分发的构建。用临时工作区复现问题，禁止把用户路径、私有文件或凭据写入样例、截图和日志。
 
-1. Read `skills/geophysics-forward-plotting/SKILL.md`.
-2. Select and read the one specialized `skills/<name>/SKILL.md` matching the request.
-3. Read `skills/data-inspector/SKILL.md` when layout, units, or physical axes are uncertain.
-4. Apply `skills/figure-review/SKILL.md` before reporting completion.
-5. Use the executable package under `src/geophysics_forward_plotting/`; do not reimplement CIGVis.
+## 实现约定
 
-Non-negotiable scientific rules:
+开始修改前查阅[分模块开发要求](docs/engineering.md#按模块修改代码)，明确本次变更的输入、状态归属和验证方式。
 
-- Use physical coordinates and units instead of sample indices.
-- Point time and depth axes downward for image-like sections.
-- Use symmetric limits for signed seismic amplitude and signed error.
-- Use one global color limit and one shared colorbar for method comparisons.
-- State relative-error formulas and performance baselines explicitly.
-- Raise a clear error when CIGVis-only 3D features are unavailable.
+- 用户可见文档以中文编写，代码标识符、命令、参数和物理单位保持原样。先描述用户可以验证的结果，再解释实现。
+- 保持[系统边界](docs/architecture.md)。浏览器、Rust CLI、HTTP 和 MCP 复用请求解析与工作区操作。科学计算、图件审查与 CIGVis 适配沿用 `src/geophysics_forward_plotting/` 的可执行实现。不要在前端、Rust 或脚本中再造一套科研算法。
+- 修改公共契约时一起核对所有调用方、错误返回、旧清单与示例。修复缺陷须保留能复现根因的回归检查。优先复用现有依赖、样例和测试基础设施，构建使用锁文件。
+- 工作台保持单机边界。导入先校验，发布前在临时区完成检查。禁止让客户端决定任意导出位置，或在用户输入失败时替换成合成数据。协议标准输出不得混入诊断日志。
+- 品牌、界面、布局、字体、比例和视觉文档遵守 [DESIGN.md](DESIGN.md)。采用白瓷标志和中性灰阶，图件配色服从科学含义。修改设计源后按[界面验收流程](docs/engineering.md#界面与排版)重新生成、实拍并核对派生文件。
 
-Validate the catalog with:
+## 科研任务
 
-```bash
-gfp agent-skills validate
-```
+绘图、方法评估或图件审查前，先读 [geophysics-forward-plotting](skills/geophysics-forward-plotting/SKILL.md)，再选一份匹配任务的专项 `skills/<name>/SKILL.md`。调用 CIGVis 前核对 [API 与轴序](skills/cigvis-api-plotting/SKILL.md)。布局、单位或物理轴不明时读 [data-inspector](skills/data-inspector/SKILL.md)。交付前应用 [figure-review](skills/figure-review/SKILL.md)。
 
-Install project-local copies for supported coding tools with:
+必须保留物理坐标和单位。时间与深度剖面向下。有符号振幅和有符号误差使用对称色限。方法对比共用全局色限和一条色标。说明相对误差公式和性能基准。缺少 CIGVis 专属三维能力时明确报错。完整规则只在 [skills/](skills/) 维护，工具安装副本不作为修改源。目录校验和多工具安装见 [Agent Skills](docs/agent-skills.md)。
 
-```bash
-gfp agent-skills install --tool codex claude cursor gemini copilot opencode
-```
+## 代码与文档同批交付
 
+- 行为以实际执行路径和可复现测试为准。修改代码时，同一变更中更新受影响的文档、例子和验收依据。发现实现与既定科学约束冲突时修复实现并验证，不能靠改文档掩盖错误。
+- [维护分工](docs/README.md#维护分工)规定每类事实的唯一维护处。说明一次，其余位置用站内链接。新增、拆分或移除子系统时同步索引、代码归属、上下游关系及链接。每个子系统独立写清职责、接口、数据流、状态管理、依赖关系和验证方法。
+- 真实运行截图只用本地可执行程序和已标识的合成示例。禁止用设计稿、效果图或手工拼图代替。图型清单、缩略图、手册、样式与截图记录由对应脚本生成。历史验收记录注明范围，不能沿用旧数字宣称新版通过。
+- 遇到可复发的问题，将现象、根因、长期做法和验证依据补入 [LESSONS.md](LESSONS.md)。合并同类经验，删除失效描述。不得写入会话流水、待办清单或未经证实的猜测。
+
+## 版本约定
+
+以 `0.2.0` 为本系列首版。此后每次发布仅递增末尾四位，依次为 `0.2.0001`、`0.2.0002`，直至 `0.2.9999`。只有用户明确要求升级大版本时才可改变 `0.2` 前缀，更新号用尽也不自动进位。不要因提交、构建或重试而增加版本号。按[发布流程](docs/engineering.md#版本与-github-发布)同步程序、安装包、标签与文档。
+
+## 完成条件
+
+按[工程规范](docs/engineering.md)运行与改动相关的检查。任何交付都要从仓库根运行 `python scripts/check_docs.py` 和 `git diff --check`。涉及科研规范时运行 `gfp agent-skills validate`，涉及界面时运行 `python scripts/design_tokens.py --check` 和真实浏览器验收。核对文档中出现的命令、链接、样例和输出。交付时列出实际验证结果、未覆盖环境及仍需人工确认的科学假设。

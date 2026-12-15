@@ -33,7 +33,7 @@ task = FigureTask(
     title="Signed Residual",
     output_dir=OUT_DIR,
     dx=0.01,
-    dz=0.001,
+    dt=0.001,
     x_label="Offset (km)",
     y_label="Time (s)",
     colorbar_label="Residual (Pa)",
@@ -42,7 +42,7 @@ task = FigureTask(
     figure_size=(5.5, 4.0),
     export_formats=("png",),
     dpi=600,
-    parameters={"error_mode": "signed"},
+    parameters={"error_mode": "signed", "data_layout": "nt_nx"},
 )
 
 agent = PlottingAgent()

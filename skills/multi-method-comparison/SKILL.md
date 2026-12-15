@@ -50,40 +50,26 @@ Optional via `parameters`:
 | Font                  | Times New Roman (serif), tick=10pt, label=11pt, title=13pt      |
 | DPI                   | 600                                                             |
 | Export                | PDF (vector) + PNG (preview)                                    |
-| Panel labels          | `(a)`, `(b)`, `(c)`, `(d)` prefix in method names              |
+| Panel labels          | Pass plain names. The renderer adds `(a)` through `(d)`              |
 | LaTeX in labels       | Use `$t$ = 500 ms`, `$\Delta x$ = 20 m` etc.                   |
 
 ## Critical Rules — Read Carefully
 
-### Rule 1: NEVER use independent per-panel normalization
+### Rule 1. Calculate one color range
 
-Each panel MUST use the **same `vmin` / `vmax`** computed globally across all arrays.
-Independent normalization makes all methods look equally "good" by stretching each
-to its own range — this completely defeats the purpose of comparison.
+`MultiMethodCompareSkill` concatenates the flattened fields and calls `pick_clim`
+once. Use a symmetric range for signed amplitudes. Supply an appropriate common
+range and sequential color map for positive quantities.
 
-**Wrong:**
-```python
-im1 = ax1.imshow(data_a, vmin=data_a.min(), vmax=data_a.max())  # WRONG
-im2 = ax2.imshow(data_b, vmin=data_b.min(), vmax=data_b.max())  # WRONG
-```
+### Rule 2. Share one colorbar
 
-**Correct:**
-```python
-vmin, vmax = global_symmetric_clim([data_a, data_b], percentile=99)
-im1 = cigvis_backend.plot2d_on_axes(data_a, ax=ax1, clim=(vmin, vmax))
-im2 = cigvis_backend.plot2d_on_axes(data_b, ax=ax2, clim=(vmin, vmax))
-```
+Render all panels with the same range and color map. Reserve a dedicated axis
+for the colorbar spanning the panel rows. Give its quantity and unit.
 
-### Rule 2: Use ONE shared colorbar
+### Rule 3. Align physical coordinates
 
-Do not add a colorbar to each subplot. Add a single shared colorbar using:
-```python
-fig.colorbar(last_im, ax=axes.ravel().tolist(), shrink=0.8)
-```
-
-### Rule 3: Align physical coordinates
-
-All panels must use the same `extent` so spatial coordinates match visually.
+Verify registration before submitting the arrays. Use common sampling, origins
+and layout for all panels. Equal shapes alone cannot establish registration.
 
 ## Common Mistakes to Avoid
 

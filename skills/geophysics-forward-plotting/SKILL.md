@@ -41,32 +41,26 @@ Use this root skill description when:
 
 ## Architecture
 
-```
-User request
-  -> TaskRouter (identify task_type)
-  -> Planner (load FigureTask from YAML or dict)
-  -> DataInspectorSkill (load arrays, infer layout)
-  -> CIGVisApiPlotting (select public API and convert axes)
-  -> [Target Skill] (produce figure)
-  -> FigureReviewSkill (check conventions)
-  -> ExportSkill (save PNG/PDF/SVG)
-  -> FigureResult (figure + paths + review messages)
-```
+For executable interfaces and ownership, see the repository's
+`docs/subsystems/python.md` and `docs/subsystems/science.md`. The installed
+descriptions guide task choice and do not register executable classes.
 
-CIGVis handles:
-- All 2D geophysical image-like plots (via `cigvis.plot2d`)
-- 1D trace / wiggle plots (via `cigvis.plot1d` / `cigvis.plot_multi_traces`)
-- 3D volume rendering (via `cigvis.create_slices` + `cigvis.plot3D`)
-- Interactive SliceViewer (via `cigvis.sliceviewer`)
-
-Matplotlib handles:
-- Performance bar/line charts
-- Fallback when cigvis is unavailable for 2D tasks
+- The Python API accepts a `FigureTask` directly. The YAML path creates it with
+  `Planner`. `PlottingAgent.run` inspects the data, routes the task and calls the
+  selected skill. The skill can save files during execution. Review the result
+  and its messages before distributing any files.
+- Studio prepares physical input, composes the figure, measures its axes and
+  performs review before publishing an export. Some templates call the Python
+  agent and others use a specialized plotting function.
+- Use the repository's CIGVis adapter for supported geophysical views. The
+  framework also uses Matplotlib for charts and supported 2D fallback paths.
 
 ## Sub-skills
 
 | Task Type                | Sub-skill SKILL.md                            |
 |--------------------------|-----------------------------------------------|
+| Inspect inputs           | data-inspector/SKILL.md                       |
+| Evaluate a method        | method-evaluation/SKILL.md                    |
 | CIGVis API selection     | cigvis-api-plotting/SKILL.md                  |
 | velocity_model           | velocity-model-plotting/SKILL.md              |
 | shot_record              | shot-record-plotting/SKILL.md                 |
@@ -83,8 +77,8 @@ Matplotlib handles:
 
 These conventions apply to ALL sub-skills unless explicitly overridden:
 
-1. **Depth axis always points downward** (z increases downward).
-2. **Time axis always points downward** (t increases downward).
+1. Show increasing depth downward on image-like sections.
+2. Show increasing time downward on seismic sections and gathers.
 3. **Physical coordinates**, not array indices, must be used for axis labels.
 4. **Units must be shown** in axis labels: `Distance (km)`, `Time (s)`, `Depth (km)`.
 5. **Multi-panel figures use unified clim** — never independent per-panel normalization.
@@ -94,7 +88,9 @@ These conventions apply to ALL sub-skills unless explicitly overridden:
 
 ## Typography and Figure Sizing (Paper Standards)
 
-All figures must use a consistent, publication-ready visual style.
+These are paper preparation targets. Set the size and export formats explicitly.
+The standalone Python task defaults to a 7 × 4.5 in canvas and PNG. Studio
+enforces separate template-specific widths and exports both PDF and PNG.
 
 ### Font
 
@@ -152,7 +148,7 @@ Height should preserve a reasonable aspect ratio (typically width × 0.7–0.9).
   plotting skill, and `figure-review`.
 - Inspect data before rendering when only paths or ambiguous arrays are supplied.
 - Prefer CIGVis for geophysical views and Matplotlib for statistics or 2D fallback.
-- Review every rendered result and export only after convention checks complete.
+- Review every rendered result and check convention messages before sharing.
 - Ask for missing physical metadata when guessing would change scientific meaning.
 
 ## Example Prompt

@@ -12,6 +12,7 @@ from geophysics_forward_plotting.core.models import (
     FigureResult,
     FigureTask,
 )
+from geophysics_forward_plotting.core.validation import finite_value_range, validate_numeric_array
 from geophysics_forward_plotting.skills.base import BaseSkill
 
 
@@ -75,6 +76,10 @@ class DataInspectorSkill(BaseSkill):
                 metadata={"context": DataContext()},
             )
 
+        for index, array in enumerate(arrays):
+            validate_numeric_array(array, name=f"data[{index}]")
+            if array.dtype.kind not in "iuf" or not np.isfinite(array).all():
+                raise DataValidationError(f"data[{index}] 必须全部为有限实数，请检查 NaN/Inf")
         primary = arrays[0]
         shape = tuple(int(s) for s in primary.shape)
         explicit_layout = task.parameters.get("data_layout")
@@ -93,8 +98,7 @@ class DataInspectorSkill(BaseSkill):
         else:
             layout = _infer_layout(shape, TaskType(task.task_type))
         kind = _infer_data_kind(TaskType(task.task_type))
-        vmin = float(np.min(primary))
-        vmax = float(np.max(primary))
+        vmin, vmax = finite_value_range(primary)
 
         metadata = dict(context.metadata)
         if source_metadata:

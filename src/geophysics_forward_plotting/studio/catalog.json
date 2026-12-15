@@ -1,0 +1,790 @@
+[
+  {
+    "id": "velocity_model",
+    "name": "速度模型",
+    "en": "Velocity model",
+    "group": "地震勘探",
+    "purpose": "识别速度界面、断层与高速体，检查正演初始条件。",
+    "layout": "depth",
+    "columns": [],
+    "quantity": "Velocity (m/s)",
+    "palette": "turbo",
+    "signed": false,
+    "note": "",
+    "example": {
+      "dx": 0.015,
+      "dy": 0.015,
+      "x0": 0,
+      "y0": 0,
+      "order": "yx"
+    }
+  },
+  {
+    "id": "shot_record",
+    "name": "单炮记录",
+    "en": "Shot gather",
+    "group": "地震勘探",
+    "purpose": "追踪直达波、反射同相轴和折射到时。",
+    "layout": "time",
+    "columns": [],
+    "quantity": "Amplitude (a.u.)",
+    "palette": "RdBu_r",
+    "signed": true,
+    "note": "",
+    "example": {
+      "dx": 0.02,
+      "dy": 0.002,
+      "x0": -3,
+      "y0": 0,
+      "order": "yx"
+    }
+  },
+  {
+    "id": "gravity_anomaly",
+    "name": "布格重力异常图",
+    "en": "Bouguer anomaly",
+    "group": "重力与磁法",
+    "purpose": "用平面等值线和填色检查已校正重力异常的空间分布。",
+    "layout": "map",
+    "columns": [],
+    "quantity": "Bouguer anomaly (mGal)",
+    "palette": "RdBu_r",
+    "signed": true,
+    "note": "需提供完成布格改正的规则网格。坐标为局部东、北向距离。",
+    "example": {
+      "dx": 0.1,
+      "dy": 0.1,
+      "x0": 0,
+      "y0": 0,
+      "order": "yx"
+    }
+  },
+  {
+    "id": "wavefield_snapshot",
+    "name": "波场快照",
+    "en": "Wavefield snapshot",
+    "group": "地震勘探",
+    "purpose": "查看同一时刻的波前、散射与边界反射。",
+    "layout": "depth",
+    "columns": [],
+    "quantity": "Amplitude (a.u.)",
+    "palette": "seismic",
+    "signed": true,
+    "note": "",
+    "example": {
+      "dx": 0.015,
+      "dy": 0.015,
+      "x0": 0,
+      "y0": 0,
+      "order": "yx"
+    }
+  },
+  {
+    "id": "multi_method_comparison",
+    "name": "多方法对比",
+    "en": "Method comparison",
+    "group": "反演与评价",
+    "purpose": "在相同物理范围和全局色标下对照 2 至 4 个方法。",
+    "layout": "depth",
+    "columns": [],
+    "quantity": "Amplitude (a.u.)",
+    "palette": "RdBu_r",
+    "signed": true,
+    "note": "同网格且单位相同。将所有面板的振幅合并后计算一次色限，共用一条色标。",
+    "example": {
+      "dx": 0.015,
+      "dy": 0.015,
+      "x0": 0,
+      "y0": 0,
+      "order": "yx"
+    }
+  },
+  {
+    "id": "wiggle",
+    "name": "变面积波形图",
+    "en": "Variable-area wiggles",
+    "group": "地震勘探",
+    "purpose": "逐道查看相位和初至，填充正半波。",
+    "layout": "time",
+    "columns": [],
+    "quantity": "Amplitude (a.u.)",
+    "palette": "",
+    "signed": false,
+    "note": "按给定道间隔抽道，仅用于波形判读。",
+    "example": {
+      "dx": 0.02,
+      "dy": 0.002,
+      "x0": -3,
+      "y0": 0,
+      "order": "yx"
+    }
+  },
+  {
+    "id": "time_frequency",
+    "name": "时频谱",
+    "en": "Spectrogram",
+    "group": "频谱与信号",
+    "purpose": "识别瞬态信号及其主频随时间的变化。",
+    "layout": "table",
+    "columns": [
+      "Time (s)",
+      "Amplitude (a.u.)"
+    ],
+    "quantity": "Relative amplitude (dB)",
+    "palette": "magma",
+    "signed": false,
+    "note": "等间隔采样。Hann 窗短时傅里叶变换，75% 重叠。以谱峰为 0 dB，截断至 −80 dB。",
+    "example": null
+  },
+  {
+    "id": "epicenters",
+    "name": "震中分布图",
+    "en": "Epicenter distribution",
+    "group": "地震学",
+    "purpose": "以圆面积区分震级，按震源深度着色。",
+    "layout": "table",
+    "columns": [
+      "East (km)",
+      "North (km)",
+      "Depth (km)",
+      "Magnitude (Mw)"
+    ],
+    "quantity": "Depth (km)",
+    "palette": "viridis_r",
+    "signed": false,
+    "note": "局部投影坐标。圆面积随震级单调增大。",
+    "example": null
+  },
+  {
+    "id": "well_logs",
+    "name": "多道测井曲线",
+    "en": "Well log suite",
+    "group": "测井与岩石物理",
+    "purpose": "沿同一深度并排检查自然伽马、密度与纵波速度。",
+    "layout": "table",
+    "columns": [
+      "Depth (m)",
+      "Gamma ray (API)",
+      "Density (g/cm³)",
+      "Vp (km/s)"
+    ],
+    "quantity": "",
+    "palette": "",
+    "signed": false,
+    "note": "深度严格递增，三个道共用深度范围。",
+    "example": null
+  },
+  {
+    "id": "seismic_section",
+    "name": "叠后地震剖面",
+    "en": "Stacked section",
+    "group": "地震勘探",
+    "purpose": "检查双程时间域反射层连续性与构造错断。",
+    "layout": "time",
+    "columns": [],
+    "quantity": "Amplitude (a.u.)",
+    "palette": "gray",
+    "signed": true,
+    "note": "输入已叠加的振幅矩阵。",
+    "example": {
+      "dx": 0.02,
+      "dy": 0.002,
+      "x0": 0,
+      "y0": 0,
+      "order": "yx"
+    }
+  },
+  {
+    "id": "error_map",
+    "name": "误差分布图",
+    "en": "Residual section",
+    "group": "反演与评价",
+    "purpose": "定位预测偏差，选择有符号、绝对或相对误差。",
+    "layout": "depth",
+    "columns": [],
+    "quantity": "Signed error (a.u.)",
+    "palette": "RdBu_r",
+    "signed": true,
+    "note": "依次传入预测值 P 与参考值 R。有符号 P − R，绝对值 |P − R|，相对值 (P − R) / max(|R|, 1e−10)。",
+    "example": {
+      "dx": 0.015,
+      "dy": 0.015,
+      "x0": 0,
+      "y0": 0,
+      "order": "yx"
+    }
+  },
+  {
+    "id": "mt_response",
+    "name": "大地电磁响应",
+    "en": "MT response",
+    "group": "电法与电磁",
+    "purpose": "同时查看视电阻率、阻抗相位及其随周期的变化。",
+    "layout": "table",
+    "columns": [
+      "Period (s)",
+      "Apparent resistivity (Ω m)",
+      "Phase (°)"
+    ],
+    "quantity": "",
+    "palette": "",
+    "signed": false,
+    "note": "单一阻抗分量。周期和视电阻率取对数轴，输入原始正值。",
+    "example": null
+  },
+  {
+    "id": "magnetic_anomaly",
+    "name": "总磁场异常图",
+    "en": "Total-field anomaly",
+    "group": "重力与磁法",
+    "purpose": "从总场异常中识别异常带的走向与极性。",
+    "layout": "map",
+    "columns": [],
+    "quantity": "TMI anomaly (nT)",
+    "palette": "PuOr_r",
+    "signed": true,
+    "note": "输入已去除背景场的总磁场异常。",
+    "example": {
+      "dx": 0.1,
+      "dy": 0.1,
+      "x0": 0,
+      "y0": 0,
+      "order": "yx"
+    }
+  },
+  {
+    "id": "gnss_vectors",
+    "name": "GNSS 速度场",
+    "en": "GNSS velocity field",
+    "group": "测地与观测系统",
+    "purpose": "通过带参考箭头的水平速度矢量识别形变方向。",
+    "layout": "table",
+    "columns": [
+      "East (km)",
+      "North (km)",
+      "East velocity (mm/yr)",
+      "North velocity (mm/yr)"
+    ],
+    "quantity": "Speed (mm/yr)",
+    "palette": "viridis",
+    "signed": false,
+    "note": "使用同一参考框架的局部坐标和水平速度。箭长使用统一比例尺。",
+    "example": null
+  },
+  {
+    "id": "amplitude_spectrum",
+    "name": "单边振幅谱",
+    "en": "Amplitude spectrum",
+    "group": "频谱与信号",
+    "purpose": "定量读取主频与有效带宽。",
+    "layout": "table",
+    "columns": [
+      "Time (s)",
+      "Amplitude (a.u.)"
+    ],
+    "quantity": "",
+    "palette": "",
+    "signed": false,
+    "note": "等间隔实信号去均值后做离散傅里叶变换，除以 N，直流与奈奎斯特以外的单边振幅乘 2。",
+    "example": null
+  },
+  {
+    "id": "fk_spectrum",
+    "name": "频率–波数谱",
+    "en": "F–K spectrum",
+    "group": "频谱与信号",
+    "purpose": "按频率和空间波数分离具有不同视速度的同相轴。",
+    "layout": "time",
+    "columns": [],
+    "quantity": "Relative amplitude (dB)",
+    "palette": "inferno",
+    "signed": false,
+    "note": "对规则炮集去道均值并施加二维 Hann 窗。按 exp[−2πi(ft+kx)]，取非负频率，20 log10(|F|/max|F|)，下限 −80 dB。",
+    "example": {
+      "dx": 0.02,
+      "dy": 0.002,
+      "x0": -3,
+      "y0": 0,
+      "order": "yx"
+    }
+  },
+  {
+    "id": "autocorrelation",
+    "name": "归一化自相关",
+    "en": "Autocorrelation",
+    "group": "频谱与信号",
+    "purpose": "检查波列周期和潜在多次波时延。",
+    "layout": "table",
+    "columns": [
+      "Time (s)",
+      "Amplitude (a.u.)"
+    ],
+    "quantity": "",
+    "palette": "",
+    "signed": false,
+    "note": "等间隔信号去均值，线性自相关除以零延迟能量，显示非负时延。",
+    "example": null
+  },
+  {
+    "id": "dispersion",
+    "name": "面波频散曲线",
+    "en": "Dispersion curves",
+    "group": "频谱与信号",
+    "purpose": "比较基阶和高阶面波的相速度频散。",
+    "layout": "table",
+    "columns": [
+      "Frequency (Hz)",
+      "Fundamental (km/s)",
+      "First overtone (km/s)"
+    ],
+    "quantity": "",
+    "palette": "",
+    "signed": false,
+    "note": "输入完成拾取的两个模态相速度，频率递增。",
+    "example": null
+  },
+  {
+    "id": "gravity_profile",
+    "name": "重力拟合剖面",
+    "en": "Gravity profile",
+    "group": "重力与磁法",
+    "purpose": "比较实测和正演重力异常，同时检查残差。",
+    "layout": "table",
+    "columns": [
+      "Distance (km)",
+      "Observed (mGal)",
+      "Predicted (mGal)"
+    ],
+    "quantity": "",
+    "palette": "",
+    "signed": false,
+    "note": "下图残差为预测值减实测值。",
+    "example": null
+  },
+  {
+    "id": "horizontal_gradient",
+    "name": "磁异常水平总梯度",
+    "en": "Total horizontal gradient",
+    "group": "重力与磁法",
+    "purpose": "突出磁异常变化较快的边界。",
+    "layout": "map",
+    "columns": [],
+    "quantity": "Gradient (nT/km)",
+    "palette": "magma",
+    "signed": false,
+    "note": "输入总场异常网格 (nT)。用实际网格间距计算 √[(∂T/∂x)² + (∂T/∂y)²]，边缘为单边差分。",
+    "example": {
+      "dx": 0.1,
+      "dy": 0.1,
+      "x0": 0,
+      "y0": 0,
+      "order": "yx"
+    }
+  },
+  {
+    "id": "resistivity_section",
+    "name": "电阻率反演剖面",
+    "en": "Resistivity section",
+    "group": "电法与电磁",
+    "purpose": "在对数色标下区分导电体与高阻体。",
+    "layout": "depth",
+    "columns": [],
+    "quantity": "Resistivity (Ω m)",
+    "palette": "viridis",
+    "signed": false,
+    "note": "输入反演电阻率的正值网格 (Ω m)，不预先取对数。",
+    "example": {
+      "dx": 0.015,
+      "dy": 0.015,
+      "x0": 0,
+      "y0": 0,
+      "order": "yx"
+    }
+  },
+  {
+    "id": "ip_section",
+    "name": "激电充电率剖面",
+    "en": "Chargeability section",
+    "group": "电法与电磁",
+    "purpose": "展示充电率异常与深度的关系。",
+    "layout": "depth",
+    "columns": [],
+    "quantity": "Chargeability (mV/V)",
+    "palette": "plasma",
+    "signed": false,
+    "note": "",
+    "example": {
+      "dx": 0.015,
+      "dy": 0.015,
+      "x0": 0,
+      "y0": 0,
+      "order": "yx"
+    }
+  },
+  {
+    "id": "tem_decay",
+    "name": "瞬变电磁衰减",
+    "en": "TEM decay",
+    "group": "电法与电磁",
+    "purpose": "在双对数坐标检查关断后感应电压的衰减。",
+    "layout": "table",
+    "columns": [
+      "Delay (ms)",
+      "Voltage magnitude (µV)"
+    ],
+    "quantity": "",
+    "palette": "",
+    "signed": false,
+    "note": "仅接受正的延迟时间和电压幅值。",
+    "example": null
+  },
+  {
+    "id": "dc_sounding",
+    "name": "电阻率测深曲线",
+    "en": "DC sounding",
+    "group": "电法与电磁",
+    "purpose": "读取视电阻率随供电半极距的变化。",
+    "layout": "table",
+    "columns": [
+      "AB/2 (m)",
+      "Apparent resistivity (Ω m)"
+    ],
+    "quantity": "",
+    "palette": "",
+    "signed": false,
+    "note": "施伦贝谢装置。双对数坐标，输入正的半极距与视电阻率。",
+    "example": null
+  },
+  {
+    "id": "hypocenters",
+    "name": "震源深度剖面",
+    "en": "Hypocenter section",
+    "group": "地震学",
+    "purpose": "检查沿测线投影的地震活动倾向与深度范围。",
+    "layout": "table",
+    "columns": [
+      "Along profile (km)",
+      "Depth (km)",
+      "Magnitude (Mw)"
+    ],
+    "quantity": "Magnitude (Mw)",
+    "palette": "plasma",
+    "signed": false,
+    "note": "输入已投影到剖面的沿线距离。",
+    "example": null
+  },
+  {
+    "id": "magnitude_frequency",
+    "name": "震级–频度关系",
+    "en": "Magnitude–frequency",
+    "group": "地震学",
+    "purpose": "检查不同震级阈值以上的累计地震次数。",
+    "layout": "table",
+    "columns": [
+      "Magnitude (Mw)"
+    ],
+    "quantity": "",
+    "palette": "",
+    "signed": false,
+    "note": "统计 N(Mw ≥ M) 并使用对数纵轴。未估计目录完整性震级或 b 值。",
+    "example": null
+  },
+  {
+    "id": "travel_time",
+    "name": "地震走时曲线",
+    "en": "Travel times",
+    "group": "地震学",
+    "purpose": "对照纵波和横波走时，判读两相到时差。",
+    "layout": "table",
+    "columns": [
+      "Distance (km)",
+      "P arrival (s)",
+      "S arrival (s)"
+    ],
+    "quantity": "",
+    "palette": "",
+    "signed": false,
+    "note": "横轴为震中距，纵轴为自发震开始的走时。",
+    "example": null
+  },
+  {
+    "id": "magnitude_time",
+    "name": "震级时间序列",
+    "en": "Magnitude over time",
+    "group": "地震学",
+    "purpose": "查看地震序列中不同震级事件的时序与聚集性。",
+    "layout": "table",
+    "columns": [
+      "Elapsed time (d)",
+      "Magnitude (Mw)"
+    ],
+    "quantity": "",
+    "palette": "",
+    "signed": false,
+    "note": "自目录起点以来的天数。",
+    "example": null
+  },
+  {
+    "id": "velocity_density",
+    "name": "速度–密度交会图",
+    "en": "Velocity–density crossplot",
+    "group": "测井与岩石物理",
+    "purpose": "比较岩石纵波速度、体密度与孔隙度。",
+    "layout": "table",
+    "columns": [
+      "Density (g/cm³)",
+      "Vp (km/s)",
+      "Porosity (%)"
+    ],
+    "quantity": "Porosity (%)",
+    "palette": "viridis",
+    "signed": false,
+    "note": "各列需来自同一深度或同一岩样。",
+    "example": null
+  },
+  {
+    "id": "impedance",
+    "name": "声阻抗与反射系数",
+    "en": "Acoustic impedance",
+    "group": "测井与岩石物理",
+    "purpose": "从同深度密度和纵波速度计算阻抗与界面反射系数。",
+    "layout": "table",
+    "columns": [
+      "Depth (m)",
+      "Density (g/cm³)",
+      "Vp (km/s)"
+    ],
+    "quantity": "",
+    "palette": "",
+    "signed": false,
+    "note": "Z = ρVp，单位 MRayl。正入射 R = (Z₂ − Z₁)/(Z₂ + Z₁)，绘于相邻深度中点。",
+    "example": null
+  },
+  {
+    "id": "porosity_histogram",
+    "name": "孔隙度直方图",
+    "en": "Porosity histogram",
+    "group": "测井与岩石物理",
+    "purpose": "统计孔隙度分布并标出样本中位数。",
+    "layout": "table",
+    "columns": [
+      "Porosity (%)"
+    ],
+    "quantity": "",
+    "palette": "",
+    "signed": false,
+    "note": "每条记录权重相同，按区间统计频数。",
+    "example": null
+  },
+  {
+    "id": "insar",
+    "name": "InSAR 视线向形变",
+    "en": "InSAR displacement",
+    "group": "测地与观测系统",
+    "purpose": "查看局部投影下的视线向位移和沉降范围。",
+    "layout": "map",
+    "columns": [],
+    "quantity": "LOS displacement (mm)",
+    "palette": "coolwarm",
+    "signed": true,
+    "note": "输入已解缠并转换为毫米的位移，正值朝向卫星。",
+    "example": {
+      "dx": 0.1,
+      "dy": 0.1,
+      "x0": 0,
+      "y0": 0,
+      "order": "yx"
+    }
+  },
+  {
+    "id": "displacement",
+    "name": "位移时间序列",
+    "en": "Displacement series",
+    "group": "测地与观测系统",
+    "purpose": "检查站点位移趋势和随时间变化的观测不确定度。",
+    "layout": "table",
+    "columns": [
+      "Elapsed time (d)",
+      "Displacement (mm)",
+      "Standard deviation (mm)"
+    ],
+    "quantity": "",
+    "palette": "",
+    "signed": false,
+    "note": "色带表示观测值 ±1 个标准差。",
+    "example": null
+  },
+  {
+    "id": "survey_geometry",
+    "name": "震源与接收器布设",
+    "en": "Acquisition geometry",
+    "group": "测地与观测系统",
+    "purpose": "核查平面观测系统覆盖与布设缺口。",
+    "layout": "table",
+    "columns": [
+      "East (km)",
+      "North (km)",
+      "Type (0/1)"
+    ],
+    "quantity": "",
+    "palette": "",
+    "signed": false,
+    "note": "类型 0 为接收器，1 为震源。坐标为局部东、北向距离。",
+    "example": null
+  },
+  {
+    "id": "azimuth_rose",
+    "name": "方位角玫瑰图",
+    "en": "Azimuth rose",
+    "group": "测地与观测系统",
+    "purpose": "统计射线或测线的方向覆盖。",
+    "layout": "table",
+    "columns": [
+      "Azimuth (°)"
+    ],
+    "quantity": "",
+    "palette": "",
+    "signed": false,
+    "note": "北为 0°，顺时针增加。按 15° 分箱，半径表示计数，不做 180° 合并。",
+    "example": null
+  },
+  {
+    "id": "convergence",
+    "name": "反演收敛曲线",
+    "en": "Convergence history",
+    "group": "反演与评价",
+    "purpose": "比较两种方法随迭代次数的目标函数变化。",
+    "layout": "table",
+    "columns": [
+      "Iteration (count)",
+      "Objective A (1)",
+      "Objective B (1)"
+    ],
+    "quantity": "",
+    "palette": "",
+    "signed": false,
+    "note": "输入同一定义的正目标函数。两种方法共用对数纵轴。",
+    "example": null
+  },
+  {
+    "id": "observed_predicted",
+    "name": "观测与预测交会图",
+    "en": "Observed vs predicted",
+    "group": "反演与评价",
+    "purpose": "依据 1:1 线和均方根误差检查速度拟合偏差。",
+    "layout": "table",
+    "columns": [
+      "Observed (m/s)",
+      "Predicted (m/s)"
+    ],
+    "quantity": "",
+    "palette": "",
+    "signed": false,
+    "note": "RMSE = √mean[(P − O)²]，两坐标轴比例与范围一致。",
+    "example": null
+  },
+  {
+    "id": "uncertainty",
+    "name": "模型不确定度",
+    "en": "Model uncertainty",
+    "group": "反演与评价",
+    "purpose": "展示不同深度的速度后验中位数和可信区间。",
+    "layout": "table",
+    "columns": [
+      "Depth (km)",
+      "P05 (m/s)",
+      "P50 (m/s)",
+      "P95 (m/s)"
+    ],
+    "quantity": "",
+    "palette": "",
+    "signed": false,
+    "note": "输入已计算的分位数。色带为第 5 至第 95 百分位。",
+    "example": null
+  },
+  {
+    "id": "l_curve",
+    "name": "正则化 L 曲线",
+    "en": "Regularization L-curve",
+    "group": "反演与评价",
+    "purpose": "考察数据残差与模型粗糙度之间的权衡。",
+    "layout": "table",
+    "columns": [
+      "Residual norm (1)",
+      "Roughness norm (1)",
+      "Lambda (1)"
+    ],
+    "quantity": "log₁₀ λ (1)",
+    "palette": "plasma",
+    "signed": false,
+    "note": "使用正的无量纲范数和正则化参数。保留给定扫描顺序。",
+    "example": null
+  },
+  {
+    "id": "residual_histogram",
+    "name": "残差统计图",
+    "en": "Residual histogram",
+    "group": "反演与评价",
+    "purpose": "量化拟合残差的偏移和离散程度。",
+    "layout": "table",
+    "columns": [
+      "Observed (ms)",
+      "Predicted (ms)"
+    ],
+    "quantity": "",
+    "palette": "",
+    "signed": false,
+    "note": "按 P − O 统计频次，标注均值与总体标准差。",
+    "example": null
+  },
+  {
+    "id": "performance",
+    "name": "耗时与加速比",
+    "en": "Runtime and speedup",
+    "group": "计算性能",
+    "purpose": "根据实测计时对比各方法耗时与加速比。",
+    "layout": "table",
+    "columns": [
+      "Runtime (s)"
+    ],
+    "quantity": "",
+    "palette": "",
+    "signed": false,
+    "note": "按输入行关联方法名。首行为基准，加速比 Sᵢ = T₀ / Tᵢ。",
+    "example": null
+  },
+  {
+    "id": "scaling",
+    "name": "并行扩展效率",
+    "en": "Parallel scaling",
+    "group": "计算性能",
+    "purpose": "对照实际与理想强扩展加速比并计算并行效率。",
+    "layout": "table",
+    "columns": [
+      "Workers (count)",
+      "Runtime (s)"
+    ],
+    "quantity": "",
+    "palette": "",
+    "signed": false,
+    "note": "固定工作量，首行 p₀ 为基准。S = T(p₀)/T(p)，E = 100 S p₀/p。",
+    "example": null
+  },
+  {
+    "id": "accuracy_cost",
+    "name": "精度与成本",
+    "en": "Accuracy vs cost",
+    "group": "计算性能",
+    "purpose": "分析不同计算开销下相对 L2 误差的变化。",
+    "layout": "table",
+    "columns": [
+      "Runtime (s)",
+      "Relative L2 error (1)"
+    ],
+    "quantity": "",
+    "palette": "",
+    "signed": false,
+    "note": "基准为给定的参考解。输入已计算的 ‖P − R‖₂ / ‖R‖₂，参考解范数须非零。",
+    "example": null
+  }
+]

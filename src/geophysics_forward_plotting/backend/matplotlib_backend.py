@@ -145,16 +145,18 @@ def wiggle_plot(
     t = t0 + np.arange(nt) * dt
     fig, ax = plt.subplots(figsize=figsize, dpi=dpi)
 
+    # One normalization across the displayed traces preserves relative amplitude.
+    peak = float(np.abs(data[:, ::skip]).max()) or 1.0
+    scale = gain * dx * skip * 0.9 / peak
     for ix in range(0, nx, skip):
         x_center = x0 + ix * dx
-        trace = gain * data[:, ix]
-        scale = dx * 0.9 / (np.max(np.abs(trace)) + 1e-9)
-        xvals = x_center + trace * scale
+        xvals = x_center + data[:, ix] * scale
         ax.plot(xvals, t, color=color, linewidth=0.5)
         if fill_positive:
             ax.fill_betweenx(t, x_center, xvals, where=(xvals > x_center), color=color, alpha=0.8)
 
-    ax.set_xlim(x0 - dx, x0 + nx * dx)
+    margin = max(1.0, gain) * dx * skip
+    ax.set_xlim(x0 - margin, x0 + (nx - 1) * dx + margin)
     ax.set_xlabel(x_label, fontsize=LABEL_FONT_SIZE)
     ax.set_ylabel(y_label, fontsize=LABEL_FONT_SIZE)
     ax.set_title(title, fontsize=TITLE_FONT_SIZE, pad=8)

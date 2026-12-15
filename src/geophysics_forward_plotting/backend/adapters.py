@@ -11,11 +11,25 @@ from typing import Any
 import numpy as np
 from numpy.typing import NDArray
 
-from geophysics_forward_plotting.core.enums import DataLayout
+from geophysics_forward_plotting.core.enums import DataLayout, TaskType
 from geophysics_forward_plotting.core.exceptions import DataValidationError
 from geophysics_forward_plotting.core.models import DataContext, FigureTask, PlotStyle
 from geophysics_forward_plotting.utils.axes import extent_from_task
 from geophysics_forward_plotting.utils.colors import pick_clim
+
+
+def vertical_sampling(task: FigureTask, context: DataContext) -> tuple[float, float, bool]:
+    """Resolve the sampling AND origin from the same physical dimension."""
+    temporal = context.inferred_layout in (DataLayout.NT_NX, DataLayout.NX_NT)
+    if context.inferred_layout == DataLayout.UNKNOWN or (
+        not task.parameters.get("data_layout") and task.dt and not task.dz
+    ):
+        temporal = task.task_type in (TaskType.SHOT_RECORD, TaskType.WIGGLE) or (
+            task.dt is not None and task.dz is None
+        )
+    if temporal:
+        return task.dt or context.metadata.get("sample_interval_s") or 1.0, task.t0, True
+    return task.dz or 1.0, task.z0, False
 
 
 def build_imshow_kwargs(
@@ -39,9 +53,8 @@ def build_imshow_kwargs(
     nt_or_nz, nx = data.shape
 
     dx = task.dx or 1.0
-    inferred_dt = context.metadata.get("sample_interval_s")
-    dy = task.dz or task.dt or inferred_dt or 1.0
-    ext = extent_from_task(nx=nx, ny=nt_or_nz, dx=dx, dy=dy, x0=task.x0, y0=task.z0 or task.t0)
+    dy, y0, _ = vertical_sampling(task, context)
+    ext = extent_from_task(nx=nx, ny=nt_or_nz, dx=dx, dy=dy, x0=task.x0, y0=y0)
 
     sym = symmetric if symmetric is not None else (task.symmetric_clim is True)
     pct = task.clip_percentile or 99.0
@@ -51,7 +64,6 @@ def build_imshow_kwargs(
 
     # 物理坐标数组（供 cigvis.plot2d 的 xsample/ysample 使用）
     x0 = task.x0 or 0.0
-    y0 = task.z0 or task.t0 or 0.0
     xsample = np.arange(nx) * dx + x0
     ysample = np.arange(nt_or_nz) * dy + y0
 

@@ -67,7 +67,7 @@ Optional via `parameters`:
 
 ## Default Behavior
 
-- Prefer `cigvis.plot_multi_traces` through `CigvisBackend`; use Matplotlib only
+- Prefer `cigvis.plot_multi_traces` through the `cigvis_backend` module; use Matplotlib only
   when CIGVis is unavailable.
 - Interpret CIGVis `beg` as the time/depth origin, then replace ordinal trace
   labels with `x0 + original_trace_index * dx`.

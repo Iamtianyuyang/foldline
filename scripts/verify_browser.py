@@ -1,0 +1,192 @@
+"""Browser acceptance: real Rust server, files, canvas preview, downloads and history."""
+
+from __future__ import annotations
+
+import os
+import zipfile
+from pathlib import Path
+
+from playwright.sync_api import expect, sync_playwright
+from screenshot_manifest import write_captures
+from verify_design import gallery_checks, type_check, workbench_checks
+
+
+def browser_checks(base: str, folder: Path, captures: Path | None) -> None:
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_BIN"))
+        p = browser.new_page(viewport={"width": 1440, "height": 900}, accept_downloads=True)
+        p.set_default_timeout(30000)
+        images = {}
+        errors = []
+        p.on("pageerror", lambda err: errors.append(str(err)))
+
+        def capture(name):
+            assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+            if captures:
+                p.evaluate("""async () => {
+                  await document.fonts.ready
+                  await Promise.all([...document.images]
+                    .filter(i=>i.getBoundingClientRect().top<innerHeight)
+                    .map(i=>i.decode()))
+                }""")
+                images[name] = p.screenshot(animations="disabled")
+
+        def ready():
+            expect(p.locator("#export")).to_be_enabled(timeout=45000)
+            expect(p.locator("#paper img")).to_be_visible()
+            expect(p.locator("#overlay")).to_be_hidden()
+
+        p.goto(base, wait_until="networkidle")
+        total = p.locator(".figure-item").count()
+        assert total >= 43
+        expect(p.locator("#count")).to_contain_text("预览均为合成示例")
+        capture("gallery")
+        gallery_checks(p)
+        p.locator('[data-category="地震勘探"]').click()
+        expect(p.locator(".figure-item")).to_have_count(5)
+        p.locator('[data-star="shot_record"]').click()
+        p.locator('[data-category="favorites"]').click()
+        expect(p.locator(".figure-item")).to_have_count(1)
+        p.locator('[data-category=""]').click()
+        p.keyboard.press("/")
+        expect(p.locator("#search")).to_be_focused()
+        p.locator("#search").fill("布格")
+        p.locator('[data-view="list"]').click()
+        expect(p.locator(".description")).to_have_count(1)
+        expect(p.locator("#count")).to_have_text("1 种 · 预览均为合成示例")
+        with p.expect_download() as dl:
+            p.locator("#csv").click()
+        data = Path(dl.value.path()).read_text("utf-8-sig")
+        assert "gravity_anomaly" in data and "shot_record" not in data
+        p.locator("#clear").click()
+        p.locator('[data-view="grid"]').click()
+        p.locator("#help").click()
+        with p.expect_download() as handbook:
+            p.locator('a[href="/api/atlas.pdf"]').click()
+        assert Path(handbook.value.path()).read_bytes()[:4] == b"%PDF"
+        p.keyboard.press("Escape")
+        p.locator("#mcp").click()
+        expect(p.locator("#mcp-config")).to_contain_text("mcpServers")
+        type_check(p, {"#mcp-config": "code"})
+        p.keyboard.press("Escape")
+        p.locator('a[href="#plot/multi_method_comparison"]').first.click()
+        ready()
+        capture("comparison")
+        if captures:
+            p.locator("#export").click()
+            expect(p.locator("#modal-title")).to_have_text("图件已导出", timeout=60000)
+            expect(p.locator(".success-preview")).to_be_visible()
+            capture("export")
+            p.keyboard.press("Escape")
+        workbench_checks(p)
+        expect(p.locator("tbody tr")).to_have_count(3)
+        with p.expect_download() as sample:
+            p.get_by_text("示例 D", exact=True).click()
+        assert sample.value.suggested_filename.endswith("_4.npy")
+        assert Path(sample.value.path()).read_bytes()[:6] == b"\x93NUMPY"
+        p.get_by_text("移除末幅", exact=True).click()
+        ready()
+        expect(p.locator("tbody tr")).to_have_count(2)
+        p.locator("#residuals").select_option("signed")
+        ready()
+        p.get_by_text("查看残差图", exact=True).click()
+        expect(p.locator("#modal")).to_contain_text("pred - ref")
+        capture("residuals")
+        p.keyboard.press("Escape")
+        p.locator("input[name=fixed]").check()
+        ready()
+        p.locator("input[name=limit]").fill("1.2")
+        ready()
+        p.locator("input[name=roi]").check()
+        ready()
+        p.locator("input[name=profile]").check()
+        ready()
+        p.get_by_text("查看曲线 · ", exact=False).click()
+        expect(p.locator(".profile-preview")).to_be_visible()
+        capture("profile")
+        p.keyboard.press("Escape")
+        p.locator("#details").click()
+        expect(p.locator(".checks")).to_contain_text("全局色限")
+        expect(p.locator(".audit-detail")).to_contain_text("[-1.2, 1.2]")
+        p.locator("a[href='#data']").click()
+        expect(p.locator(".section-head")).to_be_visible()
+        p.locator("nav a[href='#plot/multi_method_comparison']").click()
+        ready()
+        expect(p.locator("#residuals")).to_have_value("signed")
+        expect(p.locator("input[name=limit]")).to_have_value("1.2")
+        p.locator("#zoomin").click()
+        expect(p.locator("#percent")).to_have_text("120%")
+        p.locator("#fit").click()
+        if captures:
+            p.goto(base + "/#plot/amplitude_spectrum")
+            ready()
+            capture("spectrum")
+        p.goto(base + "/#plot/shot_record")
+        ready()
+        capture("workbench")
+        p.get_by_text("我的数据", exact=True).click()
+        p.locator("[data-import]").click()
+        filename = "研究区-深反射地震剖面-" + "Line07_2026" * 5 + "-测线.csv"
+        p.locator("#pick").set_input_files(
+            {
+                "name": filename,
+                "mimeType": "text/csv",
+                "buffer": b"1,2,3\n4,5,6\n7,8,9\n10,11,12\n",
+            }
+        )
+        expect(p.locator("#send")).to_be_enabled()
+        expect(p.locator("input[name=header]")).not_to_be_checked()
+        p.locator("#send").click()
+        expect(p.locator("#modal")).not_to_be_visible(timeout=15000)
+        for key, value in SAMPLING_INPUTS.items():
+            p.locator(f"input[name={key}]").fill(value)
+        p.locator("#palette").select_option("gray")
+        p.locator("#dpi").select_option("300")
+        p.locator("input[name=svg]").check()
+        p.locator("input[name=title]").fill("Line 37")
+        ready()
+        p.locator("#export").click()
+        expect(p.locator("#modal-title")).to_have_text("图件已导出", timeout=45000)
+        with p.expect_download() as dl:
+            p.get_by_text("下载完整 ZIP", exact=True).click()
+        with zipfile.ZipFile(dl.value.path()) as z:
+            assert {"figure.svg", "figure.pdf", "manifest.json", "figure.png"} <= set(z.namelist())
+        p.get_by_text("查看导出记录", exact=True).click()
+        expect(p.locator(".recordlist")).to_contain_text("Line 37")
+        p.locator('a[href^="#replay/"]').first.click()
+        ready()
+        expect(p.locator("input[name=title]")).to_have_value("Line 37")
+        expect(p.locator("#palette")).to_have_value("gray")
+        p.locator("a[href='#data']").click()
+        expect(p.locator(".recordlist")).to_contain_text(filename)
+        for w in (1440, 800, 390, 320):
+            p.set_viewport_size({"width": w, "height": 900})
+            title = p.get_by_role("heading", name=filename, exact=True)
+            expect(title).to_be_visible()
+            assert title.evaluate("""el =>
+              el.scrollWidth <= el.clientWidth + 1 &&
+              el.scrollHeight <= el.clientHeight + 1 &&
+              document.documentElement.scrollWidth <= innerWidth"""), w
+        p.set_viewport_size({"width": 1440, "height": 900})
+        p.locator("button[data-info]").first.click()
+        expect(p.locator("#modal")).to_contain_text("SHA-256")
+        p.keyboard.press("Escape")
+        for width in [1024, 800, 390, 320]:
+            p.set_viewport_size(dict(width=width, height=844))
+            p.locator("nav a[href='#gallery']").click()
+            expect(p.locator(".figure-item")).to_have_count(total)
+            expect(p.locator("#count")).to_contain_text("预览均为合成示例")
+            if width == 390:
+                capture("mobile")
+            assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+            p.locator('a[href="#plot/velocity_model"]').first.click()
+            ready()
+            assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        assert not errors, errors
+        if captures:
+            write_captures(captures, browser.version, images)
+        browser.close()
+        print("Browser: gallery, import, editing, profile, export, replay and mobile views passed")
+
+
+SAMPLING_INPUTS = {"dx": "0.02", "dy": "0.004", "x0": "-2", "y0": "0"}

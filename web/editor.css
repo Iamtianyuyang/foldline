@@ -1,0 +1,132 @@
+.editor {
+  --plot-top: var(--space-frame);
+  --panel: clamp(var(--panel-min-width), 25vw, var(--panel-max-width));
+  --inner: var(--space-section);
+  background: var(--paper);
+}
+.plot-header, .paperbar, .zoom, .audit-title, .checks, .samples, .file-chooser, #settings h2 {
+  display: flex; align-items: center;
+}
+.plot-header {
+  min-height: var(--plot-top); padding: var(--space-icon) var(--space-section) var(--space-icon) var(--space-compact);
+  border-bottom: 1px solid var(--hair); gap: var(--space-pair);
+}
+.plot-header h1 { font: var(--type-plot-title); letter-spacing: var(--tracking-plot-title); overflow-wrap: anywhere }
+.plot-en { color: var(--muted); min-width: 0; overflow-wrap: anywhere }
+.plot-header .actions { margin-left: auto; flex-wrap: nowrap }
+.plot-header .primary { min-width: 7rem }
+.desk {
+  height: calc(100dvh - var(--top) - var(--plot-top)); min-height: 34rem;
+  display: grid; grid-template-columns: minmax(0, 1fr) var(--panel);
+}
+#drawing { background: var(--ground); min-width: 0; min-height: 0; display: flex; flex-direction: column }
+#drawing.focus-mode { position: fixed; z-index: 20; inset: 0; background: var(--ground) }
+.paperbar { min-height: var(--space-block); flex: none; justify-content: space-between; padding: 0 var(--inner); gap: var(--space-icon) }
+#status { font: var(--type-label); color: var(--muted) }
+.zoom { gap: var(--space-micro) }
+.zoom span { margin-inline: var(--space-icon); height: 1rem; width: 1px; background: var(--border) }
+#percent { font: var(--type-action); min-width: var(--space-block); min-height: var(--tool) }
+#canvas {
+  flex: 1; position: relative; display: grid; place-items: center; overflow: hidden; user-select: none;
+  background: radial-gradient(var(--dot) .75px, transparent 1px) 0 0 / 1.25rem 1.25rem;
+}
+#canvas.can-pan { touch-action: none; cursor: grab }
+#canvas.can-pan:active { cursor: grabbing }
+#paper { position: absolute; inset: var(--space-compact) var(--space-gutter) var(--space-gutter); display: flex; align-items: center; justify-content: center }
+#paper img { max-width: 100%; max-height: 100%; padding: 0; background: var(--paper); box-shadow: 0 4px 16px #00000014, 0 1px 2px #0000000f }
+#overlay { position: absolute; inset: auto 8%; max-height: 94%; overflow: auto; padding: var(--space-compact); background: var(--paper); border-radius: var(--radius-control); border: 1px solid var(--hair); text-align: center; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text) }
+#readout:not(:empty) { position: absolute; bottom: var(--space-micro); left: var(--space-compact); right: var(--space-compact); width: fit-content; max-width: 95%; pointer-events: none; background: var(--ground); color: var(--text); font: var(--type-caption); letter-spacing: var(--tracking-caption); padding: 2px var(--space-icon) }
+
+/* Quantitative results have independent scrolling. */
+#audit { background: var(--paper); border-top: 1px solid var(--hair); max-height: 38%; overflow: auto }
+#audit:not(:has([aria-expanded=true])) .metric-note { display: none }
+#audit:has([aria-expanded=true]) { max-height: 55% }
+.audit-title { min-height: var(--space-block); flex-wrap: wrap; gap: var(--space-icon); font: var(--type-action); padding: 0 var(--inner) }
+.audit-title > svg, .checks svg { color: var(--deep) }
+.audit-title span { margin-right: auto; color: var(--muted); font-weight: 400 }
+.audit-title button[aria-expanded=true] svg { transform: rotate(180deg) }
+.audit-detail, .metric-table { font: var(--type-label); color: var(--muted); padding: 0 var(--inner) var(--space-pair); overflow: auto }
+.metric-table { padding-bottom: var(--space-micro) }
+.audit-detail p, .metric-note { margin-top: var(--space-icon); overflow-wrap: anywhere }
+.checks { gap: var(--space-icon) var(--space-compact); flex-wrap: wrap }
+.checks span { display: flex; gap: var(--space-micro); color: var(--text) }
+table { border-collapse: collapse; width: 100%; text-align: right; white-space: nowrap; color: var(--text); margin-bottom: var(--space-icon) }
+td, th { padding: var(--space-micro) var(--space-pair); border-bottom: 1px solid var(--hair); font: var(--type-label) }
+th { background: var(--ground); font-weight: 600 }
+td:first-child, th:first-child { text-align: left }
+caption { text-align: left; font: var(--type-action); margin-bottom: var(--space-icon) }
+
+/* Fields are measured from the available panel width, not the screen width. */
+#settings { border-left: 1px solid var(--hair); overflow: auto; container: controls / inline-size }
+#settings section { padding: var(--space-gallery) var(--inner); border-bottom: 1px solid var(--hair) }
+#settings h2 { gap: var(--space-icon); margin-bottom: var(--space-pair) }
+#settings h2 svg { color: var(--primary) }
+form label:not(.droparea), .row-label { display: block; min-width: 0; color: var(--text); font: var(--type-label) }
+form label:not(.inline,.droparea) { margin: var(--space-pair) 0 }
+form label.inline { display: flex; align-items: center; gap: var(--space-icon) }
+input[type=checkbox] { accent-color: var(--primary); width: 1rem; height: 1rem; margin: 0; flex: none }
+form input:not([type=checkbox],[type=file]), select {
+  display: block; width: 100%; min-width: 0; padding: 0 var(--space-pair); height: var(--input);
+  border: 1px solid var(--border); border-radius: var(--radius-control); margin-top: var(--space-micro);
+  font: var(--type-body); background-color: var(--paper); color: var(--ink);
+}
+select { text-overflow: ellipsis; cursor: pointer }
+form input:user-invalid { border-color: var(--red) }
+form .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-pair); margin: var(--space-pair) 0 }
+form .pair label:not(.inline,.droparea) { margin: 0 }
+@container controls (width < 18rem) {
+  form .pair { grid-template-columns: minmax(0, 1fr) }
+}
+.source { background: var(--ground); border: 0; width: 100%; padding: var(--space-micro) }
+.source button { width: 50%; font: var(--type-action); flex: 1 }
+.source button[aria-pressed=true] { background: var(--paper); box-shadow: 0 1px 3px #0000001f }
+.note { font: var(--type-label); color: var(--muted); margin: var(--space-icon) 0; overflow-wrap: anywhere }
+.note:last-child { margin-bottom: 0 }
+.samples { gap: var(--space-icon) var(--space-pair); flex-wrap: wrap }
+#settings .btn { padding: 0 var(--space-pair) }
+.file-chooser { gap: var(--space-icon); margin-top: var(--space-micro) }
+.file-chooser select { margin: 0; flex: 1 }
+.slot { margin-top: var(--space-compact) }
+.slot + .slot { padding-top: var(--space-pair); border-top: 1px dotted var(--border) }
+dialog.wide { width: min(55rem, 94vw) }
+.profile-preview { width: 100%; max-height: 65dvh; object-fit: contain; margin-bottom: var(--space-pair) }
+.profile { margin-top: var(--space-compact) }
+
+@media (max-width: 56em) {
+  .editor { --panel: 18.5rem; --inner: var(--space-compact) }
+  #paper { inset: var(--space-pair) var(--space-gallery) var(--space-section) }
+  .plot-en { display: none }
+  .zoom span { margin-inline: var(--space-micro) }
+}
+@media (max-width: 50em) {
+  .desk { display: block; height: auto }
+  #drawing:not(.focus-mode) { height: min(80dvh, 41rem); min-height: 29rem }
+  #drawing.focus-mode { height: 100dvh }
+  #settings { border: 0; border-top: 1px solid var(--hair); overflow: visible }
+  .plot-header { position: sticky; top: var(--top); background: var(--paper); z-index: 5; gap: var(--space-micro); padding: var(--space-icon) var(--space-pair) var(--space-icon) var(--space-micro) }
+  .plot-header h1 { font: var(--type-title); letter-spacing: normal }
+  .plot-header .primary { min-width: 0; padding: 0 var(--space-pair) }
+  .plot-header .actions { gap: var(--space-micro) }
+  .audit-title { padding-block: var(--space-micro); row-gap: 0 }
+  .paperbar { gap: var(--space-micro) }
+  .audit-title button, .samples .link, form label.inline, .source button { min-height: var(--tool) }
+}
+@media (max-width: 40em) {
+  .audit-title:has(button + button) span, .audit-title:has(button + button) svg:first-child { display: none }
+}
+@media (max-width: 32.5em) {
+  #drawing:not(.focus-mode) { height: 62dvh; min-height: 25rem }
+  #paper { inset: var(--space-icon) var(--space-pair) var(--space-section) }
+  .paperbar { padding: var(--space-icon) var(--space-pair) 0; flex-direction: column; gap: 0 }
+  .zoom { justify-content: center; flex-wrap: wrap }
+  #audit { max-height: 34% }
+  #audit:not(:has([aria-expanded=true])) .metric-table { display: none }
+  #audit:has([aria-expanded=true]) { max-height: 60% }
+}
+@media (max-width: 23em) {
+  .plot-header .primary svg { display: none }
+  .plot-header .primary { padding-inline: var(--space-icon) }
+}
+:is(#readout:not(:empty), #status, #percent, #settings input, select, .note, .audit-detail, td, th) {
+  font-variant-numeric: tabular-nums;
+}

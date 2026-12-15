@@ -1,4 +1,4 @@
-# 误差图 — 1.5 栏图 (140 mm)
+# 误差图 — 1.5 栏图
 task_type: error_map
 title: "Signed Residual"
 data_paths:
@@ -6,7 +6,7 @@ data_paths:
   - examples/data/shot_smooth.npy
 output_dir: examples/outputs
 dx: 0.01
-dz: 0.001
+dt: 0.001        # s
 x0: 0.0
 t0: 0.0
 x_label: "Offset (km)"
@@ -20,5 +20,6 @@ export_formats:
   - pdf
   - png
 parameters:
+  data_layout: nt_nx
   error_mode: signed
   cmap: seismic

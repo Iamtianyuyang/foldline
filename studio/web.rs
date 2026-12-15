@@ -1,0 +1,267 @@
+//! Same-origin, loopback-only API. No client-supplied filesystem paths.
+use crate::{
+    catalog::{self, Request},
+    error::{Error, Result},
+    workspace::{DATA, EXPORTS, Options, UPLOAD_LIMIT, Workspace},
+};
+use axum::{
+    Json, Router,
+    body::Bytes,
+    extract::{DefaultBodyLimit, Path, Query, Request as HttpRequest, State},
+    http::{HeaderMap, HeaderValue, StatusCode, header},
+    middleware::{self, Next},
+    response::{IntoResponse, Response},
+    routing::{get, post},
+};
+use rust_embed::RustEmbed;
+use serde::Deserialize;
+use serde_json::{Value, json};
+use std::sync::Arc;
+use tokio::{fs, net::TcpListener};
+
+type App = Arc<Workspace>;
+#[derive(RustEmbed)]
+#[folder = "web/"]
+struct Assets;
+
+async fn local(request: HttpRequest, next: Next) -> Response {
+    let headers = request.headers();
+    let host = headers
+        .get(header::HOST)
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("");
+    let valid = matches!(host.split(':').next(), Some("127.0.0.1" | "localhost"));
+    let origin_ok = headers
+        .get(header::ORIGIN)
+        .is_none_or(|o| o == format!("http://{host}").as_str());
+    let safe_method = matches!(request.method().as_str(), "GET" | "HEAD")
+        || headers.get("x-gfp").is_some_and(|v| v == "studio");
+    if !valid
+        || !origin_ok
+        || !safe_method
+        || headers
+            .get("sec-fetch-site")
+            .is_some_and(|v| v == "cross-site")
+    {
+        return Error(StatusCode::FORBIDDEN, "仅允许本机同源请求".into()).into_response();
+    }
+    let mut res = next.run(request).await;
+    for (name, value) in [
+        ("x-content-type-options", "nosniff"),
+        ("referrer-policy", "no-referrer"),
+        ("cache-control", "no-store"),
+        ("cross-origin-resource-policy", "same-origin"),
+        (
+            "content-security-policy",
+            "default-src 'self'; img-src 'self' data: blob:; script-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+        ),
+    ] {
+        res.headers_mut()
+            .insert(name, HeaderValue::from_static(value));
+    }
+    res
+}
+
+fn mime(name: &str) -> &'static str {
+    match name.rsplit('.').next().unwrap_or_default() {
+        "html" => "text/html; charset=utf-8",
+        "js" => "text/javascript; charset=utf-8",
+        "css" => "text/css; charset=utf-8",
+        "svg" => "image/svg+xml",
+        "png" => "image/png",
+        "pdf" => "application/pdf",
+        "json" => "application/json",
+        "csv" => "text/csv; charset=utf-8",
+        "webp" => "image/webp",
+        "zip" => "application/zip",
+        "woff2" => "font/woff2",
+        _ => "application/octet-stream",
+    }
+}
+fn asset(path: &str) -> Result<Response> {
+    let file = Assets::get(path).ok_or_else(Error::missing)?;
+    Ok(([(header::CONTENT_TYPE, mime(path))], file.data.into_owned()).into_response())
+}
+fn attachment(file: &str, filename: &str, data: Vec<u8>) -> Response {
+    let disp = if file == "preview.png" {
+        "inline"
+    } else {
+        "attachment"
+    };
+    (
+        [
+            (header::CONTENT_TYPE, mime(file).to_owned()),
+            (
+                header::CONTENT_DISPOSITION,
+                format!("{disp}; filename=\"{filename}\""),
+            ),
+        ],
+        data,
+    )
+        .into_response()
+}
+
+#[derive(Deserialize)]
+struct Upload {
+    name: String,
+}
+async fn upload(
+    State(ws): State<App>,
+    Query(args): Query<Upload>,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Result<Json<Value>> {
+    let options: Options = match headers.get("x-gfp-options") {
+        Some(v) => serde_json::from_slice(v.as_bytes())?,
+        None => Options::default(),
+    };
+    Ok(Json(ws.upload(args.name, options, &body).await?))
+}
+async fn download(
+    State(ws): State<App>,
+    Path((id, file)): Path<(String, String)>,
+) -> Result<Response> {
+    let bytes = fs::read(ws.file(&id, &file).await?).await?;
+    let info = ws.record(EXPORTS, &id).await?;
+    let key = spec_key(&info)?;
+    let stem = if info["config"]["source"] == "demo" {
+        "synthetic-"
+    } else {
+        ""
+    };
+    Ok(attachment(
+        &file,
+        &format!("{stem}{key}-{}-{file}", &id[..8]),
+        bytes,
+    ))
+}
+fn spec_key(info: &Value) -> Result<String> {
+    Ok(
+        catalog::spec(info["config"]["figure"].as_str().unwrap_or(""))?
+            .id
+            .clone(),
+    )
+}
+async fn sample(
+    State(ws): State<App>,
+    Path((key, index)): Path<(String, usize)>,
+) -> Result<Response> {
+    let (name, data) = ws.example(&key, index).await?;
+    Ok(attachment(&name, &name, data))
+}
+async fn status(State(ws): State<App>) -> Result<Json<Value>> {
+    let engine = ws.engine.call(json!({"op":"doctor"})).await?;
+    let exe = std::env::current_exe()?;
+    let config = json!({"mcpServers":{"gfp-studio":{"command":exe,
+        "args":["--workspace",ws.root,"--python",ws.python,"mcp"]}}});
+    Ok(Json(
+        json!({"engine":engine,"workspace":ws.root,"mcp":config}),
+    ))
+}
+fn parse(body: &Bytes) -> Result<Request> {
+    let mut de = serde_json::Deserializer::from_slice(body);
+    let request = Request::deserialize(&mut de)?;
+    de.end()?;
+    Ok(request)
+}
+pub fn router(app: App) -> Router {
+    Router::new()
+        .route("/", get(|| async { asset("index.html") }))
+        .route(
+            "/assets/{*path}",
+            get(|Path(path): Path<String>| async move { asset(&path) }),
+        )
+        .route(
+            "/api/health",
+            get(|| async { Json(json!({"status":"ok","version":crate::release_version()})) }),
+        )
+        .route("/api/status", get(status))
+        .route(
+            "/api/atlas.pdf",
+            get(|| async {
+                const PDF: &[u8] = include_bytes!("../output/pdf/geophysics-figure-atlas.pdf");
+                (
+                    [
+                        (header::CONTENT_TYPE, "application/pdf"),
+                        (
+                            header::CONTENT_DISPOSITION,
+                            "attachment; filename=\"geophysics-figure-atlas.pdf\"",
+                        ),
+                    ],
+                    PDF,
+                )
+            }),
+        )
+        .route("/api/catalog", get(|| async { Json(catalog::catalog()) }))
+        .route(
+            "/api/schema",
+            get(|| async { Json(schemars::schema_for!(Request)) }),
+        )
+        .route("/api/examples/{key}/{index}", get(sample))
+        .route(
+            "/api/datasets",
+            get(|State(ws): State<App>| async move { ws.list(DATA).await.map(Json) })
+                .merge(post(upload).layer(DefaultBodyLimit::max(UPLOAD_LIMIT))),
+        )
+        .route(
+            "/api/datasets/{id}",
+            get(|State(ws): State<App>, Path(id): Path<String>| async move {
+                ws.record(DATA, &id).await.map(Json)
+            })
+            .delete(|State(ws): State<App>, Path(id): Path<String>| async move {
+                ws.remove(DATA, &id).await.map(|_| StatusCode::NO_CONTENT)
+            }),
+        )
+        .route(
+            "/api/preview",
+            post(|State(ws): State<App>, body: Bytes| async move {
+                ws.render(parse(&body)?, false).await.map(Json)
+            }),
+        )
+        .route(
+            "/api/exports",
+            get(|State(ws): State<App>| async move { ws.list(EXPORTS).await.map(Json) }).post(
+                |State(ws): State<App>, body: Bytes| async move {
+                    ws.render(parse(&body)?, true).await.map(Json)
+                },
+            ),
+        )
+        .route(
+            "/api/exports/{id}",
+            get(|State(ws): State<App>, Path(id): Path<String>| async move {
+                ws.record(EXPORTS, &id).await.map(Json)
+            })
+            .delete(|State(ws): State<App>, Path(id): Path<String>| async move {
+                ws.remove(EXPORTS, &id)
+                    .await
+                    .map(|_| StatusCode::NO_CONTENT)
+            }),
+        )
+        .route("/api/exports/{id}/{file}", get(download))
+        .layer(DefaultBodyLimit::max(64 * 1024))
+        .layer(middleware::from_fn(local))
+        .with_state(app)
+}
+
+pub async fn serve(ws: App, port: u16, open: bool) -> std::io::Result<()> {
+    let listener = TcpListener::bind(("127.0.0.1", port)).await?;
+    let url = format!("http://{}", listener.local_addr()?);
+    println!("GFP Studio   {url}   ·   {}", ws.root.display());
+    if open {
+        let command = if cfg!(windows) {
+            "explorer.exe"
+        } else if cfg!(target_os = "macos") {
+            "open"
+        } else {
+            "xdg-open"
+        };
+        if let Err(e) = std::process::Command::new(command).arg(&url).spawn() {
+            eprintln!("请在浏览器中打开 {url} · {e}");
+        }
+    }
+    axum::serve(listener, router(ws))
+        .with_graceful_shutdown(async {
+            let _ = tokio::signal::ctrl_c().await;
+        })
+        .await
+}

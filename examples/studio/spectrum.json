@@ -1,0 +1,8 @@
+{
+  "figure": "amplitude_spectrum",
+  "source": "demo",
+  "title": "Synthetic signal spectrum",
+  "width": 3.5,
+  "dpi": 600,
+  "svg": true
+}

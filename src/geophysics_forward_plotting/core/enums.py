@@ -14,6 +14,7 @@ class TaskType(StrEnum):
     WIGGLE = "wiggle"
     ERROR_MAP = "error_map"
     PERFORMANCE = "performance"
+    RESEARCH = "research"
     VOLUME_3D = "volume_3d"
     SLICEVIEWER = "sliceviewer"
     FIGURE_REVIEW = "figure_review"

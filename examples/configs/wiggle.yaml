@@ -1,4 +1,4 @@
-# 波形图 — 1.5 栏图 (140 mm)
+# 波形图 — 1.5 栏图
 task_type: wiggle
 title: "Seismic Wiggle Display"
 data_paths:
