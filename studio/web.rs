@@ -2,24 +2,27 @@
 use crate::{
     catalog::{self, Request},
     error::{Error, Result},
-    workspace::{DATA, EXPORTS, Options, UPLOAD_LIMIT, Workspace},
+    workspace::{DATA, EXPORTS, Import, Options, Workspace},
 };
 use axum::{
     Json, Router,
-    body::Bytes,
+    body::{Body, Bytes},
     extract::{DefaultBodyLimit, Path, Query, Request as HttpRequest, State},
     http::{HeaderMap, HeaderValue, StatusCode, header},
     middleware::{self, Next},
     response::{IntoResponse, Response},
     routing::{get, post},
 };
+use futures_util::TryStreamExt;
 use rust_embed::RustEmbed;
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::sync::Arc;
 use tokio::{fs, net::TcpListener};
+use tokio_util::io::StreamReader;
 
 type App = Arc<Workspace>;
+const JSON_LIMIT: usize = 64 * 1024;
 #[derive(RustEmbed)]
 #[folder = "web/"]
 struct Assets;
@@ -109,13 +112,61 @@ async fn upload(
     State(ws): State<App>,
     Query(args): Query<Upload>,
     headers: HeaderMap,
-    body: Bytes,
+    body: Body,
 ) -> Result<Json<Value>> {
     let options: Options = match headers.get("x-gfp-options") {
+        Some(v) if v.as_bytes().len() > JSON_LIMIT => {
+            return Err(Error(
+                StatusCode::PAYLOAD_TOO_LARGE,
+                "文件参数超过 64 KiB".into(),
+            ));
+        }
         Some(v) => serde_json::from_slice(v.as_bytes())?,
         None => Options::default(),
     };
-    Ok(Json(ws.upload(args.name, options, &body).await?))
+    receive(ws, args.name, Import::Direct(&options), headers, body).await
+}
+async fn probe(
+    State(ws): State<App>,
+    Query(args): Query<Upload>,
+    headers: HeaderMap,
+    body: Body,
+) -> Result<Json<Value>> {
+    receive(ws, args.name, Import::Probe, headers, body).await
+}
+async fn receive(
+    ws: App,
+    name: String,
+    mode: Import<'_>,
+    headers: HeaderMap,
+    body: Body,
+) -> Result<Json<Value>> {
+    let expected = headers
+        .get(header::CONTENT_LENGTH)
+        .map(|v| {
+            v.to_str()
+                .ok()
+                .and_then(|s| s.parse::<u64>().ok())
+                .ok_or_else(|| Error(StatusCode::BAD_REQUEST, "无效的 Content-Length".into()))
+        })
+        .transpose()?;
+    // Raw Body bypasses the small configuration extractor. Workspace counts actual bytes.
+    let reader = StreamReader::new(body.into_data_stream().map_err(std::io::Error::other));
+    ws.upload(name, mode, reader, expected).await.map(Json)
+}
+async fn confirm_probe(
+    State(ws): State<App>,
+    Path(token): Path<String>,
+    body: Bytes,
+) -> Result<Json<Value>> {
+    ws.confirm_probe(&token, serde_json::from_slice(&body)?)
+        .await
+        .map(Json)
+}
+async fn cancel_probe(State(ws): State<App>, Path(token): Path<String>) -> Result<StatusCode> {
+    ws.cancel_probe(&token)
+        .await
+        .map(|_| StatusCode::NO_CONTENT)
 }
 async fn download(
     State(ws): State<App>,
@@ -166,6 +217,7 @@ fn parse(body: &Bytes) -> Result<Request> {
 }
 pub fn router(app: App) -> Router {
     Router::new()
+        .merge(crate::volume::router())
         .route("/", get(|| async { asset("index.html") }))
         .route(
             "/assets/{*path}",
@@ -200,8 +252,12 @@ pub fn router(app: App) -> Router {
         .route("/api/examples/{key}/{index}", get(sample))
         .route(
             "/api/datasets",
-            get(|State(ws): State<App>| async move { ws.list(DATA).await.map(Json) })
-                .merge(post(upload).layer(DefaultBodyLimit::max(UPLOAD_LIMIT))),
+            get(|State(ws): State<App>| async move { ws.list(DATA).await.map(Json) }).post(upload),
+        )
+        .route("/api/datasets/probe", post(probe))
+        .route(
+            "/api/datasets/probe/{token}",
+            post(confirm_probe).delete(cancel_probe),
         )
         .route(
             "/api/datasets/{id}",
@@ -238,7 +294,7 @@ pub fn router(app: App) -> Router {
             }),
         )
         .route("/api/exports/{id}/{file}", get(download))
-        .layer(DefaultBodyLimit::max(64 * 1024))
+        .layer(DefaultBodyLimit::max(JSON_LIMIT))
         .layer(middleware::from_fn(local))
         .with_state(app)
 }

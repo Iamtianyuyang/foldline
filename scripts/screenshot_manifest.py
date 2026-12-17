@@ -14,6 +14,7 @@ VIEWPORTS = {
     "residuals": DESKTOP,
     "profile": DESKTOP,
     "workbench": DESKTOP,
+    "volume": DESKTOP,
     "spectrum": DESKTOP,
     "export": DESKTOP,
     "mobile": (390, 844),

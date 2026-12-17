@@ -8,12 +8,12 @@
 
 ## 接口
 
-客户端配置、工具名、参数及调用例子统一在 [MCP 使用说明](../mcp.md) 维护。`Server(Arc<Workspace>)` 用 rmcp 的 `tool_router` 暴露工具，`run` 使用 stdio。`Search`、`Figure`、`Import` 和 `Id` 对应查询、模板、文件与记录。预览和正式绘图直接接受平铺的 [Request](catalog.md)。
+客户端配置、工具名、参数及调用例子统一在 [MCP 使用说明](../mcp.md) 维护。`Server(Arc<Workspace>)` 用 rmcp 的 `tool_router` 暴露工具，`run` 使用 stdio。`Search`、`Figure`、`Probe`、`Import` 和 `Id` 分别对应查询、模板、探查、导入与记录。预览和正式绘图直接接受平铺的 [Request](catalog.md)。
 
 ## 数据流
 
 1. 客户端启动 `gfp-studio mcp`。`ServerHandler::get_info` 通过 `release_version()` 读取公开版本，并声明工具能力。检索和描述走内嵌目录，列举和检查读取磁盘记录。
-2. 导入由 `Workspace::import_inbox` 解析已知收件目录中的单个名称。预览和导出分别调用 `render(request, false)` 与 `render(request, true)`。
+2. 探查经 `Workspace::inbox_path` 核对文件来源，与 CLI 共享 `probe_file`。导入使用 `Workspace::import_inbox`，可由 `options.slice` 指定二维快照。预览和导出分别调用 `render(request, false)` 与 `render(request, true)`。
 3. `result` 从成功对象取出主图、取线和残差的图像字段，按该顺序追加 PNG 内容块，其他字段作为结构化结果。正式导出在返回对象中追加绝对 `directory`，落盘清单不含该临时字段。
 4. 工作区返回业务错误时生成工具错误内容。调用方先检查 `isError`，避免把文本错误误当有效记录。
 

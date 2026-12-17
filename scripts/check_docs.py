@@ -214,6 +214,8 @@ class Documents:
         self.compare("MCP", tools, [k for k, _ in ROW.findall(self.pages["docs/mcp.md"])])
 
         router = rust_block("web", "pub fn router(app: App) -> Router")
+        if ".merge(crate::volume::router())" in router:
+            router += rust_block("volume", "pub fn router() -> Router<Arc<Workspace>>")
         routes = re.split(r'\.route\(\s*"([^"]+)"\s*,', router)
         api = []
         for path, block in zip(routes[1::2], routes[2::2], strict=True):

@@ -25,6 +25,8 @@
 
 [Planner](../../src/geophysics_forward_plotting/agent/planner.py) 从 YAML 或字典生成任务，`batch_from_yaml` 可批量解析。[PlottingAgent.run](../../src/geophysics_forward_plotting/agent/plotting_agent.py) 先执行 `DataInspectorSkill`，无论数据来自路径还是内存。`TaskRouter` 从注册表匹配 `can_handle`，按优先级数值和名称升序选取。随后运行 `skill.run` 和 `skill.review`，默认再运行 `run_review`。
 
+[core/io.py](../../src/geophysics_forward_plotting/core/io.py) 的直接地震文件读取在载入道集前校验采样间隔。此入口仍按整道集处理。需要从大型规则三维体选择二维平面时，使用[工作台切片入口](../studio.md#读取三维切片)。
+
 [MethodEvaluationAgent.evaluate](../../src/geophysics_forward_plotting/agent/method_evaluation_agent.py) 校验新方法、基线与可选参考场的形状，生成指标、图件和文字报告。对比面板按新方法在先的顺序最多展示四种，齐备的耗时才会触发性能图。这里的基线和真实参考场分别传入，不能照搬工作台的文件排列。
 
 `evaluate` 对 `shot_record` 选用 `dt`，其他类别用 `dz`。当前接口没有原点参数，内部比较图和误差图把选出的纵向步长统一传给零原点任务的 `dz`，由外层指定轴标签。需要保留非零原点或检查时间轴元数据时，使用显式布局与 `t0` 的独立 `FigureTask` 或工作台请求。

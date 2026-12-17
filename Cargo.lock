@@ -457,6 +457,7 @@ dependencies = [
  "axum",
  "base64 0.22.1",
  "clap",
+ "futures-util",
  "rmcp",
  "rust-embed",
  "schemars",
@@ -464,8 +465,10 @@ dependencies = [
  "serde_json",
  "tempfile",
  "tokio",
+ "tokio-util",
  "tower",
  "uuid",
+ "windows-sys 0.61.2",
  "zip",
 ]
 

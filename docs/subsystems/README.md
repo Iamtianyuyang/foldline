@@ -10,12 +10,12 @@
 |---|---|---|
 | [浏览器工作台](frontend.md) | [`web/`](../../web/) | 选图、文件表单、草稿、预览、坐标读数和历史页面 |
 | [程序入口与命令行](runtime.md) | [`studio/main.rs`](../../studio/main.rs) · [`studio/error.rs`](../../studio/error.rs) | 子命令、默认工作区、解释器选择和统一错误类型 |
-| [本机 HTTP 服务](http.md) | [`studio/web.rs`](../../studio/web.rs) | 资源、路由、同源约束、上传和下载 |
+| [本机 HTTP 服务](http.md) | [`studio/web.rs`](../../studio/web.rs) · [`studio/volume.rs`](../../studio/volume.rs) | 资源、路由、同源约束、上传和下载 |
 | [MCP 适配](mcp.md) | [`studio/mcp.rs`](../../studio/mcp.rs) | stdio、工具参数、结构化结果和图像块 |
 | [图型目录与请求解析](catalog.md) | [`studio/catalog.rs`](../../studio/catalog.rs) · [`studio/catalog.json`](../../src/geophysics_forward_plotting/studio/catalog.json) | 模板定义、默认参数与跨字段约束 |
 | [工作区与发布](workspace.md) | [`studio/workspace.rs`](../../studio/workspace.rs) | 文件、清单、导入、预览、发布和删除 |
 | [绘图进程桥](engine.md) | [`studio/engine.rs`](../../studio/engine.rs) · [`studio/worker.py`](../../src/geophysics_forward_plotting/studio/worker.py) | 队列、子进程、逐行消息和故障恢复 |
-| [数据读取与准备](data.md) | [`core/io.py`](../../src/geophysics_forward_plotting/core/io.py) · [`studio/data.py`](../../src/geophysics_forward_plotting/studio/data.py) · [`studio/samples.py`](../../src/geophysics_forward_plotting/studio/samples.py) | 文件解码、样例生成、网格与表格校验 |
+| [数据读取与准备](data.md) | [`core/io.py`](../../src/geophysics_forward_plotting/core/io.py) · [`studio/data.py`](../../src/geophysics_forward_plotting/studio/data.py) · [`studio/volumes.py`](../../src/geophysics_forward_plotting/studio/volumes.py) · [`studio/seismic.py`](../../src/geophysics_forward_plotting/studio/seismic.py) · [`studio/sparse.py`](../../src/geophysics_forward_plotting/studio/sparse.py) · [`studio/containers.py`](../../src/geophysics_forward_plotting/studio/containers.py) · [`studio/tables.py`](../../src/geophysics_forward_plotting/studio/tables.py) · [`studio/samples.py`](../../src/geophysics_forward_plotting/studio/samples.py) | 文件解码、样例生成、网格与表格校验 |
 | [工作台科学绘图](science.md) | [`studio/`](../../src/geophysics_forward_plotting/studio/) | 选区、领域计算、图件组合、审查与坐标测量 |
 | [Python 任务与方法评估](python.md) | [`Python 包`](../../src/geophysics_forward_plotting/) · [`示例配置`](../../examples/configs/) · [`示例脚本`](../../examples/scripts/) · [`示例输入`](../../examples/data/) | 任务模型、YAML、执行技能、方法评估和 Python CLI |
 | [绘图后端与导出](backend.md) | [`backend/`](../../src/geophysics_forward_plotting/backend/) · [`utils/axes.py`](../../src/geophysics_forward_plotting/utils/axes.py) · [`utils/colors.py`](../../src/geophysics_forward_plotting/utils/colors.py) · [`utils/export.py`](../../src/geophysics_forward_plotting/utils/export.py) | CIGVis、Matplotlib、轴序、颜色范围和图像写出 |

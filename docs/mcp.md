@@ -21,14 +21,15 @@ stdio 进程由客户端启动，不要求 Web 服务在线。若需要共享导
 
 连接后可用 `initialize` 响应的 `serverInfo` 核对启动的程序。`name` 为 `gfp-studio`，`title` 为“层迹 Foldline”，`version` 与 `gfp-studio --version` 显示的公开版本一致，保留更新号的前导零。
 
-## 八个工具
+## 九个工具
 
 | 名称 | 参数 | 返回值或影响 |
 |---|---|---|
 | `list_figures` | 可选 `query`，如“磁法” | 可用图型及标识，包含学科和布局 |
 | `describe_figure` | `figure` | 图型用途、输入列和物理单位、说明、可选色图、可执行的 demo 请求 |
 | `list_datasets` | 空对象 | 工作区 `inbox` 的绝对路径与已导入数据 |
-| `import_dataset` | `name` 和可选 `options` | 读取 inbox 中单个普通文件，校验后复制并返回 ID |
+| `probe_dataset` | `name` | 查看收件目录中单个文件的信息、候选变量及形状、表名或地震头段，不建立数据记录 |
+| `import_dataset` | `name` 和可选 `options` | 读取指定输入，保存已校验的副本或二维切片并返回 ID |
 | `inspect_dataset` | `id` | 读取数据清单，含维度、类型、范围、文件名、头段信息和 SHA-256 |
 | `preview_figure` | 完整绘图请求 | 主图 PNG、可选曲线和残差 PNG，另有审查报告与指标，不写历史 |
 | `render_figure` | 同上 | 写入新的导出目录，返回 `id`、`directory`、清单和文件名 |
@@ -58,8 +59,8 @@ stdio 进程由客户端启动，不要求 Web 服务在线。若需要共享导
 
 ## 导入真实数据
 
-1. 在网页导入，或通过 `list_datasets` 找到 `inbox`，将原始文件复制进去。
-2. 每次调用 `import_dataset` 导入一份文件。名称不能包含路径。可选参数如下。
+1. 使用 `list_datasets` 确认工作区。MCP 只接受 `inbox` 下的单个普通文件名。大体文件在其他位置时，先用同工作区的 [CLI 或 Windows 文件选择器](studio.md#读取三维切片)导入，MCP 可直接使用返回的 ID。
+2. 调用 `probe_dataset`，例如传入 `{"name":"volume.sgy"}`。核对结果后，每次用 `import_dataset` 读取一份数据。下面列出典型参数。
 3. 使用 `inspect_dataset` 和 `describe_figure` 对照形状、列顺序、单位和头段。核对数据已配准后再构造绘图请求。
 
 | 输入 | `import_dataset` 参数 |
@@ -69,6 +70,15 @@ stdio 进程由客户端启动，不要求 Web 服务在线。若需要共享导
 | 原始 BIN | `{"name":"shot.bin","options":{"shape":[1001,301],"dtype":"float32","endianness":"little","order":"C","offset":0}}` |
 | SEG-Y | `{"name":"line.sgy","options":{"endian":"big"}}` |
 | SU | `{"name":"line.su","options":{"endian":"little"}}` |
+| TSV、TXT、DAT、XYZ | `{"name":"lines.txt","options":{"header":true,"delimiter":"whitespace"}}`。TSV 固定使用制表符，省略 `delimiter` |
+| Excel | `{"name":"survey.xlsx","options":{"sheet":"测线","header":true}}` |
+| NPZ、MAT、HDF5、NetCDF | `{"name":"field.h5","options":{"key":"run/vp"}}` |
+| 三维 NPY | `{"name":"cube.npy","options":{"slice":{"axis":1,"index":200,"transpose":true}}}` |
+| 三维 BIN 或二进制 DAT | `{"name":"cube.dat","options":{"shape":[32768,256,1024],"dtype":"float32","endianness":"little","order":"C","slice":{"axis":0,"index":32767}}}` |
+| 规则 SEG-Y 或 SU 的时间切片 | `{"name":"volume.sgy","options":{"shape":[32768,256,1024],"endian":"big","slice":{"axis":2,"index":600}}}` |
+| HDF5、MAT v7.3 或 NetCDF 的三维变量 | `{"name":"data.nc","options":{"key":"amplitude","slice":{"axis":0,"index":12}}}` |
+
+`delimiter` 可选 `auto`、`whitespace`、`comma`、`tab` 或 `semicolon`。`key` 与 `sheet` 在有多个候选时必须指定。`slice.axis` 和 `slice.index` 都从零开始，`transpose` 默认关闭，地震道文件固定输出方向。使用前核对[格式与轴序](studio.md#选择输入)。切片的 `sha256` 校验工作区 NPY，`volume` 保留原始大小、形状、选面及方向。
 
 真实数据请求模板中的两个 ID 需替换为 `import_dataset` 返回的 32 位十六进制标识。`sampling` 使用第一采样中心和正的采样间距。水平距离及深度为 km，时间为 s。表格图型用数据列给出物理坐标，不传 `sampling`。
 

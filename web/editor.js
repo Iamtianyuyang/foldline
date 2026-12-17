@@ -1,4 +1,4 @@
-import { $,api,esc,fmt,icon,main,option,state,toast,button,showDialog,commands,edits,head } from './ui.js';
+import { $,api,datasetLabel,esc,fmt,icon,main,option,state,toast,button,showDialog,commands,edits,head } from './ui.js';
 import {inputHint} from './gallery.js';
 import {uploadDialog,exportDone} from './records.js';
 import {viewer} from './viewer.js';
@@ -40,11 +40,16 @@ export function editor(spec,saved,initial){
     cfg.datasets[i]=id;
     const data=dataset(id);
     if(!data)return;
+    if(data.data_layout&&cfg.sampling)cfg.sampling.order='yx';
     if(data.sample_interval_s && cfg.sampling){
       if(pair)cfg.vertical='time';
       if(cfg.vertical==='time')cfg.sampling.dy=data.sample_interval_s;
     }
-    if(comparison)cfg.methods[i]=data.name.replace(/\.[^.]+$/,'').slice(0,20);
+    if(comparison){
+      const name=data.key??data.sheet??data.name.replace(/\.[^.]+$/,'');
+      const suffix=data.volume?' '+data.volume.axis+'·'+data.volume.index:'';
+      cfg.methods[i]=name.slice(0,20-suffix.length)+suffix;
+    }
     if(key==='performance')cfg.methods=Array.from({length:Math.min(8,data.shape[0])},(_,i)=>i===0?'Baseline':('Method '+i));
   }
   if(initial){setSource('data');selected(0,initial)}
@@ -59,7 +64,7 @@ export function editor(spec,saved,initial){
       const name=errorMap?['预测值 P','参考值 R'][i]:(comparison?'输入 '+String.fromCharCode(65+i)+(i===0?' · 基准':''):'数据文件');
       return `<div class="slot"><div class="row-label">${name}</div>
         <div class="file-chooser"><select aria-label="${name}" name="file-${i}" required>
-        ${option('','请选择数据',!d)}${state.datasets.map(file=>option(file.id,file.name+'  ·  '+file.shape.join(' × '),id===file.id)).join('')}</select>
+        ${option('','请选择数据',!d)}${state.datasets.map(file=>option(file.id,datasetLabel(file)+'  ·  '+file.shape.join(' × '),id===file.id)).join('')}</select>
         <button class="btn" type="button" data-import="${i}" title="导入数据" aria-label="导入数据 ${i+1}">${icon('upload',16)}</button></div>
         ${d?`<div class="note">${esc(d.dtype)} · 范围 ${fmt(d.minimum)} ~ ${fmt(d.maximum)} ${d.sample_interval_s?' · Δt '+d.sample_interval_s+' s':''}</div>`:
           id?'<p class="error">原始数据已移除，请重新选择。</p>':''}

@@ -1,5 +1,6 @@
-import { $,api,button,commands,empty,esc,fmt,getSpec,icon,main,modal,showDialog,sizeOf,stamp,state,toast } from './ui.js';
-import {inputHint} from './gallery.js';
+import { $,api,button,commands,datasetLabel,empty,esc,fmt,getSpec,icon,main,modal,showDialog,sizeOf,stamp,state,toast } from './ui.js';
+import {uploadDialog} from './import.js';
+export {uploadDialog};
 
 export const linkedFile=(row,file,title,primary=false)=>`<a class="btn${primary?' primary':''}" href="/api/exports/${row.id}/${file}" download>${icon('download',15)}${title}</a>`;
 export function links(row){
@@ -18,79 +19,10 @@ export function exportDone(row){
 function dataInfo(d){
   return `<div class="data-stats"><span>${d.shape.join(' × ')}</span> · ${esc(d.dtype)} · ${sizeOf(d.size)}</div>`;
 }
-function formatFields(ext){
-  if(ext==='csv')return `<label class="inline"><input name="header" type="checkbox" checked>首行为表头</label>`;
-  if(ext==='bin')return `<label>数组形状（按文件顺序）<input name="shape" placeholder="例如 2000, 240" required></label>
-    <div class="pair"><label>数据类型<select name="dtype" required><option value="">请选择</option>${['float32','float64','int16','int32','uint16','uint8'].map(x=>'<option>'+x+'</option>').join('')}</select></label>
-    <label>内存顺序<select name="order" required><option value="">请选择</option><option value="C">C · 行优先</option><option value="F">F · 列优先</option></select></label>
-    <label>字节序<select name="endianness" required><option value="">请选择</option><option value="little">小端</option><option value="big">大端</option></select></label>
-    <label>偏移字节<input name="offset" type="number" value="0" min="0" required></label></div>`;
-  if(['segy','sgy','su'].includes(ext))return `<label>字节序<select name="endian" required><option value="">请选择</option><option value="big">大端</option><option value="little">小端</option></select></label>
-    <p>读取文件头采样间隔，归一为时间 × 道。请另行确认道间距和坐标原点。</p>`;
-  return '';
-}
-export function uploadDialog(done,spec){
-  showDialog('导入数据',`
-    ${spec?`<p class="instruction">${esc(spec.name)} · ${esc(inputHint(spec))}</p>`:''}
-    <form id="uploader">
-      <label class="droparea" id="drop">${icon('upload',27)}
-        <strong id="filename">选择文件或拖放到此处</strong>
-        <span>NPY、CSV、BIN、SEG-Y、SU · 每份上限 32 MiB</span>
-        <input type="file" id="pick" required accept=".npy,.csv,.bin,.segy,.sgy,.su">
-      </label>
-      <div id="format"></div>
-      <p class="subtle">数据保存在本机。网格按物理采样填写，表格各列需与图型要求同序、同单位。</p>
-      <p class="error" id="upload-error" role="alert"></p>
-      <div class="foot-actions"><button class="btn" type="button" id="cancel">取消</button><button id="send" class="btn primary" disabled>检查并导入</button></div>
-    </form>`);
-  const form=$('#uploader'),pick=$('#pick'),drop=$('#drop'),error=$('#upload-error'),send=$('#send');
-  let file,ext;
-  const choose=async f=>{
-    if(!f)return;
-    file=f;
-    ext=f.name.split('.').at(-1).toLowerCase();
-    $('#filename').textContent=file.name+' · '+sizeOf(file.size);
-    $('#format').innerHTML=formatFields(ext);
-    error.textContent=!['csv','bin','segy','sgy','su','npy'].includes(ext)?'不支持该文件格式。':file.size>33554432?'单个文件最大为 32 MiB。':'';
-    send.disabled=!!error.textContent;
-    if(ext==='csv'){
-      const first=(await file.slice(0,8192).text()).split(/\r?\n/)[0];
-      if(f===file&&form.elements.header)form.elements.header.checked=first.split(',').some(v=>Number.isNaN(Number(v)));
-    }
-  };
-  pick.onchange=()=>choose(pick.files[0]);
-  drop.ondragover=e=>{e.preventDefault();drop.classList.add('drag')};
-  drop.ondragleave=()=>drop.classList.remove('drag');
-  drop.ondrop=e=>{
-    e.preventDefault();drop.classList.remove('drag');
-    if(e.dataTransfer.files.length!==1){error.textContent='请一次导入一份文件。';return}
-    pick.files=e.dataTransfer.files;choose(pick.files[0]);
-  };
-  $('#cancel').onclick=()=>modal.close();
-  form.onsubmit=async e=>{
-    e.preventDefault();
-    if(!file||send.disabled)return;
-    const options=Object.fromEntries(new FormData(form));
-    if(ext==='csv')options.header=form.elements.header.checked;
-    if(ext==='bin'){
-      options.shape=options.shape.trim().split(/[,，x×\s]+/).map(Number);
-      options.offset=Number(options.offset);
-      if(!options.shape.every(n=>Number.isInteger(n)&&n>0)||options.shape.length>2){error.textContent='请填写一至两个正整数。';return}
-    }
-    send.disabled=true;send.textContent='正在检查…';
-    try{
-      const info=await api('datasets?name='+encodeURIComponent(file.name),'POST',file,
-        {'X-GFP-Options':JSON.stringify(options),'Content-Type':'application/octet-stream'});
-      if(!state.datasets.some(x=>x.id===info.id))state.datasets.unshift(info);
-      if(form.isConnected&&modal.open){modal.close();done(info)}
-      toast('已导入 '+info.name+' · '+info.shape.join(' × '));
-    }catch(err){error.textContent=err.message;send.disabled=false;send.textContent='重新导入'}
-  };
-}
 function confirmRemove(kind,row,done){
   const data=kind==='datasets';
   showDialog(data?'移除数据':'删除导出记录',`<p>${data?'将移除本机工作区中的数据副本，已导出的图件会保留，使用此数据的配置将无法直接重绘。':'将同时删除此条记录和工作区内的对应图件。已下载的文件会保留。'}</p>
-    <p class="instruction">${esc(data?row.name:row.config.title||getSpec(row.config.figure).name)}</p>
+    <p class="instruction">${esc(data?datasetLabel(row):row.config.title||getSpec(row.config.figure).name)}</p>
     <div class="foot-actions"><button class="btn" id="cancel">取消</button><button class="btn danger" id="remove">确认删除</button></div>`);
   $('#cancel').onclick=()=>modal.close();
   $('#remove').onclick=async()=>{
@@ -101,7 +33,12 @@ function confirmRemove(kind,row,done){
 function info(d){
   const fields={'数组形状':d.shape.join(' × '),'数据类型':d.dtype,'数值范围':fmt(d.minimum)+' — '+fmt(d.maximum),
     '文件大小':sizeOf(d.size),'导入时间':stamp(d.created),'采样间隔':d.sample_interval_s&&d.sample_interval_s+' s',
-    '字段':d.headers?.join(' · '),'读取选项':JSON.stringify(d.options),'数据 ID':d.id,'SHA-256':d.sha256};
+    '变量':d.key,'工作表':d.sheet,'字段':d.headers?.join(' · '),'单位':d.units,
+    '原始体维度':d.volume?.shape.join(' × '),'原始体大小':d.volume&&sizeOf(d.volume.size),
+    '切片位置':d.volume&&('轴 '+d.volume.axis+' · 索引 '+d.volume.index),
+    '纵轴 × 横轴':d.volume?.display_axes.map(n=>'轴 '+n).join(' × '),
+    '读取选项':JSON.stringify(d.volume?.options??d.options),'数据 ID':d.id,
+    [d.volume?'切片 SHA-256':'SHA-256']:d.sha256};
   showDialog('数据详情',`<h3>${esc(d.name)}</h3>
     <dl>${Object.entries(fields).filter(([,v])=>v).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
     <div class="foot-actions">${button('assign','plot','选择图型',true)}</div>`);
@@ -114,14 +51,14 @@ export function dataPage(){
     main.className='records';
     commands.innerHTML=button('upload','upload','导入数据',true);
     main.innerHTML=`<div class="section-head"><div class="titleline"><h1>数据管理</h1><span>${state.datasets.length} 份</span></div></div>
-      <p class="subtle">本地保存导入的副本。绘图前请核对物理单位、坐标顺序和采样间隔。</p>
+      <p class="subtle">普通文件保存副本，三维体仅保存选中的切片。绘图前请核对单位、轴序和采样。</p>
       ${state.datasets.length?`<ul class="recordlist">${state.datasets.map(d=>`
-        <li><span class="file-icon">${icon('data',23)}</span><div class="grow"><h2>${esc(d.name)}</h2>${dataInfo(d)}</div>
+        <li><span class="file-icon">${icon('data',23)}</span><div class="grow"><h2>${esc(datasetLabel(d))}</h2>${dataInfo(d)}</div>
         <span class="range">${fmt(d.minimum)} — ${fmt(d.maximum)}${d.sample_interval_s?` · Δt ${d.sample_interval_s} s`:''}</span>
         <time>${stamp(d.created)}</time>
         <button class="btn" data-info="${d.id}">查看详情</button>
         <button class="icon-btn" data-delete="${d.id}" aria-label="删除数据">${icon('trash')}</button></li>`).join('')}</ul>`:`<button class="empty upload-empty" id="new-dataset">${icon('upload',32)}
-        <strong>从本机导入数据</strong><span>NPY、CSV、BIN、SEG-Y 或 SU · 每份最多 32 MiB</span></button>`}`;
+        <strong>从本机导入数据</strong><span>科学数组、地震道集、表格或三维数据体切片</span></button>`}`;
     $('#upload').onclick=()=>uploadDialog(draw);
     $('#new-dataset')?.addEventListener('click',()=>$('#upload').click());
     main.querySelectorAll('[data-info]').forEach(b=>b.onclick=()=>info(state.datasets.find(d=>d.id===b.dataset.info)));

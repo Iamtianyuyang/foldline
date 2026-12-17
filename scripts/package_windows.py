@@ -252,6 +252,25 @@ def build_studio():
     return exe
 
 
+def preview_launcher(folder: Path):
+    """Keep a local preview independent from an already running release on port 8765."""
+    path = folder.parent / (folder.name + ".cmd")
+    with path.open("x", encoding="ascii", newline="\r\n") as out:
+        out.write(
+            "@echo off\n"
+            "setlocal DisableDelayedExpansion\n"
+            'pushd "%~dpn0" || exit /b 1\n'
+            'set "GFP_PYTHON="\n'
+            'set "launch=--open"\n'
+            'if defined FOLDLINE_NO_OPEN set "launch="\n'
+            '".\\gfp-studio.exe" serve --port 0 %launch%\n'
+            'set "result=%ERRORLEVEL%"\n'
+            "popd\n"
+            "exit /b %result%\n"
+        )
+    return path
+
+
 def package(output, light, preview=False):
     suffix = "-Foldline-preview" if preview else ""
     version = f"GFP-Studio-{VERSION}{suffix}-windows-x64" + ("-light" if light else "")
@@ -260,7 +279,10 @@ def package(output, light, preview=False):
     final = output / version
     archive = output / (version + ".zip")
     checksum = output / (version + ".zip.sha256")
-    if any(p.exists() for p in (final, archive, checksum)):
+    outputs = [final, archive, checksum]
+    if preview:
+        outputs.append(output / (version + ".cmd"))
+    if any(p.exists() for p in outputs):
         raise SystemExit("Output already exists. Select a new --out directory.")
     exe = build_studio()
     with tempfile.TemporaryDirectory(dir=output, prefix="stage-") as work:
@@ -274,6 +296,8 @@ def package(output, light, preview=False):
         shutil.copyfile(ROOT / "output/pdf/gfp-design-standard.pdf", stage / "排版规范.pdf")
         for name in ("catalog.md", "catalog.csv", "studio.md", "mcp.md"):
             shutil.copyfile(ROOT / "docs" / name, stage / name)
+        (stage / "screenshots").mkdir()
+        shutil.copyfile(ROOT / "docs/screenshots/volume.png", stage / "screenshots/volume.png")
         for example in ("comparison.json", "spectrum.json"):
             shutil.copyfile(ROOT / "examples" / "studio" / example, stage / example)
         notices(stage, packages)
@@ -296,6 +320,8 @@ def package(output, light, preview=False):
         stage.rename(final)
         zipped.rename(archive)
     checksum.write_text(f"{sha256(archive)}  {archive.name}\n", encoding="ascii")
+    if preview:
+        print(preview_launcher(final))
     print(f"{archive}  ({archive.stat().st_size / 2**20:.1f} MiB)")
     print(checksum.read_text().strip())
 

@@ -51,11 +51,20 @@ uv run --no-sync python scripts/verify_studio.py
 ```bash
 uv run --no-sync python -m playwright install chromium
 uv run --no-sync python scripts/verify_studio.py --browser
+uv run --no-sync python scripts/verify_imports.py --browser
+uv run --no-sync python scripts/verify_volumes.py --browser
+uv run --no-sync python scripts/verify_volumes.py --browser --crossline
+uv run --no-sync python scripts/verify_volumes.py --browser --time-slice
+uv run --no-sync python scripts/volume_samples.py --out build/Foldline-volume-samples.zip
 uv run --no-sync python scripts/verify_layout.py
 uv run --no-sync python scripts/verify_roundtrip.py
 uv run --no-sync python scripts/verify_studio.py --all
 ```
 
+- `verify_imports.py` 把 3072 × 3072 的 float32 密集矩阵传入服务，核对摘要和绘图。另测容器、地震文件、中文工作表、误选重试、切片复用、暂存文件与原文件变化和取消。`--browser` 验证实际的文件和变量选择表单。可另加 `--limits` 实测分块上传 1 GiB、绘制 8000 × 8000 个双精度值、超限 1 字节或 1 个值时拒绝并清理。该项连续发送两次约 1 GiB 的请求，临时盘至少预留 2 GiB，还需为整幅绘图留出内存。
+- `verify_volumes.py` 先确认临时文件系统支持稀疏分配，再顺序构造逻辑大小至少 32 GiB 的 NPY、BIN、二进制 DAT、SEG-Y 和 NetCDF。逐一核对探查信息、末端偏移、快照数值、SHA-256 与工作区持久化。加 `--browser` 后，还会以同一合成体核对 MCP 和浏览器的快照与命令行完全一致。`--crossline` 对 NPY、BIN、DAT 和 SEG-Y 跨线取道。`--time-slice` 从 NPY 和 SEG-Y 的 524,288 道各取一个样本，先用同一程序试读 512 MiB 文件并监测磁盘余量。稀疏测试至少预留 1.5 GiB。单独加 `--dense` 会依次写出四种每份含 1,088 MiB 振幅的密集体，核对同一时刻的整张切片。写入前核对待写总量，之后每 16 个测线面复查待写余量，两处都要求另有至少 1 GiB 可用空间。每个临时文件验收后立即清理。合成文件用于验证寻址和选面，不能推算整盘吞吐。这两项脚本都支持 `--bin` 与 `--python auto`。Windows 解包验收默认运行 `verify_imports.py`，`--all` 增加三种方向的大体积检查。
+- `uv run --no-sync python scripts/measure_volume.py` 逐个生成测试体，在新进程内调用工作台探查、预览快照和复核接口，输出格式、数据体逻辑字节数、文件长度、快照字节数和峰值内存。默认测七种稀疏或分块样本，`--dense` 改为四种密集体，默认 272 条测线。可另指定 2 至 272 条测线，每条测线占 4 MiB。例如 `--dense 16` 复测 64 MiB 密集体。`--runtime` 指定待测解释器，例如解压目录中的 `runtime/python.exe`，默认沿用当前解释器。测量不覆盖图件绘制、服务和浏览器。
+- `volume_samples.py` 接受 `--bin` 和 `--python auto`。将同一合成体按四种存储方式编码，经真实服务检查剖面的逐值对齐和地震时间切片，再打包文件、预览、[操作说明](volume-samples.txt)、参数与摘要。`--out` 需为新 ZIP 路径。
 - `verify_layout.py` 调用 Rust 目录返回的默认请求，在 150 dpi 归档预览及 240 dpi 实时预览下逐一检查各纸宽的审查提示、相邻主刻度重叠、图例出界与坐标轴偏移。支持在命令末尾指定若干图型 ID。
 - `verify_roundtrip.py` 将全部可下载的合成文件经由数据导入接口重新绘图，比对文件哈希、维度、数值范围、表头、物理轴与逐图预览差异。增加 `--samples` 并指定新 ZIP 路径，可将已通过检查的文件、预览图、JSON 请求、[导入说明](sample-data.txt)和索引表打成练习包。
 - `verify_studio.py --all` 在发布分辨率逐图生成 PNG、PDF、SVG 和 ZIP。检查 PNG 的像素、DPI 和非空内容，解析 PDF 页宽与文字、SVG XML、ZIP 完整性和清单。对有指标的图件检查 CSV。
@@ -127,7 +136,9 @@ python scripts/check_docs.py
 
 开发时可以用 `--bin` 指定工作台程序，省略 `--python` 沿用录制脚本的解释器。MP4 默认写入 `build/demo-preview/`。两段 GIF 和[录制记录](demos/manifest.json)默认写入 `docs/demos/`，试录时可加 `--demos build/demo-preview/demos` 以免覆盖首页演示。
 
-录制后检查完整播放和换页，确认物理单位、色标、指标和下载动作清晰可辨，画面无本机路径。若界面、采集脚本或公开版本变动，重新生成对应记录并复核手册。MP4 仅作为发布附件，仓库保留可在首页播放的 GIF。
+需要单独演示三维导入时运行 `uv run --no-sync python scripts/record_volume.py --out build/Foldline-volume-preview.mp4`。脚本与练习包共用合成地震体，演示从工作区 `inbox` 选取 NPY 测线和 SEG-Y 时间切片、预览、填物理坐标并绘图，逐点比对两个快照。可传入同样的 `--bin` 和 `--python auto`，输出文件须为新路径。
+
+录制后检查完整播放和换页，确认物理单位、色标、指标和下载动作清晰可辨，画面无本机路径。若界面、采集脚本或公开版本变动，重新生成对应记录并复核手册。MP4 仅作为预览或发布附件，仓库保留可在首页播放的 GIF。
 
 ## 更新图型
 
@@ -167,7 +178,7 @@ uv run --no-sync python scripts/verify_roundtrip.py --bin "$app/gfp-studio.exe" 
 
 打包机需安装 Windows SDK。脚本依次从 PATH、`WindowsSdkDir` 和默认 Windows Kits 目录查找 x64 版 `rc.exe`。它把图标编译为按内容摘要命名的资源，只链接到打包用的 Rust 程序。普通 `cargo build` 仍可跨平台运行。`--check-icon` 逐一比较解压后程序内嵌的七档图标与 ICO 原稿，复核尚未内嵌图标的历史归档时省略此参数。
 
-本地试用可执行 `python scripts/package_windows.py --preview --out dist/previews/foldline`。目录名、ZIP 和校验文件带有 `-Foldline-preview`，程序保留当前源码的版本号。验证时用 `python scripts/verify_windows.py` 指定实际生成的 ZIP 路径。
+本地试用可执行 `python scripts/package_windows.py --preview --out dist/previews/foldline`。目录名、ZIP 和校验文件带有 `-Foldline-preview`，程序保留当前源码的版本号。预览目录旁另有同名 `.cmd`，双击可在空闲端口启动，保留正在运行的旧版。它使用旁边的同名目录和内置解释器。仅分发 ZIP 时，在解压目录执行 `.\gfp-studio.exe serve --port 0 --open` 效果相同。验证时用 `python scripts/verify_windows.py` 指定实际生成的 ZIP 路径。
 
 打包脚本单独创建非编辑式环境，不引用开发虚拟环境中的项目源码。它复制指定的解释器和标准库、运行依赖、Rust 程序、示例、使用手册、排版规范、许可证和依赖清单。首次打包需下载 GNU 许可证文本并验证 SHA-256。项目环境位置与非编辑安装见 [uv 配置](https://docs.astral.sh/uv/concepts/projects/config/) 和 [uv 同步](https://docs.astral.sh/uv/concepts/projects/sync/)。SEG-Y 和 SU 由 [segyio](https://pypi.org/project/segyio/1.9.16/) 读取。相关版本与声明在包内 `notices`。
 

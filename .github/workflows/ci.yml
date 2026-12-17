@@ -63,16 +63,23 @@ jobs:
         run: uv run --no-sync python -m pytest -q --tb=short
       - name: Exercise HTTP and MCP on Windows
         if: runner.os == 'Windows'
-        run: uv run --no-sync python scripts/verify_studio.py
+        run: |
+          uv run --no-sync python scripts/verify_studio.py
+          uv run --no-sync python scripts/verify_imports.py
       - name: Install Chromium on Linux
         if: runner.os == 'Linux'
         run: uv run --no-sync python -m playwright install --with-deps chromium
       - name: Exercise HTTP, MCP and real browser flows
         if: runner.os == 'Linux'
-        run: uv run --no-sync python scripts/verify_studio.py --browser
+        run: |
+          uv run --no-sync python scripts/verify_studio.py --browser
+          uv run --no-sync python scripts/verify_imports.py --browser
       - name: Check all publication exports, sample imports and paper widths on demand
         if: github.event_name == 'workflow_dispatch'
         run: |
           uv run --no-sync python scripts/verify_layout.py
           uv run --no-sync python scripts/verify_roundtrip.py
+          uv run --no-sync python scripts/verify_volumes.py
+          uv run --no-sync python scripts/verify_volumes.py --crossline
+          uv run --no-sync python scripts/verify_volumes.py --time-slice
           uv run --no-sync python scripts/verify_studio.py --all

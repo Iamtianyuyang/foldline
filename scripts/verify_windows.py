@@ -86,6 +86,7 @@ def main():
                 assert path.is_relative_to(folder) and ".gfp" not in path.parts
             z.extractall(parent)
         exe = folder / "gfp-studio.exe"
+        assert (folder / "screenshots/volume.png").read_bytes().startswith(b"\x89PNG")
         if args.check_icon:
             verify_icon(exe)
             print("Foldline icon verified at all seven sizes", flush=True)
@@ -139,6 +140,24 @@ def main():
         if args.captures:
             verify.extend(["--captures", args.captures.resolve()])
         subprocess.run(verify, cwd=parent, env=env, check=True)
+        for script in ("verify_imports.py", "verify_volumes.py"):
+            if script == "verify_volumes.py" and not args.all:
+                continue
+            inputs = [
+                sys.executable,
+                "-u",
+                ROOT / "scripts" / script,
+                "--bin",
+                exe,
+                "--python",
+                "auto",
+            ]
+            if args.browser or args.captures:
+                inputs.append("--browser")
+            subprocess.run(inputs, cwd=parent, env=env, check=True)
+            if script == "verify_volumes.py":
+                for option in ("--crossline", "--time-slice"):
+                    subprocess.run([*inputs, option], cwd=parent, env=env, check=True)
     print("Portable archive verified")
 
 

@@ -36,20 +36,36 @@ ERROR_FORMULAS = {
     "absolute": "|pred - ref|",
     "relative": "(pred - ref) / max(|ref|, 1e-10)",
 }
+# 512 KiB per float64 work array. NumPy may also buffer each strided input.
+ERROR_BLOCK_SIZE = 65_536
 
 
 def error_values(pred: np.ndarray, ref: np.ndarray, mode: str) -> np.ndarray:
     """Compute one error field, with the same convention on every exported page."""
     if pred.shape != ref.shape:
         raise DataValidationError("预测值和参考值的网格形状必须一致，禁止广播")
-    difference = np.subtract(pred, ref, dtype=float)
+    if mode not in ("signed", "absolute", "relative"):
+        raise DataValidationError(f"未知误差模式: {mode}（支持 signed/absolute/relative）")
+    difference = np.asarray(np.subtract(pred, ref, dtype=float))
     if mode == "signed":
         return difference
     if mode == "absolute":
-        return np.abs(difference)
-    if mode == "relative":
-        return difference / np.maximum(np.abs(ref.astype(float, copy=False)), 1e-10)
-    raise DataValidationError(f"未知误差模式: {mode}（支持 signed/absolute/relative）")
+        return np.absolute(difference, out=difference)
+    # Normalize even a strided crop or a very wide section in bounded
+    # blocks. Only the new difference array is ever writable.
+    scratch = np.empty(min(difference.size, ERROR_BLOCK_SIZE), dtype=float)
+    with np.nditer(
+        [difference, ref],
+        flags=["buffered", "external_loop", "zerosize_ok"],
+        op_flags=[["readwrite"], ["readonly"]],
+        buffersize=scratch.size,
+    ) as blocks:
+        for residual, baseline in blocks:
+            denominator = scratch[: baseline.size]
+            np.absolute(baseline, dtype=float, out=denominator)
+            np.maximum(denominator, 1e-10, out=denominator)
+            np.divide(residual, denominator, out=residual)
+    return difference
 
 
 class ErrorMapSkill(BaseSkill):
@@ -71,12 +87,8 @@ class ErrorMapSkill(BaseSkill):
         if context.raw_data[0].shape != context.raw_data[1].shape:
             raise DataValidationError("预测值和参考值的网格形状必须一致，禁止广播")
 
-        pred = to_vertical_first_2d(
-            context.raw_data[0], context.inferred_layout
-        ).astype(float)
-        ref = to_vertical_first_2d(
-            context.raw_data[1], context.inferred_layout
-        ).astype(float)
+        pred = to_vertical_first_2d(context.raw_data[0], context.inferred_layout)
+        ref = to_vertical_first_2d(context.raw_data[1], context.inferred_layout)
 
         mode = task.parameters.get("error_mode", "signed")
         err = error_values(pred, ref, mode)

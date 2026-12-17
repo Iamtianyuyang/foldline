@@ -66,7 +66,8 @@ export function remember(key,value){
 }
 export const fmt = n => n==null?'未定义':Number(n.toPrecision(5)).toString();
 export const stamp = time=>new Date(time).toLocaleString('zh-CN',{hour12:false});
-export const sizeOf = bytes=>bytes>=1048576?(bytes/1048576).toFixed(2)+' MiB':Math.max(.1,bytes/1024).toFixed(1)+' KiB';
+export const datasetLabel = d=>[d.name,d.key??d.sheet,d.volume&&('轴 '+d.volume.axis+' · 索引 '+d.volume.index+(d.volume.options?.slice?.transpose?' · 转置':''))].filter(Boolean).join(' · ');
+export const sizeOf = bytes=>bytes>=1024**3?(bytes/1024**3).toFixed(2)+' GiB':bytes>=1048576?(bytes/1048576).toFixed(2)+' MiB':Math.max(.1,bytes/1024).toFixed(1)+' KiB';
 export const option=(v,text,selected)=>`<option value="${esc(v)}"${selected?' selected':''}>${esc(text)}</option>`;
 export const button=(id,symbol,label,primary=false)=>`<button type="button" class="btn${primary?' primary':''}" id="${id}">${icon(symbol,17)}${label}</button>`;
 export const empty=(symbol,title,desc)=>`<div class="empty">${icon(symbol,38)}<h2>${esc(title)}</h2><p>${esc(desc)}</p></div>`;

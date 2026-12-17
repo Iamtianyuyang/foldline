@@ -4,6 +4,7 @@
 地震勘探,波场快照,Wavefield snapshot,wavefield_snapshot,查看同一时刻的波前、散射与边界反射。,Amplitude (a.u.)，深度 (km) × 距离 (km),
 地震勘探,变面积波形图,Variable-area wiggles,wiggle,逐道查看相位和初至，填充正半波。,Amplitude (a.u.)，时间 (s) × 距离 (km),按给定道间隔抽道，仅用于波形判读。
 地震勘探,叠后地震剖面,Stacked section,seismic_section,检查双程时间域反射层连续性与构造错断。,Amplitude (a.u.)，时间 (s) × 距离 (km),输入已叠加的振幅矩阵。
+地震勘探,地震时间切片,Seismic time slice,seismic_time_slice,沿同一双程时间查看地震振幅的横向变化，识别断层与古河道。,Amplitude (a.u.)，测线 Y (km) × 道 X (km),输入测线 × 道的水平振幅网格。X 沿道，Y 沿测线，间距单位为 km。示例为 1.20 s 合成切片。
 重力与磁法,布格重力异常图,Bouguer anomaly,gravity_anomaly,用平面等值线和填色检查已校正重力异常的空间分布。,Bouguer anomaly (mGal)，北向 (km) × 东向 (km),需提供完成布格改正的规则网格。坐标为局部东、北向距离。
 重力与磁法,总磁场异常图,Total-field anomaly,magnetic_anomaly,从总场异常中识别异常带的走向与极性。,TMI anomaly (nT)，北向 (km) × 东向 (km),输入已去除背景场的总磁场异常。
 重力与磁法,重力拟合剖面,Gravity profile,gravity_profile,比较实测和正演重力异常，同时检查残差。,Distance (km) / Observed (mGal) / Predicted (mGal),下图残差为预测值减实测值。

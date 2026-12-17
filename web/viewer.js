@@ -1,4 +1,4 @@
-import { $, esc, fmt, icon, modal } from './ui.js';
+import { $, datasetLabel, esc, fmt, icon, modal } from './ui.js';
 
 export function metrics(report) {
   const rows=report.metadata.metrics;
@@ -19,7 +19,7 @@ function audit(report){
       ${a.polar?'':`<p>首图范围　${esc(a.x)} [${a.xlim.map(fmt).join(', ')}] · ${esc(a.y)} [${a.ylim.map(fmt).join(', ')}]${range}</p>`}
       ${meta.formula?`<p>误差定义　${esc(meta.formula)}</p>`:''}
       ${meta.peak_hz!=null?`<p>峰值频率　${fmt(meta.peak_hz)} Hz</p>`:''}
-      ${report.sources.map(src=>`<p>${src.synthetic?'合成示例':esc(src.name)}　${src.shape.join(' × ')} · ${esc(src.dtype)} · [${fmt(src.minimum)}, ${fmt(src.maximum)}]</p>`).join('')}
+      ${report.sources.map(src=>`<p>${src.synthetic?'合成示例':esc(datasetLabel(src))}　${src.shape.join(' × ')} · ${esc(src.dtype)} · [${fmt(src.minimum)}, ${fmt(src.maximum)}]</p>`).join('')}
     </div>${metrics(report)}`;
 }
 

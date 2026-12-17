@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import base64
 import contextlib
 import csv
 import gc
 import hashlib
+import io
 import json
 import sys
 import traceback
@@ -22,12 +24,14 @@ from matplotlib import pyplot as plt
 from geophysics_forward_plotting import __version__
 from geophysics_forward_plotting.backend.cigvis_backend import is_available
 from geophysics_forward_plotting.core.exceptions import GeophysicsForwardPlottingError
+from geophysics_forward_plotting.utils.colors import pick_clim
 from geophysics_forward_plotting.utils.export import save_figure
 
 from .comparison import save_profile
-from .data import CATALOG, read, require
+from .data import CATALOG, read, require, save_plane, snapshot, source_metadata, validate_values
 from .render import PREVIEW_DPI, SCREEN_DPI, draw, style
 from .samples import SEED, samples
+from .volumes import probe, read_plane
 
 
 def versions():
@@ -84,10 +88,21 @@ def render(cfg, inputs, folder, export):
     else:
         arrays = []
         for entry in inputs:
-            array, meta = read(Path(entry["path"]), entry["options"])
+            path = Path(entry["path"])
+            options = entry["options"]
+            if (
+                path.suffix.lower() == ".su"
+                and "trace_count" not in entry
+                and "endian" not in options
+            ):
+                # SU imports from older workspaces used segyio's big-endian default.
+                options = dict(options, endian="big")
+            array, meta = read(path, options)
             require(meta["sha256"] == entry["sha256"], "原始文件已改变，请重新导入")
+            if "volume" in entry:
+                meta.update(source_metadata(entry["volume"]))
             arrays.append(array)
-            sources.append(dict(meta, id=entry["id"], name=entry["name"]))
+            sources.append(dict(meta, id=entry["id"], name=entry["name"], options=options))
     with style(), warnings.catch_warnings(record=True) as notices:
         warnings.simplefilter("always", UserWarning)
         fig, report, attachments = draw(cfg, arrays, sources)
@@ -127,12 +142,47 @@ def render(cfg, inputs, folder, export):
         return dict(report, sources=sources, files=files, versions=versions())
 
 
+def preview_plane(path, options, folder=None):
+    """An index-space orientation check. Only the miniature is downsampled."""
+    plane, volume = read_plane(path, options)
+    low, high = validate_values(plane)
+    ratio = min(1.0, 512 / max(plane.shape))
+    axes = [np.linspace(0, n - 1, max(1, round(n * ratio)), dtype=int) for n in plane.shape]
+    thumbnail = plane[np.ix_(*axes)]
+    clim = pick_clim(thumbnail, symmetric=low < 0 or "trace_count" in volume)
+    origin = "lower" if volume.get("data_layout") == "line_trace" else "upper"
+    with io.BytesIO() as stream:
+        plt.imsave(
+            stream, thumbnail, format="png", cmap="gray", origin=origin, vmin=clim[0], vmax=clim[1]
+        )
+        image = base64.b64encode(stream.getvalue()).decode("ascii")
+    reply = dict(
+        image=image,
+        shape=list(plane.shape),
+        minimum=low,
+        maximum=high,
+        origin=origin,
+        display_axes=volume["display_axes"],
+        clim=clim,
+    )
+    if folder is not None:
+        reply["snapshot"] = save_plane(folder, plane, volume, (low, high))
+    return reply
+
+
 def process(msg):
     op = msg["op"]
     if op == "doctor":
         return versions()
     if op == "inspect":
         return read(Path(msg["path"]), msg["options"])[1]
+    if op == "probe":
+        return probe(Path(msg["path"]))
+    if op == "slice":
+        if msg.get("preview"):
+            folder = Path(msg["folder"]) if msg.get("folder") else None
+            return preview_plane(Path(msg["path"]), msg["options"], folder)
+        return snapshot(Path(msg["path"]), msg["options"], Path(msg["folder"]))
     if op == "example":
         return example(msg["figure"], Path(msg["folder"]))
     if op in ("preview", "render"):
@@ -151,8 +201,13 @@ def main():
                 )
         except (ValueError, GeophysicsForwardPlottingError, UnicodeError) as exc:
             reply = json.dumps({"error": str(exc)[:450]})
-        except Exception:
-            traceback.print_exc(file=sys.stderr)
+        except OSError:
+            reply = json.dumps({"error": "文件读写失败，请核对访问权限、文件状态和可用空间"})
+        except Exception as exc:
+            # Include call sites for diagnosis, without printing user paths or data.
+            sites = traceback.extract_tb(exc.__traceback__)
+            locations = " > ".join(f"{site.name}:{site.lineno}" for site in sites)
+            print(f"{type(exc).__name__} at {locations}", file=sys.stderr)
             reply = json.dumps({"failure": "绘图引擎异常，详情请查看本地日志"})
         finally:
             plt.close("all")

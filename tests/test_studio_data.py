@@ -7,7 +7,6 @@ import struct
 import numpy as np
 import pytest
 
-from geophysics_forward_plotting.core.exceptions import DataValidationError
 from geophysics_forward_plotting.studio.data import CATALOG, prepare, read, validate_table
 from geophysics_forward_plotting.studio.spectra import autocorrelation, fk, one_sided, spectrogram
 
@@ -38,7 +37,7 @@ def test_headers_and_trace_bytes(tmp_path, ext, order, endian):
         prepare(cfg, CATALOG["shot_record"], [a], [meta])
     struct.pack_into(order + "H", buf, len(buf) - (240 + 16 * 4) + 116, 4000)
     path.write_bytes(buf)
-    with pytest.raises(DataValidationError, match="disagree"):
+    with pytest.raises(ValueError, match="采样间隔不一致"):
         read(path, {"endian": endian})
 
 

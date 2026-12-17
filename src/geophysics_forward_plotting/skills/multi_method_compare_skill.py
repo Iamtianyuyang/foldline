@@ -25,7 +25,7 @@ from geophysics_forward_plotting.core.exceptions import DataValidationError
 from geophysics_forward_plotting.core.models import DataContext, FigureResult, FigureTask, PlotStyle
 from geophysics_forward_plotting.skills.base import BaseSkill
 from geophysics_forward_plotting.utils.axes import extent_from_task
-from geophysics_forward_plotting.utils.colors import pick_clim
+from geophysics_forward_plotting.utils.colors import shared_clim
 from geophysics_forward_plotting.utils.export import save_figure
 
 
@@ -44,8 +44,7 @@ class MultiMethodCompareSkill(BaseSkill):
 
     def run(self, task: FigureTask, context: DataContext) -> FigureResult:
         arrays = [
-            to_vertical_first_2d(array, context.inferred_layout)
-            for array in context.raw_data
+            to_vertical_first_2d(array, context.inferred_layout) for array in context.raw_data
         ]
         if len(arrays) < 2:
             raise DataValidationError("多方法对比至少需要两个数组")
@@ -56,15 +55,14 @@ class MultiMethodCompareSkill(BaseSkill):
         if n > 4:
             raise DataValidationError("对比图最多支持 4 个方法")
 
-        names = list(task.method_names) or [f"Method {i+1}" for i in range(n)]
+        names = list(task.method_names) or [f"Method {i + 1}" for i in range(n)]
         if len(names) != n:
             raise DataValidationError("方法名与数组数量不一致")
 
         # 全局 clim（禁止各面板独立归一化）
-        all_data = np.concatenate([a.ravel() for a in arrays])
         sym = True if task.symmetric_clim is None else bool(task.symmetric_clim)
         pct = task.clip_percentile or 99.0
-        vmin, vmax = pick_clim(all_data, symmetric=sym, clip_percentile=pct)
+        vmin, vmax = shared_clim(arrays, symmetric=sym, clip_percentile=pct)
 
         style = PlotStyle()
         cmap = task.parameters.get("cmap", style.diverging_cmap if sym else style.sequential_cmap)
@@ -78,7 +76,8 @@ class MultiMethodCompareSkill(BaseSkill):
         # 用 GridSpec 预留 colorbar 列，避免 tight_layout 后叠加
         fig = plt.figure(figsize=task.figure_size, dpi=task.dpi, layout="constrained")
         gs = fig.add_gridspec(
-            nrows, ncols + 1,
+            nrows,
+            ncols + 1,
             width_ratios=[1] * ncols + [0.05],
         )
 
@@ -130,11 +129,13 @@ class MultiMethodCompareSkill(BaseSkill):
                 COLORBAR_LABEL_FONT_SIZE,
                 DEFAULT_FONT_SIZE,
             )
+
             cb = fig.colorbar(last_im, cax=cbar_ax)
             cb.set_label(task.colorbar_label or "Amplitude", fontsize=COLORBAR_LABEL_FONT_SIZE)
             cb.ax.tick_params(labelsize=DEFAULT_FONT_SIZE)
 
         from geophysics_forward_plotting.core.defaults import SUPTITLE_FONT_SIZE
+
         fig.suptitle(task.title, fontsize=SUPTITLE_FONT_SIZE)
         apply_publication_style(fig, style)
 

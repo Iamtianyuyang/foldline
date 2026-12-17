@@ -7,6 +7,7 @@ import re
 import zipfile
 from pathlib import Path
 
+import numpy as np
 from playwright.sync_api import expect, sync_playwright
 from screenshot_manifest import write_captures
 from verify_design import gallery_checks, type_check, workbench_checks
@@ -96,12 +97,13 @@ def browser_checks(base: str, folder: Path, captures: Path | None) -> None:
         expect(p.locator("#search")).to_be_focused()
         p.reload(wait_until="networkidle")
         total = p.locator(".figure-item").count()
-        assert total >= 43
+        assert total >= 44
         expect(p.locator("#count")).to_contain_text("预览均为合成示例")
         capture("gallery")
         gallery_checks(p)
         p.locator('[data-category="地震勘探"]').click()
-        expect(p.locator(".figure-item")).to_have_count(5)
+        expect(p.locator(".figure-item")).to_have_count(6)
+        expect(p.locator('.figure-item a[href="#plot/seismic_time_slice"]')).to_be_visible()
         p.locator('[data-star="shot_record"]').click()
         p.locator('[data-category="favorites"]').click()
         expect(p.locator(".figure-item")).to_have_count(1)
@@ -187,6 +189,7 @@ def browser_checks(base: str, folder: Path, captures: Path | None) -> None:
             p.goto(base + "/#plot/amplitude_spectrum")
             ready()
             capture("spectrum")
+        volume_dialog(p, base, folder, capture)
         p.goto(base + "/#plot/shot_record")
         ready()
         p.locator("#tab-data").click()
@@ -279,3 +282,40 @@ def browser_checks(base: str, folder: Path, captures: Path | None) -> None:
 
 
 SAMPLING_INPUTS = {"dx": "0.02", "dy": "0.004", "x0": "-2", "y0": "0"}
+
+
+def volume_dialog(page, base, folder, capture):
+    from geophysics_forward_plotting.studio.data import CATALOG
+    from geophysics_forward_plotting.studio.samples import samples
+
+    (matrix,) = samples(CATALOG["seismic_section"])
+    cube = np.stack([np.roll(matrix, i - 5, axis=0) for i in range(11)]).astype("<f4")
+    name = "合成三维地震体.npy"
+    path = folder / "inbox" / name
+    np.save(path, cube, allow_pickle=False)
+    page.goto(base + "/#plot/seismic_section")
+    expect(page.locator("#export")).to_be_enabled(timeout=45000)
+    page.locator("#tab-data").click()
+    page.get_by_text("我的数据", exact=True).click()
+    page.locator("[data-import]").click()
+    page.locator("#volume-mode").click()
+    page.locator("[name=inbox]").select_option(name)
+    expect(page.locator("[name=index]")).to_have_value("5")
+    page.locator("#preview-slice").click()
+    expect(page.locator("#plane-image")).to_be_visible(timeout=30000)
+    expect(page.locator("#plane-stats")).to_contain_text("第 0 行在上方")
+    capture("volume")
+    for width in (390, 320, 1440):
+        page.set_viewport_size({"width": width, "height": 900})
+        assert page.locator("#modal").evaluate("el=>el.scrollWidth<=el.clientWidth")
+    page.locator("[name=axis]").select_option("1")
+    expect(page.locator("#plane-image")).to_be_hidden()
+    page.locator("[name=axis]").select_option("0")
+    page.locator("[name=index]").fill("3")
+    page.locator("#send").click()
+    expect(page.locator("#modal")).to_be_hidden(timeout=20000)
+    expect(page.locator('[name="file-0"] option:checked')).to_contain_text("索引 3")
+    dataset = page.locator('[name="file-0"]').input_value()
+    actual = np.load(folder / "data" / dataset / "input.npy", allow_pickle=False)
+    np.testing.assert_array_equal(actual, cube[3])
+    path.unlink()

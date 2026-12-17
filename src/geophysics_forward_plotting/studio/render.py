@@ -19,6 +19,7 @@ from .data import CATALOG, PAIRS, prepare, require
 from .sections import section
 
 LABELS = {
+    "seismic_time_slice": ("X (km)", "Y (km)"),
     "gravity_profile": ("Distance (km)", "Gravity (mGal)"),
     "autocorrelation": ("Lag (s)", "Correlation (1)"),
     "amplitude_spectrum": ("Frequency (Hz)", "Amplitude (a.u.)"),

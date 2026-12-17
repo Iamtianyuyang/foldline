@@ -130,6 +130,22 @@ def test_windows_icon_resource_tracks_changes(monkeypatch, tmp_path):
     assert first != package.compile_icon()
 
 
+def test_preview_launcher_is_relative_and_keeps_existing_files(monkeypatch, tmp_path):
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    from package_windows import preview_launcher
+
+    folder = tmp_path / "预览 0.2.0001"
+    folder.mkdir()
+    path = preview_launcher(folder)
+    assert path.name == folder.name + ".cmd"
+    content = path.read_bytes()
+    assert b'pushd "%~dpn0"' in content and b"serve --port 0 " in content
+    assert b"--open" in content and b"\n" not in content.replace(b"\r\n", b"")
+    with pytest.raises(FileExistsError):
+        preview_launcher(folder)
+    assert path.read_bytes() == content
+
+
 def test_studio_scripts_keep_virtual_environment_interpreter(monkeypatch, tmp_path):
     monkeypatch.syspath_prepend(str(ROOT / "scripts"))
     from studio_runtime import add_python_argument

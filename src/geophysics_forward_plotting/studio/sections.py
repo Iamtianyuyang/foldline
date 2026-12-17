@@ -80,7 +80,9 @@ def section(task, spec, arrays, config):
         limits = (-80.0, 0.0)
     else:
         limits = pick_clim(grid, symmetric=spec["signed"], clip_percentile=task.clip_percentile)
-    fig, ax = plt.subplots(figsize=task.figure_size, dpi=task.dpi, layout="constrained")
+    # Keep the colorbar aligned with the equal-aspect time slice at all paper widths.
+    layout = "compressed" if key == "seismic_time_slice" else "constrained"
+    fig, ax = plt.subplots(figsize=task.figure_size, dpi=task.dpi, layout=layout)
     im = cigvis_backend.plot2d_on_axes(
         grid,
         ax=ax,

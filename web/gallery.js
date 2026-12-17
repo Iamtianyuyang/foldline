@@ -7,6 +7,7 @@ const groups = {
 };
 let category = '', query = '', view = cache('galleryView','grid');
 export function inputHint(s){
+  if(s.id==='seismic_time_slice')return '测线 Y × 道 X · km';
   if(s.columns.length)return s.columns.join(' · ');
   const labels={map:'北向 × 东向 · km',depth:'深度 × 距离 · km',time:'时间 (s) × 距离 (km)'};
   if(s.id==='multi_method_comparison')return '2–4 个同网格矩阵，时间域或深度域';

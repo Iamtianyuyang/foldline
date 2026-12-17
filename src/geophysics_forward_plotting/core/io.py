@@ -141,11 +141,13 @@ def _load_seismic(
         with opener(str(source), **open_kwargs) as seismic:
             if bool(options.get("mmap", True)) and hasattr(seismic, "mmap"):
                 seismic.mmap()
-            traces = np.asarray(seismic.trace.raw[:]).copy()
             samples = np.asarray(getattr(seismic, "samples", ()), dtype=float)
             sample_interval_us = _segy_sample_interval_us(segyio, seismic, is_su=is_su)
+            traces = np.asarray(seismic.trace.raw[:])
+    except DataValidationError:
+        raise
     except Exception as exc:
-        raise DataValidationError(f"Failed to read seismic file {source}: {exc}") from exc
+        raise DataValidationError("地震文件读取失败，请核对字节序、道长和文件头") from exc
 
     if traces.ndim != 2:
         raise DataValidationError(
@@ -194,19 +196,23 @@ def _load_seismic(
     return data, metadata
 
 
-def _segy_sample_interval_us(segyio_module: Any, seismic: Any, *, is_su: bool) -> float | None:
+def _segy_sample_interval_us(
+    segyio_module: Any, seismic: Any, *, is_su: bool, trace_selection: slice = slice(None)
+) -> float | None:
     # SU starts at the first trace and has no SEG-Y binary header. Calling
     # tools.dt on it can read arbitrary trace bytes as a global sample interval.
     if hasattr(seismic, "attributes"):
         field = segyio_module.TraceField.TRACE_SAMPLE_INTERVAL
-        intervals = np.unique(seismic.attributes(field)[:])
+        # segyio can expose the unsigned 16-bit interval as a signed short.
+        raw = np.asarray(seismic.attributes(field)[trace_selection])
+        intervals = np.unique(raw.astype(np.uint16, copy=False))
         intervals = intervals[intervals != 0]
         if len(intervals) > 1:
             raise DataValidationError("Trace headers disagree about the sampling interval")
         trace_dt = float(intervals[0]) if len(intervals) else None
         if is_su:
             return trace_dt
-        binary_dt = float(seismic.bin[segyio_module.BinField.Interval])
+        binary_dt = float(int(seismic.bin[segyio_module.BinField.Interval]) & 0xFFFF)
         if trace_dt and binary_dt and trace_dt != binary_dt:
             raise DataValidationError("Binary and trace sampling intervals disagree")
         return binary_dt or trace_dt

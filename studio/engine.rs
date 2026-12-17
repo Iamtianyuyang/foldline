@@ -16,6 +16,30 @@ struct Worker {
     processed: usize,
 }
 
+// On Windows kill_on_drop only initiates termination. While Python still maps an input,
+// the request's TempDir cannot unlink it. Reap before unwinding the surrounding request,
+// including when a client disconnects and no asynchronous cleanup can be awaited.
+#[cfg(windows)]
+impl Drop for Worker {
+    fn drop(&mut self) {
+        use windows_sys::Win32::{
+            Foundation::WAIT_OBJECT_0, System::Threading::WaitForSingleObject,
+        };
+
+        if self.child.start_kill().is_err() {
+            return;
+        }
+        let Some(handle) = self.child.raw_handle() else {
+            return;
+        };
+        // SAFETY: self owns the process handle and keeps it open throughout this bounded wait.
+        let status = crate::blocking_cleanup(|| unsafe { WaitForSingleObject(handle, 2_000) });
+        if status != WAIT_OBJECT_0 {
+            eprintln!("绘图进程未确认退出，工作区可能存在临时文件");
+        }
+    }
+}
+
 pub struct Engine {
     python: PathBuf,
     config_dir: PathBuf,
@@ -94,12 +118,16 @@ impl Engine {
             worker.stdout.read_line(&mut buffer).await?;
             Ok::<_, std::io::Error>(buffer)
         };
-        let reply = timeout(Duration::from_secs(120), action)
+        let seconds = match msg["op"].as_str() {
+            Some("probe" | "inspect" | "slice") => 300,
+            _ => 120,
+        };
+        let reply = timeout(Duration::from_secs(seconds), action)
             .await
             .map_err(|_| {
                 Error(
                     StatusCode::GATEWAY_TIMEOUT,
-                    "绘图超时，已终止本次计算，请缩小数据规模".into(),
+                    "计算超时，已终止本次操作，请缩小数据规模".into(),
                 )
             })?
             .map_err(|e| Error::engine(format!("绘图进程通信失败 · {e}")))?;
@@ -126,4 +154,56 @@ impl Engine {
             .cloned()
             .ok_or_else(|| Error::engine("绘图进程异常，详情请查看日志"))
     }
+}
+
+// Use this test binary as a process that really holds a Windows file lock. The default
+// current-thread test runtime also exercises the path where block_in_place would panic.
+#[cfg(all(test, windows))]
+#[tokio::test]
+async fn dropping_worker_releases_locked_input() {
+    use std::os::windows::fs::OpenOptionsExt;
+    const LOCK_INPUT: &str = "FOLDLINE_TEST_WORKER_LOCK_INPUT";
+    if let Some(path) = std::env::var_os(LOCK_INPUT) {
+        let _file = std::fs::OpenOptions::new()
+            .read(true)
+            .share_mode(0)
+            .open(path)
+            .unwrap();
+        println!("input locked");
+        std::io::stdin().read_line(&mut String::new()).unwrap();
+        return;
+    }
+
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("input.npy");
+    std::fs::write(&path, b"test").unwrap();
+    let mut child = Command::new(std::env::current_exe().unwrap())
+        .args([
+            "--exact",
+            "engine::dropping_worker_releases_locked_input",
+            "--nocapture",
+        ])
+        .env(LOCK_INPUT, &path)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .creation_flags(0x08000000)
+        .kill_on_drop(true)
+        .spawn()
+        .unwrap();
+    let mut worker = Worker {
+        stdout: BufReader::new(child.stdout.take().unwrap()),
+        child,
+        processed: 0,
+    };
+    timeout(Duration::from_secs(5), async {
+        let mut output = String::new();
+        while !output.contains("input locked") {
+            assert_ne!(worker.stdout.read_line(&mut output).await.unwrap(), 0);
+        }
+    })
+    .await
+    .unwrap();
+    assert!(std::fs::remove_file(&path).is_err());
+    drop(worker);
+    std::fs::remove_file(&path).unwrap();
 }

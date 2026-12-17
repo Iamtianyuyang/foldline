@@ -58,6 +58,8 @@ LAYOUTS = {
 
 
 def inputs(spec):
+    if spec["id"] == "seismic_time_slice":
+        return f"{spec['quantity']}，测线 Y (km) × 道 X (km)"
     if spec["layout"] == "table":
         return " / ".join(spec["columns"])
     key = spec["id"]

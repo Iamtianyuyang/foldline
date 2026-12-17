@@ -4,6 +4,7 @@ mod error;
 mod mcp;
 #[cfg(test)]
 mod tests;
+mod volume;
 mod web;
 mod workspace;
 use clap::{Parser, Subcommand};
@@ -17,6 +18,17 @@ use workspace::Workspace;
 /// Public patch numbers retain their four digits even when Cargo normalizes them.
 fn release_version() -> &'static str {
     include_str!("../src/geophysics_forward_plotting/version.txt").trim()
+}
+
+/// A dropped request cannot await cleanup. Hand the runtime thread back to Tokio
+/// when possible; current-thread runtimes do not support block_in_place.
+#[cfg(windows)]
+fn blocking_cleanup<T>(cleanup: impl FnOnce() -> T) -> T {
+    use tokio::runtime::{Handle, RuntimeFlavor};
+    match Handle::try_current().map(|h| h.runtime_flavor()) {
+        Ok(RuntimeFlavor::MultiThread) => tokio::task::block_in_place(cleanup),
+        _ => cleanup(),
+    }
 }
 
 #[derive(Parser)]
@@ -46,6 +58,8 @@ enum Command {
     Catalog,
     /// Verify the renderer, dependencies and workspace.
     Doctor,
+    /// Inspect local variables, sheet names or volume geometry without importing the file.
+    Probe { path: PathBuf },
     /// Import an input by path, optionally supplying JSON format options.
     Import {
         path: PathBuf,
@@ -118,24 +132,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             )?;
             print_json(json!({"status":"ok","engine":info,"root":ws.root,"python":ws.python}));
         }
+        Command::Probe { path } => print_json(volume::probe_file(&ws, &path).await?),
         Command::Import { path, options } => {
-            error::ensure(
-                path.metadata()?.is_file()
-                    && path.metadata()?.len() <= workspace::UPLOAD_LIMIT as u64,
-                "仅接受不超过 32 MiB 的普通文件",
-            )?;
-            let name = path
-                .file_name()
-                .ok_or_else(error::Error::missing)?
-                .to_string_lossy()
-                .to_string();
             print_json(
-                ws.upload(
-                    name,
-                    serde_json::from_str(&options)?,
-                    &tokio::fs::read(&path).await?,
-                )
-                .await?,
+                ws.import_file(&path, serde_json::from_str(&options)?)
+                    .await?,
             );
         }
         Command::Render { file } => {

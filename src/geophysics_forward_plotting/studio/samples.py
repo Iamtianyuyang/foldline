@@ -57,6 +57,24 @@ def _wavefield(x, z, delay=0.0):
 
 def _grid(key):
     rng = np.random.default_rng(SEED)
+    if key == "seismic_time_slice":
+        # Evaluate folded, faulted reflectors at one two-way time (1.20 s).
+        # Columns follow the trace direction, rows follow the line direction.
+        y, x = np.mgrid[0:241, 0:401] * 0.025
+        shift = 0.045 * sin(1.09 * x + 0.65 * y) + 0.032 * cos(1.33 * y - 0.54 * x)
+        shift -= 0.085 * exp(-(((x - 6.4) / 2.3) ** 2) - ((y - 3.9) / 1.6) ** 2)
+        shift += 0.039 * (x > 2.2 + 0.36 * y + 0.1 * sin(2 * y))
+        shift -= 0.026 * (x > 8.9 - 0.25 * y)
+        amplitude = np.zeros_like(x)
+        for i in range(-8, 9):
+            arrival = 1.2 + 0.022 * i + shift + 0.004 * cos(1.6 * x + i) * sin(2.8 * y)
+            amplitude += rng.normal() * ricker(1.2 - arrival, 29 + i % 5)
+        # A meandering channel with a contrasting bank response.
+        channel = y - 2.8 - 0.95 * sin(0.86 * x - 1.3) - 0.32 * cos(2.4 * x)
+        width = 0.13 + 0.035 * sin(3 * x + 0.8)
+        amplitude *= 1 - 0.8 * exp(-((channel / (2 * width)) ** 2))
+        amplitude += 1.8 * ricker(channel, 0.2 / width)
+        return amplitude + 0.045 * rng.normal(size=x.shape)
     if key in ("shot_record", "wiggle", "fk_spectrum", "seismic_section"):
         t, x = np.mgrid[0:801, 0:301]
         t, x = t * 0.002, (x - 150) * 0.02

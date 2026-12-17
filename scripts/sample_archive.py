@@ -45,7 +45,7 @@ def pack(root: Path, output: Path, catalog: list[dict]):
             axis = {
                 "time": "时间 (s)",
                 "depth": "深度 (km)",
-                "map": "北向 (km)",
+                "map": "测线 Y (km)" if key == "seismic_time_slice" else "北向 (km)",
                 "table": "按列",
             }[spec["layout"]]
             assert inputs
@@ -63,6 +63,11 @@ def pack(root: Path, output: Path, catalog: list[dict]):
                     spec["note"],
                 ]
             )
+    write_archive(root, output)
+
+
+def write_archive(root: Path, output: Path):
+    """Write checksums of the validated exercise files before compressing them."""
     files = sorted(p for p in root.rglob("*") if p.is_file())
     checks = root / "SHA256SUMS.txt"
     with checks.open("w", encoding="utf-8", newline="\n") as out:

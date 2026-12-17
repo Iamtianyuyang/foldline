@@ -11,7 +11,9 @@
   <a href="README_en.md">English</a>
 </p>
 
-**层迹 Foldline** 可以在同一组坐标和色限下比较 2 至 4 个方法，查看残差和横向曲线，再把论文图、误差指标与重绘参数一起导出。工作台在本机运行，覆盖 [9 个方向、43 种图型](docs/catalog.md)。浏览器、Rust 命令行和 MCP 可以共用同一份工作区。
+**层迹 Foldline** 可以在同一组坐标和色限下比较 2 至 4 个方法，查看残差和横向曲线，再把论文图、误差指标与重绘参数一起导出。工作台在本机运行，覆盖 [9 个方向、44 种图型](docs/catalog.md)。浏览器、Rust 命令行和 MCP 可以共用同一份工作区。
+
+**源码预览**　当前分支增加了[三维体切片和多格式导入](docs/studio.md#选择输入)。上方 v0.2.0001 的安装包与示例仍对应上次发布，体验这些功能请按照下面的源码步骤启动。
 
 启动后，画布中央会显示一张合成单炮记录。试着在右侧调整色图与论文栏宽，点击画布下方的“专注预览”放大看图，按 `Esc` 返回。按 `/` 可打开图型库搜索其他图型。
 
@@ -49,6 +51,12 @@ cargo run --locked --release -- serve --open
 
 正式导出包含 PNG、PDF 和重绘清单，SVG 可选。方法对比还会写出 `metrics.csv`，开启取线后附带 `profile.csv`。**原始输入需单独保管**，详情见[导出与复现](docs/studio.md#导出与复现)。
 
+## 从三维体选一张剖面
+
+在“导入数据”中选择“三维数据体”。打开本机 NPY、BIN、二进制 DAT 或 SEG-Y，确认轴序和索引，先看切片，再将它用于论文制图或多方法对比。工作区只保存选定的二维数组与来源信息。具体格式、实测范围与边界见[操作手册](docs/studio.md#读取三维切片)和[验收记录](docs/verification.md)。
+
+![层迹 Foldline 真实运行截图，按轴和索引预览合成三维地震体](docs/screenshots/volume.png)
+
 ## 软件截图
 
 | 图型库 | 频谱分析 |
@@ -65,12 +73,12 @@ cargo run --locked --release -- serve --open
 
 | 需求 | 入口 |
 |---|---|
-| 使用自己的 NPY、CSV、BIN、SEG-Y 或 SU 文件 | [数据格式与物理坐标](docs/studio.md#选择输入) |
+| 使用自己的数组、地震数据、文本表格或 Excel 工作簿 | [数据格式与物理坐标](docs/studio.md#选择输入) |
 | 批量出图、按清单重绘 | [Rust 命令行](docs/subsystems/runtime.md) |
-| 让科研助手选图、预览和导出 | [MCP 配置与 8 个工具](docs/mcp.md) |
+| 让科研助手选图、预览和导出 | [MCP 配置与 9 个工具](docs/mcp.md) |
 | 直接传数组、执行 YAML、评估方法、查看三维体 | [Python 与 gfp](docs/quickstart.md) |
 | 获取标志和字标 | [白瓷图标](output/brand/foldline-porcelain.png) · [矢量小标](output/brand/foldline-symbol.svg) · [英文字标](output/brand/foldline-wordmark.svg) · [Windows 图标](output/brand/foldline.ico) |
 | 了解产品边界和论文排版 | [产品说明](docs/product.md) · [排版手册](output/pdf/gfp-design-standard.pdf) |
 | 参与开发和验收 | [开发规范](AGENTS.md) · [工程经验](LESSONS.md) · [架构](docs/architecture.md) · [子系统](docs/subsystems/README.md) · [验收记录](docs/verification.md) |
 
-工作台面向一维和二维数据，三维体与交互切片使用独立 Python 工作流。Rust 主程序提供本机服务和 MCP，Python 绘图包使用 [CIGVis](https://github.com/JintaoLee-Roger/cigvis) 与 Matplotlib。项目代码采用 [MIT 许可](LICENSE)，各依赖遵循自己的许可证。
+工作台可从三维体提取正交切片。三维场景和多体联动浏览使用独立 Python 工作流。Rust 主程序提供本机服务和 MCP，Python 绘图包使用 [CIGVis](https://github.com/JintaoLee-Roger/cigvis) 与 Matplotlib。项目代码采用 [MIT 许可](LICENSE)，各依赖遵循自己的许可证。

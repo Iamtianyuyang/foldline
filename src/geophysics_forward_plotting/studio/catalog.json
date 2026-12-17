@@ -195,6 +195,26 @@
     }
   },
   {
+    "id": "seismic_time_slice",
+    "name": "地震时间切片",
+    "en": "Seismic time slice",
+    "group": "地震勘探",
+    "purpose": "沿同一双程时间查看地震振幅的横向变化，识别断层与古河道。",
+    "layout": "map",
+    "columns": [],
+    "quantity": "Amplitude (a.u.)",
+    "palette": "RdBu_r",
+    "signed": true,
+    "note": "输入测线 × 道的水平振幅网格。X 沿道，Y 沿测线，间距单位为 km。示例为 1.20 s 合成切片。",
+    "example": {
+      "dx": 0.025,
+      "dy": 0.025,
+      "x0": 0,
+      "y0": 0,
+      "order": "yx"
+    }
+  },
+  {
     "id": "error_map",
     "name": "误差分布图",
     "en": "Residual section",

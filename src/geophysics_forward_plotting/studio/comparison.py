@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import csv
+import math
 
 import numpy as np
 from matplotlib import pyplot as plt
 
 from geophysics_forward_plotting import FigureResult
+from geophysics_forward_plotting.skills.error_map_skill import ERROR_BLOCK_SIZE
 from geophysics_forward_plotting.skills.figure_review_skill import FigureReviewSkill
 from geophysics_forward_plotting.utils.axes import make_axis
 from geophysics_forward_plotting.utils.export import save_figure
@@ -46,22 +48,48 @@ def window(cfg, arrays):
     return cfg, arrays, x, y, arrays, cfg["methods"]
 
 
+def _error_sums(prediction, reference, work):
+    np.subtract(prediction, reference, dtype=float, out=work)
+    signed = work.sum()
+    np.absolute(work, out=work)
+    absolute, maximum = work.sum(), work.max()
+    np.square(work, out=work)
+    return work.sum(), absolute, signed, maximum
+
+
 def differences(arrays, names, unit):
+    """Compute full-resolution metrics in float64, including on strided crops."""
     reference = arrays[0]
-    scale = float(np.sqrt(np.mean(reference**2)))
+    count = reference.size
+    require(count and all(a.shape == reference.shape for a in arrays), "比较网格应非空且形状相同")
+    if len(arrays) == 1:
+        return []
+    # A single scratch block serves every method. Keep only per-block sums so
+    # fsum can combine them accurately, including near-cancelling signed bias.
+    scratch = np.empty(min(count, ERROR_BLOCK_SIZE), dtype=float)
+    energy = []
+    methods = [[] for _ in arrays[1:]]
+    blocks = np.nditer(arrays, flags=["buffered", "external_loop"], buffersize=scratch.size)
+    for ref, *predictions in blocks:
+        work = scratch[: ref.size]
+        energy.append(np.square(ref, dtype=float, out=work).sum())
+        for rows, prediction in zip(methods, predictions, strict=True):
+            rows.append(_error_sums(prediction, ref, work))
+
+    scale = math.sqrt(math.fsum(energy) / count)
     metrics = []
-    for name, a in zip(names[1:], arrays[1:], strict=True):
-        d = a - reference
-        rmse = float(np.sqrt(np.mean(d**2)))
+    for name, rows in zip(names[1:], methods, strict=True):
+        squared, absolute, signed, maxima = zip(*rows, strict=True)
+        rmse = math.sqrt(math.fsum(squared) / count)
         metrics.append(
             dict(
                 method=name,
                 reference=names[0],
                 unit=unit,
                 rmse=rmse,
-                mae=float(np.mean(abs(d))),
-                bias=float(np.mean(d)),
-                max_abs=float(abs(d).max()),
+                mae=math.fsum(absolute) / count,
+                bias=math.fsum(signed) / count,
+                max_abs=float(max(maxima)),
                 relative_l2=rmse / scale if scale else None,
             )
         )
@@ -91,7 +119,7 @@ def analyze(result, cfg, x, y, values, names):
             ax.axhline(at, color="white", lw=1.6, alpha=0.85)
             ax.axhline(at, color="#102535", lw=0.8, ls="--")
     quantity = f"{cfg['field'].title()} ({unit})"
-    lines = [v[index] for v in values]
+    lines = [np.asarray(v[index], dtype=float) for v in values]
     errors = [v - lines[0] for v in lines[1:]]
     fig, (a, b) = plt.subplots(
         2, 1, figsize=(7, 5.4), dpi=150, layout="constrained", height_ratios=[1.5, 1]

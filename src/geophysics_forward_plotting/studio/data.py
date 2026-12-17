@@ -9,85 +9,95 @@ from pathlib import Path
 
 import numpy as np
 
-from geophysics_forward_plotting.core.io import load_array_with_metadata
+from .containers import read_container
+from .seismic import read_seismic
+from .tables import read_table
+from .volumes import (
+    CONTAINERS,
+    MAX_FILE_BYTES,
+    MAX_VALUES,
+    SEISMIC,
+    array_file,
+    read_plane,
+    require,
+)
 
 CATALOG = {
     s["id"]: s for s in json.loads(Path(__file__).with_name("catalog.json").read_text("utf8"))
 }
-MAX_VALUES = 8_000_000
 PAIRS = {"multi_method_comparison", "error_map"}
 SIGNAL = {"amplitude_spectrum", "time_frequency", "autocorrelation"}
 
 
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
-
-
 def validate_values(a):
     require(
-        a.ndim in (1, 2) and 0 < a.size <= MAX_VALUES, "请输入 1D 或 2D 数组，每份最多 800 万个值"
+        a.ndim in (1, 2) and 0 < a.size <= MAX_VALUES, "请输入一维或二维数组，每份最多 6400 万个值"
     )
     require(a.dtype.kind in "iuf" and a.itemsize <= 8, "仅接受实数型数值，最大 64 位")
-    require(np.isfinite(a).all(), "数据含 NaN 或无穷值，请先处理缺测点")
-    require(float(a.max()) <= 1e80 and float(a.min()) >= -1e80, "数值过大，请核对物理单位")
+    # min/max propagate NaNs and infinities without allocating a full-size mask.
+    low, high = float(a.min()), float(a.max())
+    require(math.isfinite(low) and math.isfinite(high), "数据含 NaN 或无穷值，请先处理缺测点")
+    require(high <= 1e80 and low >= -1e80, "数值过大，请核对物理单位")
+    return low, high
 
 
-def read(path: Path, options: dict) -> tuple[np.ndarray, dict]:
-    meta = {}
-    if path.suffix == ".csv":
-        with path.open("r", encoding="utf-8-sig") as stream:
-            first = stream.readline(1024 * 1024)
-            require(first.strip() and len(first) < 1024 * 1024, "CSV 首行为空或过长")
-            if options.get("header"):
-                meta["headers"] = [x.strip()[:80] for x in first.strip().split(",")]
-                require(len(meta["headers"]) <= 100, "CSV 表头最多 100 列")
-            else:
-                stream.seek(0)
-            try:
-                a = np.loadtxt(stream, delimiter=",", ndmin=2, comments=None, max_rows=500_001)
-            except ValueError as exc:
-                raise ValueError(
-                    "CSV 需使用英文逗号分隔，列数一致，仅含数字。请核对表头选项。"
-                ) from exc
-            require(len(a) <= 500_000, "CSV 超过 50 万行，请使用 NPY")
-            if "headers" in meta:
-                require(len(meta["headers"]) == a.shape[1], "CSV 表头与实际列数不一致")
-    elif path.suffix == ".npy":
-        # Mmap checks the declared file size without allocating from an untrusted shape.
-        with path.open("rb") as stream:
-            require(stream.read(6) == b"\x93NUMPY", "无效的 NPY 文件")
-        try:
-            a = np.load(path, mmap_mode="r", allow_pickle=False)
-        except (OSError, ValueError, OverflowError, EOFError) as exc:
-            raise ValueError("无法安全读取 NPY，请检查数组类型和文件完整性") from exc
-    else:
-        if path.suffix == ".bin":
-            require(
-                all(k in options for k in ("dtype", "shape", "endianness", "order")),
-                "BIN 需要明确的 shape、dtype、endianness 和 order",
-            )
-            size = math.prod(options["shape"]) * np.dtype(options["dtype"]).itemsize
-            require(
-                size + options.get("offset", 0) == path.stat().st_size, "BIN 字节数与指定参数不符"
-            )
-        loaded = load_array_with_metadata(path, options)
-        a = loaded.data
-        for key in ("sample_interval_s", "sample_interval_us", "data_layout"):
-            if key in loaded.metadata:
-                meta[key] = loaded.metadata[key]
-    validate_values(a)
+def _describe(path, a, bounds, metadata):
     with path.open("rb") as stream:
         digest = hashlib.file_digest(stream, "sha256").hexdigest()
-    return a, dict(
-        meta,
+    return dict(
+        metadata,
         sha256=digest,
         shape=list(a.shape),
         dtype=str(a.dtype),
-        minimum=float(a.min()),
-        maximum=float(a.max()),
+        minimum=bounds[0],
+        maximum=bounds[1],
         size=path.stat().st_size,
     )
+
+
+def read(path: Path, options: dict) -> tuple[np.ndarray, dict]:
+    require(
+        0 < path.stat().st_size <= MAX_FILE_BYTES,
+        "普通文件应在 1 GiB 以内且非空，大体积文件请使用三维切片",
+    )
+    require("slice" not in options, "请通过三维切片入口读取")
+    suffix = path.suffix.lower()
+    meta = {}
+    if suffix in {".bin", ".npy"} or (suffix == ".dat" and "shape" in options):
+        a = array_file(path, options).matrix()
+    elif suffix in CONTAINERS:
+        a, meta = read_container(path, options, MAX_VALUES)
+    elif suffix in SEISMIC:
+        a, meta = read_seismic(path, options, MAX_VALUES)
+    else:
+        a, meta = read_table(path, options, MAX_VALUES)
+    return a, _describe(path, a, validate_values(a), meta)
+
+
+def snapshot(path: Path, options: dict, folder: Path) -> dict:
+    """Publish only a self-contained plane. Never hash or cache the original volume."""
+    a, volume = read_plane(path, options)
+    return save_plane(folder, a, volume, validate_values(a))
+
+
+def save_plane(folder, a, volume, bounds):
+    """Stage the exact plane already validated for the preview or direct import."""
+    output = folder / "input.npy"
+    with output.open("xb") as stream:
+        np.save(stream, a, allow_pickle=False)
+    return _describe(output, a, bounds, source_metadata(volume))
+
+
+def source_metadata(volume: dict) -> dict:
+    # The saved NPY has no container or trace headers. Restore them for *every* replay.
+    metadata = {"volume": volume}
+    keys = ["key", "data_layout", "units", "scale_factor", "add_offset"]
+    if volume.get("data_layout") == "nt_nx":
+        keys.extend(("sample_interval_s", "sample_interval_us"))
+    for key in keys:
+        if key in volume:
+            metadata[key] = volume[key]
+    return metadata
 
 
 def validate_table(key, a, spec, names):
@@ -167,6 +177,7 @@ def prepare(config: dict, spec: dict, arrays, sources):
         require(len(arrays) == (2 if key == "error_map" else 1), "输入数据集数量不正确")
     require(len(set(names)) == len(names), "不同方法需要不同的名称")
     if spec["layout"] == "table":
+        require(not any("volume" in s for s in sources), "三维切片属于网格，不能作为表格列")
         require(
             not any(s.get("data_layout") == "nt_nx" for s in sources),
             "SEG-Y / SU 是时间 × 道的地震矩阵，表格图型请提供物理量列",
@@ -184,6 +195,11 @@ def prepare(config: dict, spec: dict, arrays, sources):
     if key in ("velocity_model", "resistivity_section") or config.get("field") == "velocity":
         require(all(a.min() > 0 for a in arrays), "速度和电阻率均需为正")
     for src in sources:
+        if src.get("data_layout") == "line_trace":
+            require(
+                key == "seismic_time_slice" and s["order"] == "yx",
+                "地震水平切片需要地震时间切片图型，顺序为测线 × 道",
+            )
         if src.get("data_layout") == "nt_nx":
             require(
                 config["vertical"] == "time" and s["order"] == "yx",
@@ -191,7 +207,21 @@ def prepare(config: dict, spec: dict, arrays, sources):
             )
         if dt := src.get("sample_interval_s"):
             require(math.isclose(s["dy"], dt, rel_tol=1e-5), f"时间采样与头段的 {dt:g} s 不一致")
-    normalized = tuple(np.asarray(a.T if s["order"] == "xy" else a, dtype=float) for a in arrays)
+    # Keep measured single-precision rasters in their native precision. Computations
+    # (including metrics and residuals) continue to use float64.
+    normalized = tuple(
+        np.asarray(
+            a.T if s["order"] == "xy" else a,
+            dtype=(
+                np.float32
+                if a.dtype.kind == "f"
+                and a.itemsize <= 4
+                and key not in {"horizontal_gradient", "fk_spectrum", "wiggle"}
+                else float
+            ),
+        )
+        for a in arrays
+    )
     ny, nx = normalized[0].shape
     if key == "wiggle":
         require(nx <= config["skip"] * 160, "波形图最多展示 160 道，请增加抽道间隔")

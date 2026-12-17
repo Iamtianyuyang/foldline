@@ -291,6 +291,7 @@ async def mcp_checks(status, client):
             "list_figures",
             "describe_figure",
             "list_datasets",
+            "probe_dataset",
             "inspect_dataset",
             "import_dataset",
             "preview_figure",
@@ -322,6 +323,26 @@ async def mcp_checks(status, client):
         desc = await call("describe_figure", figure="amplitude_spectrum")
         assert desc["demo"]["source"] == "demo"
         inbox = Path((await call("list_datasets"))["inbox"])
+        cube = np.arange(7 * 8 * 9, dtype=">f4").reshape(7, 8, 9)
+        volume = inbox / "合成体.npy"
+        np.save(volume, cube, allow_pickle=False)
+        denied = await session.call_tool("probe_dataset", {"name": "../合成体.npy"})
+        assert denied.isError
+        header = await call("probe_dataset", name=volume.name)
+        assert header["choices"][0]["shape"] == [7, 8, 9] and "path" not in header
+        plane = await call(
+            "import_dataset", name=volume.name,
+            options={"slice": {"axis": 1, "index": 7, "transpose": True}},
+        )
+        assert plane["shape"] == [9, 7] and plane["volume"]["display_axes"] == [2, 0]
+        volume.unlink()
+        replay = await call(
+            "preview_figure", source="data", figure="seismic_section",
+            datasets=[plane["id"]], sampling=SAMPLING,
+        )
+        source = replay["report"]["sources"][0]
+        assert source["volume"] == plane["volume"] and source["sha256"] == plane["sha256"]
+        assert "path" not in source and "path" not in source["volume"]
         t = np.arange(1000) * 0.002
         np.savetxt(
             inbox / "trace.csv",

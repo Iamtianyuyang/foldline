@@ -31,6 +31,12 @@ struct Import {
     options: Option<Options>,
 }
 #[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+struct Probe {
+    /// Bare file name under the workspace inbox directory.
+    name: String,
+}
+#[derive(Deserialize, JsonSchema)]
 struct Id {
     id: String,
 }
@@ -107,7 +113,19 @@ impl Server {
         )
     }
     #[tool(
-        description = "Copy and inspect a file from the workspace inbox. Use header=true for CSV with header row. BIN requires shape, dtype, endianness and order."
+        description = "Inspect a file in the workspace inbox before importing. List array keys and shapes, sheet names or seismic trace and sample counts. No dataset is saved."
+    )]
+    async fn probe_dataset(&self, Parameters(input): Parameters<Probe>) -> CallToolResult {
+        result(
+            async {
+                let path = self.0.inbox_path(&input.name).await?;
+                crate::volume::probe_file(&self.0, &path).await
+            }
+            .await,
+        )
+    }
+    #[tool(
+        description = "Import an inbox file up to 1 GiB or select one 2D slice of a larger local volume. Use probe_dataset for keys, sheets or seismic dimensions. BIN and binary DAT require shape, dtype, endianness and order. SEG-Y/SU slices require shape [lines,traces per line,samples]. Slice axis and index start at zero. Only the selected plane is copied."
     )]
     async fn import_dataset(&self, Parameters(input): Parameters<Import>) -> CallToolResult {
         result(
