@@ -4,7 +4,6 @@ use crate::error::{Error, Result, ensure};
 use axum::http::StatusCode;
 use serde_json::Value;
 use std::{
-    io,
     path::{Path, PathBuf},
     time::{Duration, SystemTime},
 };
@@ -53,7 +52,7 @@ impl Drop for Staged {
     fn drop(&mut self) {
         let path = self.path();
         let remove = || match std::fs::remove_file(&path) {
-            Err(e) if e.kind() != io::ErrorKind::NotFound => Err(e),
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e),
             _ => Ok(()),
         };
         if remove().is_err() {
