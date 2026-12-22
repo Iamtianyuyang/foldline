@@ -195,7 +195,7 @@ show(agent.run(
         y_label        = "Time (s)",
         colorbar_label = "Signed Residual",
         dx=DX,
-        dz=DT,
+        dt=DT,
         figure_size    = (8.0, 6.0),
         dpi=300, export_formats=("png",),
         parameters     = {"error_mode": "signed"},

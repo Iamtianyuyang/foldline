@@ -154,7 +154,7 @@ uv run --no-sync python -m scripts.build.build_atlas
 cargo build --locked --release
 ```
 
-`samples.py` 提供合成输入。缩略图、首屏单炮示例和图谱均调用 `draw` 和图件审查。修改默认请求、示例、字体或渲染密度后，重新生成相应资源并复核首屏与实时预览的坐标、图题和色标。`build_gallery.py` 支持分项操作。
+`src/geophysics_forward_plotting/studio/datasets/samples.py` 提供合成输入。缩略图、首屏单炮示例和图谱均调用 `draw` 和图件审查。修改默认请求、示例、字体或渲染密度后，重新生成相应资源并复核首屏与实时预览的坐标、图题和色标。`scripts/build/build_gallery.py` 支持分项操作。
 
 | 参数 | 作用 |
 |---|---|
