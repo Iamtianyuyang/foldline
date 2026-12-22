@@ -8,7 +8,8 @@ from typing import Any
 
 from geophysics_forward_plotting.core.enums import TaskType
 from geophysics_forward_plotting.core.models import DataContext, FigureResult, FigureTask
-from geophysics_forward_plotting.skills.base import BaseSkill
+
+from ..base import BaseSkill
 
 
 class FigureReviewSkill(BaseSkill):

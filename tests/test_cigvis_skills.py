@@ -5,8 +5,8 @@ import numpy as np
 from geophysics_forward_plotting.backend import cigvis_backend
 from geophysics_forward_plotting.core.enums import DataLayout
 from geophysics_forward_plotting.core.models import DataContext, FigureTask
-from geophysics_forward_plotting.skills.sliceviewer_skill import SliceViewerSkill
-from geophysics_forward_plotting.skills.volume_3d_skill import Volume3DSkill
+from geophysics_forward_plotting.skills.volume.sliceviewer_skill import SliceViewerSkill
+from geophysics_forward_plotting.skills.volume.volume_3d_skill import Volume3DSkill
 
 
 def test_volume_skill_passes_explicit_layout_and_engine(monkeypatch) -> None:

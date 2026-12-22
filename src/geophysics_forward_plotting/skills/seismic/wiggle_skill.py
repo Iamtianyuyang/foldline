@@ -18,8 +18,9 @@ from geophysics_forward_plotting.backend.adapters import (
 )
 from geophysics_forward_plotting.core.enums import TaskType
 from geophysics_forward_plotting.core.models import DataContext, FigureResult, FigureTask, PlotStyle
-from geophysics_forward_plotting.skills.base import BaseSkill
 from geophysics_forward_plotting.utils.export import save_figure
+
+from ..base import BaseSkill
 
 
 class WiggleSkill(BaseSkill):

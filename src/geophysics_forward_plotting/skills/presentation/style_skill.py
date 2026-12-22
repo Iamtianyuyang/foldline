@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from geophysics_forward_plotting.backend.adapters import apply_publication_style
 from geophysics_forward_plotting.core.models import DataContext, FigureResult, FigureTask, PlotStyle
-from geophysics_forward_plotting.skills.base import BaseSkill
+
+from ..base import BaseSkill
 
 
 class StyleSkill(BaseSkill):

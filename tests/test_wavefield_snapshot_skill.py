@@ -4,7 +4,9 @@ import numpy as np
 import pytest
 
 from geophysics_forward_plotting.core.models import DataContext, FigureTask
-from geophysics_forward_plotting.skills.wavefield_snapshot_skill import WavefieldSnapshotSkill
+from geophysics_forward_plotting.skills.seismic.wavefield_snapshot_skill import (
+    WavefieldSnapshotSkill,
+)
 
 
 @pytest.fixture()

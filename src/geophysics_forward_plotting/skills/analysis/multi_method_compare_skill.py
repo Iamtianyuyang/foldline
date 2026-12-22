@@ -23,10 +23,11 @@ from geophysics_forward_plotting.backend.matplotlib_backend import _get_mpl
 from geophysics_forward_plotting.core.enums import TaskType
 from geophysics_forward_plotting.core.exceptions import DataValidationError
 from geophysics_forward_plotting.core.models import DataContext, FigureResult, FigureTask, PlotStyle
-from geophysics_forward_plotting.skills.base import BaseSkill
 from geophysics_forward_plotting.utils.axes import extent_from_task
 from geophysics_forward_plotting.utils.colors import shared_clim
 from geophysics_forward_plotting.utils.export import save_figure
+
+from ..base import BaseSkill
 
 
 class MultiMethodCompareSkill(BaseSkill):

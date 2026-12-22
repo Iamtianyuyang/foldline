@@ -4,7 +4,7 @@ import numpy as np
 
 from geophysics_forward_plotting.backend import cigvis_backend
 from geophysics_forward_plotting.core.models import DataContext, FigureTask
-from geophysics_forward_plotting.skills.wiggle_skill import WiggleSkill
+from geophysics_forward_plotting.skills.seismic.wiggle_skill import WiggleSkill
 
 
 def test_wiggle_basic(tmp_path):

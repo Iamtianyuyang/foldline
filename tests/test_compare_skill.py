@@ -4,7 +4,9 @@ import numpy as np
 import pytest
 
 from geophysics_forward_plotting.core.models import DataContext, FigureTask
-from geophysics_forward_plotting.skills.multi_method_compare_skill import MultiMethodCompareSkill
+from geophysics_forward_plotting.skills.analysis.multi_method_compare_skill import (
+    MultiMethodCompareSkill,
+)
 
 
 @pytest.fixture()

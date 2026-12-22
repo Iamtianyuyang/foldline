@@ -25,8 +25,9 @@ from geophysics_forward_plotting.core.models import (
     FigureTask,
     PlotStyle,
 )
-from geophysics_forward_plotting.skills.base import BaseSkill
 from geophysics_forward_plotting.utils.export import save_figure
+
+from ..base import BaseSkill
 
 
 class VelocityModelSkill(BaseSkill):

@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from geophysics_forward_plotting.core.models import DataContext, FigureTask
-from geophysics_forward_plotting.skills.velocity_model_skill import VelocityModelSkill
+from geophysics_forward_plotting.skills.seismic.velocity_model_skill import VelocityModelSkill
 
 
 @pytest.fixture()

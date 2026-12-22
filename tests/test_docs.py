@@ -106,7 +106,7 @@ def test_error_example_uses_the_time_axis_and_origin():
     from geophysics_forward_plotting.agent.planner import Planner
     from geophysics_forward_plotting.backend.adapters import vertical_sampling
     from geophysics_forward_plotting.core.models import DataContext
-    from geophysics_forward_plotting.skills.data_inspector_skill import DataInspectorSkill
+    from geophysics_forward_plotting.skills.analysis.data_inspector_skill import DataInspectorSkill
 
     task = Planner.from_yaml(ROOT / "examples/configs/error_map.yaml")
     assert task.y_label == "Time (s)"

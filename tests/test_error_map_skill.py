@@ -5,7 +5,7 @@ import pytest
 
 from geophysics_forward_plotting.core.exceptions import DataValidationError
 from geophysics_forward_plotting.core.models import DataContext, FigureTask
-from geophysics_forward_plotting.skills.error_map_skill import ErrorMapSkill
+from geophysics_forward_plotting.skills.analysis.error_map_skill import ErrorMapSkill
 
 
 @pytest.fixture()

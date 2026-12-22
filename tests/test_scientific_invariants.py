@@ -6,7 +6,7 @@ from geophysics_forward_plotting import FigureTask, PlottingAgent
 from geophysics_forward_plotting.backend import cigvis_backend
 from geophysics_forward_plotting.core.exceptions import DataValidationError
 from geophysics_forward_plotting.core.models import DataContext
-from geophysics_forward_plotting.skills.figure_review_skill import FigureReviewSkill
+from geophysics_forward_plotting.skills.review.figure_review_skill import FigureReviewSkill
 
 
 def draw(kind, *arrays, **options):

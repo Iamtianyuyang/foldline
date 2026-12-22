@@ -9,8 +9,8 @@ import numpy as np
 from matplotlib import pyplot as plt
 
 from geophysics_forward_plotting import FigureResult
-from geophysics_forward_plotting.skills.error_map_skill import ERROR_BLOCK_SIZE
-from geophysics_forward_plotting.skills.figure_review_skill import FigureReviewSkill
+from geophysics_forward_plotting.skills.analysis.error_map_skill import ERROR_BLOCK_SIZE
+from geophysics_forward_plotting.skills.review.figure_review_skill import FigureReviewSkill
 from geophysics_forward_plotting.utils.axes import make_axis
 from geophysics_forward_plotting.utils.export import save_figure
 

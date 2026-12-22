@@ -16,8 +16,9 @@ from geophysics_forward_plotting.core.exceptions import (
     DataValidationError,
 )
 from geophysics_forward_plotting.core.models import DataContext, FigureResult, FigureTask
-from geophysics_forward_plotting.skills.base import BaseSkill
 from geophysics_forward_plotting.utils.colors import pick_clim
+
+from ..base import BaseSkill
 
 _OVERLAY_KEYS = (
     "masks",

@@ -61,7 +61,7 @@ def _cmd_plan(args: argparse.Namespace) -> int:
 
 def _cmd_review(args: argparse.Namespace) -> int:
     from geophysics_forward_plotting.agent.planner import Planner
-    from geophysics_forward_plotting.skills.figure_review_skill import FigureReviewSkill
+    from geophysics_forward_plotting.skills.review.figure_review_skill import FigureReviewSkill
 
     config = Path(args.config)
     task = Planner.from_yaml(config)

@@ -4,7 +4,7 @@ import pytest
 
 from geophysics_forward_plotting.core.exceptions import DataValidationError
 from geophysics_forward_plotting.core.models import DataContext, FigureTask
-from geophysics_forward_plotting.skills.performance_skill import PerformanceSkill
+from geophysics_forward_plotting.skills.analysis.performance_skill import PerformanceSkill
 
 
 def test_single_series(tmp_path):

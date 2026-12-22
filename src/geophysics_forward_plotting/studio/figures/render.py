@@ -11,7 +11,7 @@ from matplotlib.text import Text
 from geophysics_forward_plotting import FigureTask
 from geophysics_forward_plotting.agent.review import run_review
 from geophysics_forward_plotting.core.enums import TaskType
-from geophysics_forward_plotting.skills.error_map_skill import ERROR_FORMULAS, error_values
+from geophysics_forward_plotting.skills.analysis.error_map_skill import ERROR_FORMULAS, error_values
 
 from ..datasets.data import CATALOG, PAIRS, prepare, require
 from .charts import chart

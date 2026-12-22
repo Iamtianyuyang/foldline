@@ -14,21 +14,21 @@ from geophysics_forward_plotting.skills.registry import SkillRegistry
 
 def _build_default_registry() -> SkillRegistry:
     """注册所有内置技能，返回默认 SkillRegistry。"""
-    from geophysics_forward_plotting.skills.data_inspector_skill import DataInspectorSkill
-    from geophysics_forward_plotting.skills.error_map_skill import ErrorMapSkill
-    from geophysics_forward_plotting.skills.export_skill import ExportSkill
-    from geophysics_forward_plotting.skills.figure_review_skill import FigureReviewSkill
-    from geophysics_forward_plotting.skills.multi_method_compare_skill import (
+    from geophysics_forward_plotting.skills import (
+        DataInspectorSkill,
+        ErrorMapSkill,
+        ExportSkill,
+        FigureReviewSkill,
         MultiMethodCompareSkill,
+        PerformanceSkill,
+        ShotRecordSkill,
+        SliceViewerSkill,
+        StyleSkill,
+        VelocityModelSkill,
+        Volume3DSkill,
+        WavefieldSnapshotSkill,
+        WiggleSkill,
     )
-    from geophysics_forward_plotting.skills.performance_skill import PerformanceSkill
-    from geophysics_forward_plotting.skills.shot_record_skill import ShotRecordSkill
-    from geophysics_forward_plotting.skills.sliceviewer_skill import SliceViewerSkill
-    from geophysics_forward_plotting.skills.style_skill import StyleSkill
-    from geophysics_forward_plotting.skills.velocity_model_skill import VelocityModelSkill
-    from geophysics_forward_plotting.skills.volume_3d_skill import Volume3DSkill
-    from geophysics_forward_plotting.skills.wavefield_snapshot_skill import WavefieldSnapshotSkill
-    from geophysics_forward_plotting.skills.wiggle_skill import WiggleSkill
 
     return SkillRegistry(
         [
@@ -79,7 +79,9 @@ class PlottingAgent:
     ) -> FigureResult:
         """执行任务并返回结果（含规范检查消息）。"""
         # Always inspect: direct arrays also need a stable layout before rendering.
-        from geophysics_forward_plotting.skills.data_inspector_skill import DataInspectorSkill
+        from geophysics_forward_plotting.skills.analysis.data_inspector_skill import (
+            DataInspectorSkill,
+        )
 
         source_context = context or DataContext()
         insp_result = DataInspectorSkill().run(task, source_context)

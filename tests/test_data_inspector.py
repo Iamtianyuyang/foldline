@@ -6,7 +6,7 @@ import pytest
 
 from geophysics_forward_plotting.core.enums import DataKind, DataLayout, TaskType
 from geophysics_forward_plotting.core.models import DataContext, FigureTask
-from geophysics_forward_plotting.skills.data_inspector_skill import (
+from geophysics_forward_plotting.skills.analysis.data_inspector_skill import (
     DataInspectorSkill,
     _infer_layout,
 )

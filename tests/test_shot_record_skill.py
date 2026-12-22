@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from geophysics_forward_plotting.core.models import DataContext, FigureTask
-from geophysics_forward_plotting.skills.shot_record_skill import ShotRecordSkill
+from geophysics_forward_plotting.skills.seismic.shot_record_skill import ShotRecordSkill
 
 
 @pytest.fixture()

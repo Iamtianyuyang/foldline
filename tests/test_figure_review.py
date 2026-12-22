@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from geophysics_forward_plotting.core.models import FigureResult
-from geophysics_forward_plotting.skills.figure_review_skill import FigureReviewSkill
+from geophysics_forward_plotting.skills.review.figure_review_skill import FigureReviewSkill
 
 
 def test_review_detects_transpose_upward_axis_and_independent_clim() -> None:

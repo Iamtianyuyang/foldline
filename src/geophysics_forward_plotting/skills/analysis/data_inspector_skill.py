@@ -13,7 +13,8 @@ from geophysics_forward_plotting.core.models import (
     FigureTask,
 )
 from geophysics_forward_plotting.core.validation import finite_value_range, validate_numeric_array
-from geophysics_forward_plotting.skills.base import BaseSkill
+
+from ..base import BaseSkill
 
 
 def _infer_layout(shape: tuple[int, ...], task_type: TaskType) -> DataLayout:
