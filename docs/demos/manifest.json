@@ -2,17 +2,17 @@
   "command": "python -m scripts.release.record_demo",
   "chromium": "155.0.8059.12",
   "data": "工作台合成示例，显示鼠标指示，压缩等待时间",
-  "ui_and_scenario_sha256": "85f1cfb0a37c112fb26d9234063dac6e0b6bdc8fb90e7dac9777c81429c38240",
+  "ui_and_scenario_sha256": "569f6a4eee4c02aeed1638352d3260ae4b1370419cbcf213a8ffdb0c4f10ff24",
   "files": {
     "compare.gif": {
       "width": 1280,
       "height": 800,
-      "sha256": "63020896e6ad0ca65afcac8da73a4f2062588c83e28b82ce687170db8aa709a7"
+      "sha256": "e25e66b501821f6a704fe53c492ea6131a6d7acb6f0302bf2b0504e1a96734c3"
     },
     "publish.gif": {
       "width": 1280,
       "height": 800,
-      "sha256": "364e8528750bd3aec81b3e0a23d878dcfc9571174e2f097d78c901fa0bd8850b"
+      "sha256": "b369fb3ba30a071537ab8a82440f7e0292e71dfad1c5aa7dc76a5d68073592bc"
     }
   }
 }

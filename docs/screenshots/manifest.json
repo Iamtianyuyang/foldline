@@ -2,57 +2,57 @@
   "command": "python -m scripts.verify.verify_studio --browser --captures docs/screenshots",
   "chromium": "155.0.8059.12",
   "data": "工作台合成示例",
-  "ui_and_scenario_sha256": "dfa8922f4d73853d5661cf3d2f5a884e0e8fac8cb90b90ab1c1646cae5d19eef",
+  "ui_and_scenario_sha256": "0a92bc5cd6ddaba622f1a1511d81c11abc5513d277b031aaf29dade7f2a7cb47",
   "files": {
     "gallery.png": {
       "width": 1440,
       "height": 900,
-      "sha256": "3b79e8953f588e1dcec2fc178d5b46e40d2c4cb5ec78e70f11b1167751f451cd"
+      "sha256": "b3f558162ce63c77e1b9fb0f05402ef9a68056e765e448d79efeef0ba833b2fd"
     },
     "comparison.png": {
       "width": 1440,
       "height": 900,
-      "sha256": "dd482b516339979f54365b41edf9c95b77dad72255e2b415fa82d5ccb3ee55e2"
+      "sha256": "25d7dc2db7e651d066f2aedf9a5817cee413f39d8f2c5660e83e5061f1607bf9"
     },
     "residuals.png": {
       "width": 1440,
       "height": 900,
-      "sha256": "3d1d1f863278c5e12115fe874acf23babbf471c464cdbe7b936d6ac5b8cc1bc1"
+      "sha256": "0f201ae853b0d940e850b856961f66c85aa69be5cdb2bfaf04ffeb578a0a7119"
     },
     "profile.png": {
       "width": 1440,
       "height": 900,
-      "sha256": "83d3c4bbd9408b085284a1c6f4e52bf41b85275621fea201e913ba02e9680209"
+      "sha256": "bffe737a1b65129e2bea7d9c461512667068a8143b1321395b6c57e2d04d23b2"
     },
     "workbench.png": {
       "width": 1440,
       "height": 900,
-      "sha256": "39bfaf23aeed1b5fe7f8666c25ea3684f7b27633f7a56c6a8a615fa99a8dfe51"
+      "sha256": "f362de47749929b6d1c3f2d2055684929b663ccb1a0c24fc82037653fe9718cd"
     },
     "volume.png": {
       "width": 1440,
       "height": 900,
-      "sha256": "88d2e64d86c82c84ad70bdced1c099554cc945a14771d15c214fb3a00b2b137b"
+      "sha256": "4132739e50f03c68ee5de1bfaa70fccf97b5241a0a8e409517ae9cf14f1fb6db"
     },
     "spectrum.png": {
       "width": 1440,
       "height": 900,
-      "sha256": "6aee24d28ab9f6dc1a2ef88e421e6029c24245d2f613ddfb9e80aba19888b5be"
+      "sha256": "cb6af23fc33abbfb5e442752051775c68542977be08f3988e734f3a4b578d1c6"
     },
     "export.png": {
       "width": 1440,
       "height": 900,
-      "sha256": "4568b715a259b02253c7023d3f2af15715f78ff614e3ea9e166a12d62f2a780a"
+      "sha256": "e2d983485ccb424c26970ca5548a4a3a998d963bb5b9226727e7be78cd8026a6"
     },
     "mobile.png": {
       "width": 390,
       "height": 844,
-      "sha256": "3ed23be74af9feda2778773cd7b4b81e21987acee8c4ad3d34c2583d5aab46c6"
+      "sha256": "842c3162814c9658edd43221bd1346cb9cecb0a8cbcd7e13b51f5abd90f261aa"
     },
     "workbench-mobile.png": {
       "width": 390,
       "height": 844,
-      "sha256": "afe3c8668f6514f82f4226599dd6ceef256296e998ad38a43fba7ffc95c99f1f"
+      "sha256": "2484359615585aed24b98679c6813b7750b39c75071e707bea0d92291f95221b"
     }
   }
 }

@@ -1,28 +1,25 @@
 # 层迹 Foldline 本机验收记录
 
-## 三维切片与格式扩展 · 本地预览
+## v0.2.0002 发布验收
 
-2026 年 12 月 15 日在 Windows x64 上使用合成数据验收。本次为本地预览，保留 `0.2.0001`，未改变 GitHub 已发布附件。操作方法见[导入说明](studio.md#选择输入)，复测命令见[回归流程](engineering.md#回归流程)。
+2026 年 12 月 22 日在 Windows x64 上使用合成数据验收。可在[发布页](https://github.com/Iamtianyuyang/foldline/releases/tag/v0.2.0002)下载程序，按[校验清单](https://github.com/Iamtianyuyang/foldline/releases/download/v0.2.0002/SHA256SUMS.txt)复核软件、MP4、三份 ZIP 和两本 PDF。工程命令见[验收流程](engineering.md)。
 
-| 项目 | 本地结果 |
+本次验收的 `GFP-Studio-0.2.0002-windows-x64.zip` 共 114,920,105 字节，SHA-256 为 `c913fa4a07b18a24f3d287e328111a4ca01e3f04e6dced551d45aefabd38ac7b`。此摘要仅适用于这份发行包。下列检查在系统路径没有 Python、含空格和中文的临时目录中完成。
+
+| 项目 | 实测结果 |
 |---|---|
-| 大文件寻址 | [大体积测试](../scripts/verify/verify_volumes.py)分别建立 32 GiB 的 NPY、BIN、二进制 DAT、NetCDF 及约 33.875 GiB 的 SEG-Y。通过 CLI、MCP 和浏览器提取末面，同一格式在三种入口的形状、数值范围、选项和快照 SHA-256 全部相同 |
-| 按需保存 | 连续面样本各取 262,144 个 float32 数值。数组快照为 256 × 1024，SEG-Y 为时间 × 道的 1024 × 256。每个 NPY 快照 1,048,704 字节，逐值与独立构造的预期切片相同。浏览器只发送选择、预览和确认请求 |
-| 跨线取道 | NPY、BIN 和 DAT 每隔 128 MiB 取一段，SEG-Y 沿规则道序每线取同一道位。四种格式分别在三种入口比对通过 |
-| 时间切片 | NPY 和 SEG-Y 使用 512 × 1024 × 16384 的稀疏合成体。索引 600 处预设 133 个非零值，其余为零。两个 512 × 1024 的快照均为 2,097,280 字节且 SHA-256 一致。验证了三种入口。仅使用二进制头和必要的标记道头，不代表真实观测的道头分布 |
-| 密集体时间切片 | 分别完整写入 NPY、小端 F 顺序的 DAT、大端 C 顺序的 BIN 和逐道填写头段的 SEG-Y。每份 272 条测线、每线 512 道、每道 2048 点，振幅共 1,088 MiB。三个入口在索引 600 处逐点对照独立公式并比对同格式摘要，均得到 272 × 512 的平面，每份快照 557,184 字节。SEG-Y 通过同一验证函数单独补测 |
-| [读取内存](../scripts/verify/measure_volume.py) | 每种格式用包内 Python 分别启动新进程，依次探查、预览切片并复核快照。按 Windows `PeakWorkingSetSize` 记录各进程的整个峰值，单位为 MiB。时间片 NPY 120.38、SEG-Y 121.91，跨线面 BIN 119.74、DAT 119.37，末面 NetCDF 127.82、HDF5 127.04、MATLAB 7.3 布局 127.34。各数组逻辑大小均为 32 GiB，后两项为仅写入末面的分块压缩合成文件。数值含解释器和依赖，不含 Rust、浏览器和绘图，不是内存上限 |
-| 密集体读取内存 | 临时盘空间不足以重复生成 1,088 MiB 密集体。使用 `--dense 16` 另测每份振幅 64 MiB 的 16 条测线，时间切片进程峰值分别为 NPY 148.84、SEG-Y 118.66、BIN 149.05、DAT 149.03 MiB。此数据只适用于该规模 |
-| Windows 本机文件 | 在隔离桌面通过系统文件选择器打开工作区外的中文路径。NPY、BIN、DAT 和 SEG-Y 均取出预期末面，取消选择后未创建记录。收件目录始终为空 |
-| 完整矩阵与容器 | [导入验收](../scripts/verify/verify_imports.py)对 37,748,864 字节的 3072 × 3072 密集 NPY 核对摘要与绘图。覆盖科学容器、中文工作表、文本、选错重试、切片文件复用、同长度修改、换索引与取消 |
-| 上传与数组上限 | `verify_imports.py --limits` 通过。分块传输 1,073,741,824 字节的 BIN 并核对完整文件的 SHA-256，前缀 561,741,824 字节，后接 8000 × 8000 个 float64 数据，共 512,000,000 字节。成功绘制剖面。再多 1 字节时返回 413，多 1 个值时返回 422，无临时文件或新增记录 |
-| [多格式练习包](volume-samples.txt) | 四种编码取出相同的 801 × 301 剖面，BIN、DAT、SEG-Y 相对 NPY 的 RMSE 均为零。SEG-Y 索引 600 的 11 × 301 水平切片与合成体在 1.20 s 处的数值逐点相同 |
-| 科研图件 | 两种后端环境各通过 124 组图型与纸宽组合的 150 和 240 dpi 检查。44 个图型共回读 48 份 CSV 和 NPY，最大单图平均 RGB 绝对差约为 2.90 × 10⁻⁷，通道范围 0 至 255 |
-| 工程回归 | Windows Rust 测试 21 项通过。Python 3.11.13、3.12.11 的 Matplotlib 兼容环境与 Python 3.12.11 配 CIGVis 0.3.2 的环境各通过 418 项。另测预览启动器在旧版占用 8765 时选取空闲端口，返回正确的 44 个图型和本机文件选择能力 |
-| 界面与手册 | Chromium 155 验证 18 种视口宽度，另在 320 和 390 px 检查切片窗口。核对[10 张实拍](screenshots/manifest.json)、[两段动图](demos/manifest.json)、7 页排版手册和含 44 个示例的 20 页图谱。另录制 53.75 秒的 NPY 剖面和 SEG-Y 时间切片操作，1440 × 900、20 帧/秒 |
-| 免安装包 | 本地 `GFP-Studio-0.2.0001-Foldline-preview-windows-x64.zip` 为 115,142,284 字节，SHA-256 为 `a925e002f9a401f4f9163dee71a89779ae72e4f068d2015292cfab9670625c45`。在系统路径没有 Python 的环境下解压，7 个图标尺寸、中文工作区清单重放、9 个 MCP 工具、全部 44 个图型的 600 dpi 导出及 10 张浏览器实拍的摘要核对通过 |
+| 运行时 | 七档图标与 ICO 原稿一致。程序使用随包的 Python 3.12.11、Matplotlib 3.11.0 和 CIGVis 0.3.2，返回 44 个图型 |
+| 服务和输入 | 命令行、绘图引擎和 MCP 握手都返回 `0.2.0002`。独立客户端识别出 `gfp-studio`、层迹 Foldline 和 9 个工具，完成两个 MCP 请求，验证了 46 Hz 谱峰与 1 Pa 有符号偏差 |
+| 三维切片与按需读取 | [大体积测试](../scripts/verify/verify_volumes.py)分别建立 32 GiB 的 NPY、BIN、二进制 DAT 和约 33.875 GiB 的 SEG-Y。CLI、MCP 与浏览器各取出末面、跨线面和时间切片，同一格式在三种入口的形状、逻辑字节、快照字节和 SHA-256 全部相同。密集体和容器导入另由[导入验收](../scripts/verify/verify_imports.py)覆盖 37,748,864 字节的数组、变量与工作表选择、预览复用、取消和切片导出 |
+| 上传与数组上限 | `verify_imports.py --limits` 通过。浏览器覆盖表格、数组和立方体选择器与快照方向。超出 1 GiB 的分块上传返回 413，多 1 个值返回 422，未留下临时文件或新增记录 |
+| 图件与导出 | 44 个图型全部完成 600 dpi 多格式导出，逐包检查 PNG 像素与分辨率、PDF 纸宽与文字、SVG 结构 |
+| 工作台 | [Chromium 实测](../scripts/verify/verify_design.py)覆盖 320 至 2048 px 的 18 个视口宽度。[浏览器联调](../scripts/verify/verify_browser.py)覆盖图型库、导入、编辑、取线、导出、重放和手机视图 |
+| 截图与演示 | 用本版免安装包与 Chromium 155 重拍 [10 张截图](screenshots/manifest.json)和[两段动图](demos/manifest.json)。比较与发布两段分别录制 23.25 和 17.90 秒，合并 MP4 为 1440 × 900 px、20 帧/秒、823 帧 |
+| 排版手册 | [网页版](design.html)通过 8 种屏宽检查。[打印稿](../output/pdf/gfp-design-standard.pdf)共 7 页 A4，含 10 个字阶样张和 3 档图宽标尺，第 3 至 5 页内嵌截图与本版实拍一致 |
+| 工程回归 | Windows Rust 测试 21 项通过，Python 3.12 环境通过 419 项。远端 CI 另在 Python 3.11 和 3.12 上运行同一套科学测试与 Linux 浏览器流程 |
+| 附件 | 六个文件连同 `SHA256SUMS.txt`（575 字节）一起发布。程序 114,920,105 字节；示例归档 27,525,008 字节，回读 44 个图型的 48 份数据，最大单图平均 RGB 绝对差 2.90 × 10⁻⁷；对比包 6,322,312 字节，13 个文件的四份数组摘要与 15 个指标经[独立复算](#复核四方法示例)通过；演示 MP4 3,619,337 字节；科研图谱 6,275,400 字节；排版手册 2,915,106 字节 |
 
-32 GiB 寻址样本按稀疏文件创建，只写必要头段、目标位置及少量用于排除错位读取的相邻标记。它们用于验证大偏移访问、切片语义和持久化占用。密集数组的整卷吞吐、跨道时间切片的最坏耗时和用户实测数据的几何关系需另外评估。
+三维测试体按稀疏文件创建，只写必要头段、目标位置及少量用于排除错位读取的相邻标记。它们用于验证大偏移访问、切片语义和持久化占用；密集数组的整卷吞吐、跨道时间切片的最坏耗时和用户实测数据的几何关系需另外评估。
 
 ## v0.2.0001 发布验收（历史）
 
@@ -45,6 +42,7 @@
 ## 历史构建
 
 - [层迹本地预览](https://github.com/Iamtianyuyang/foldline/blob/dc5c2b3f78c156e90294d5a2ad14355bb30b7db9/docs/verification.md)沿用首版版本号，未作为正式附件发布。该次的 258 个图型与视口组合检查仅对应预览构建。
+- [三维切片本地预览](https://github.com/Iamtianyuyang/foldline/blob/63d4595/docs/verification.md)同样保留 `0.2.0001`，未改变已发布附件。该次的 32 GiB 寻址、按需保存与 115,142,284 字节的预览包只对应预览构建。
 - [v0.2.0](https://github.com/Iamtianyuyang/foldline/releases/tag/v0.2.0)以图型库为首页。仓库改名后核对了原有 6 份附件和校验文件，大小和 SHA-256 均与留存文件一致。原始截图、演示与测试环境见[当时的验收记录](https://github.com/Iamtianyuyang/foldline/blob/v0.2.0/docs/verification.md)。
 
 ## 复核四方法示例
@@ -59,11 +57,11 @@
 | Method B | 0.278406 | 0.141797 | 5.64602 × 10⁻⁶ | 1.738432 | 1.302944 |
 | Method C | 0.362466 | 0.190192 | 4.07281 × 10⁻⁵ | 2.246169 | 1.696343 |
 
-[独立复算脚本](../examples/studio/verify_comparison.py)只用 Python 标准库和 NumPy，直接读取合成数据包和四方法导出包。四份数组摘要、每幅 92,661 个采样点的 15 个指标、461 个横向位置与残差、主图和残差色限均复核通过。示例归档包括 13 个文件，600 dpi 主图为 4200 × 3420 像素。将两个样例 ZIP 和完整解压的程序放在 `dist/releases/v0.2.0001/` 后，在仓库根目录用免安装包的解释器复核。
+[独立复算脚本](../examples/studio/verify_comparison.py)只用 Python 标准库和 NumPy，直接读取合成数据包和四方法导出包。四份数组摘要、每幅 92,661 个采样点的 15 个指标、461 个横向位置与残差、主图和残差色限均复核通过。示例归档包括 13 个文件，600 dpi 主图为 4200 × 3420 像素。将两个样例 ZIP 和完整解压的程序放在 `dist/releases/v0.2.0002/` 后，在仓库根目录用免安装包的解释器复核。
 
 ```powershell
-$dist = ".\dist\releases\v0.2.0001"
-& "$dist\GFP-Studio-0.2.0001-windows-x64\runtime\python.exe" -I -B -X utf8 examples/studio/verify_comparison.py "$dist\GFP-0.2.0001-samples.zip" "$dist\GFP-0.2.0001-comparison.zip"
+$dist = ".\dist\releases\v0.2.0002"
+& "$dist\GFP-Studio-0.2.0002-windows-x64\runtime\python.exe" -I -B -X utf8 examples/studio/verify_comparison.py "$dist\GFP-0.2.0002-samples.zip" "$dist\GFP-0.2.0002-comparison.zip"
 ```
 
 ## 适用边界

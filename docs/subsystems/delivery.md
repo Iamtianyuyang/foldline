@@ -27,6 +27,7 @@
 | [check_docs.py](../../scripts/verify/check_docs.py) | 对照两份包清单与中英文首页的仓库、版本和 Windows 下载地址，核对接口、文档、截图与动图，失败返回非零状态 |
 | [package_windows.py](../../scripts/release/package_windows.py) 与 [verify_windows.py](../../scripts/verify/verify_windows.py) | 编译程序图标和便携包，支持单独命名预览包，包外的同名 `.cmd` 用空闲端口启动，可设置环境变量 `FOLDLINE_NO_OPEN` 跳过打开浏览器。解压到独立目录后可逐尺寸验收程序图标 |
 | [sample_archive.py](../../scripts/release/sample_archive.py) 与 [verify_roundtrip.py](../../scripts/verify/verify_roundtrip.py) | 样例归档和输入回读验证 |
+| [comparison_archive.py](../../scripts/release/comparison_archive.py) | 在临时工作台导出四方法对比包，作为发布附件并供独立复算 |
 | [volume_samples.py](../../scripts/verify/volume_samples.py) | 生成同一地震体的 NPY、BIN、DAT、SEG-Y，复核剖面对比和水平切片后调用样例归档程序 |
 
 ## 数据流

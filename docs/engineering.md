@@ -191,7 +191,7 @@ uv run --no-sync python -m scripts.verify.verify_roundtrip --bin "$app/gfp-studi
 遵循[版本约定](../AGENTS.md#版本约定)。[version.txt](../src/geophysics_forward_plotting/version.txt) 是用户看到的版本号。`python -m scripts.release.release_version` 核对它与 Cargo 和 Python 包元数据的一致性，加 `--next` 只显示下一维护版。程序版本、Git 标签、发布页、文档和文件名保留前导零。两个包管理器的补丁号使用整数，例如公开版本 `0.2.0001` 对应包版本 `0.2.1`。
 
 1. 确认新版本未发布。一起更新版本文件、两份项目清单、锁文件、示例、下载地址和版本敏感的实拍记录。运行[回归流程](#回归流程)和[文档检查](#文档同步检查)。
-2. 先用新版本实拍界面，按[界面与排版](#界面与排版)重新生成随包手册。图型库截图中包含版本号。使用新目录打包，构建过程替换 Rust 诊断中的本机目录，强制重新安装当前 Python 项目，再对照源码核实打包文件。按上文[录制软件演示](#录制软件演示)验证最终发行包，再运行 `python -m scripts.build.build_design_guide --check`。检查样例回读、对比包复算和每个附件的 SHA-256。
+2. 先用新版本实拍界面，按[界面与排版](#界面与排版)重新生成随包手册。图型库截图中包含版本号。使用新目录打包，构建过程替换 Rust 诊断中的本机目录，强制重新安装当前 Python 项目，再对照源码核实打包文件。按上文[录制软件演示](#录制软件演示)验证最终发行包，再运行 `python -m scripts.build.build_design_guide --check`。用 `python -m scripts.release.comparison_archive --bin "<解压目录>/gfp-studio.exe" --python auto --out <新路径>.zip` 重新导出四方法对比包，检查样例回读、对比包复算和每个附件的 SHA-256。
 3. 推送经复核的提交，检查远端 CI。对通过验证的提交创建带 `v` 前缀的标签并推送。先建立草稿，上传软件、演示、示例、手册和 `SHA256SUMS.txt`，按文件名、长度与摘要逐一核对。
 4. 发布后从公开入口复查首页图片、下载链接和标签对应的提交。保留已发布的文件和摘要，后续修订用新的维护版。
 

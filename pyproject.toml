@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "geophysics-forward-plotting"
-version = "0.2.1"
+version = "0.2.2"
 description = "Scientific renderer and Agent Skills for Foldline, the GFP Studio geophysics workbench and MCP server"
 readme = "README.md"
 requires-python = ">=3.11"
