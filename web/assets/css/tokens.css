@@ -1,4 +1,4 @@
-/* Generated from DESIGN.md by scripts/design_tokens.py. */
+/* Generated from DESIGN.md by scripts/build/design_tokens.py. */
 :root {
   --primary: #262628;
   --deep: #111113;

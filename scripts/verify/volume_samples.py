@@ -13,9 +13,10 @@ import tempfile
 from pathlib import Path
 
 import numpy as np
-from sample_archive import ROOT, write_archive
-from studio_runtime import add_python_argument
-from verify_studio import ok, server, trace_bytes
+
+from scripts.lib.studio_runtime import add_python_argument
+from scripts.release.sample_archive import ROOT, write_archive
+from scripts.verify.verify_studio import ok, server, trace_bytes
 
 
 def write_data(folder, cube):

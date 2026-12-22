@@ -8,8 +8,9 @@ import os
 import struct
 from pathlib import Path
 
-from design_tokens import BRAND, FAVICON, check, design
 from playwright.sync_api import sync_playwright
+
+from scripts.build.design_tokens import BRAND, FAVICON, check, design
 
 ASSETS = BRAND.parent
 SIZES = (16, 24, 32, 48, 64, 128, 256)

@@ -44,4 +44,4 @@
 
 ## 验证
 
-按[界面与排版](../engineering.md#界面与排版)运行 [verify_browser.py](../../scripts/verify_browser.py) 的真实会话和 [verify_design.py](../../scripts/verify_design.py) 的尺寸检查。测试在冷启动、从导入数据恢复示例及撤销恢复时暂缓预览响应，核对等待期间的图像、报告和导出状态，再验证响应后的结果。[文件选择测试](../../scripts/verify_imports.py)和[大文件核对](../../scripts/verify_volumes.py)检查变量切换、大端和小端输入、取消及切片保存。另测键盘焦点、专注预览、面板收起、版面切换、清单回放和窄屏。
+按[界面与排版](../engineering.md#界面与排版)运行 [verify_browser.py](../../scripts/verify/verify_browser.py) 的真实会话和 [verify_design.py](../../scripts/verify/verify_design.py) 的尺寸检查。测试在冷启动、从导入数据恢复示例及撤销恢复时暂缓预览响应，核对等待期间的图像、报告和导出状态，再验证响应后的结果。[文件选择测试](../../scripts/verify/verify_imports.py)和[大文件核对](../../scripts/verify/verify_volumes.py)检查变量切换、大端和小端输入、取消及切片保存。另测键盘焦点、专注预览、面板收起、版面切换、清单回放和窄屏。

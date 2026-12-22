@@ -9,7 +9,7 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / "src/geophysics_forward_plotting/studio/catalog.json"
 CATALOG = json.loads(RAW.read_text("utf8"))
 GROUPS = defaultdict(list)
@@ -153,7 +153,7 @@ def main():
         path = ROOT / "docs" / name
         if args.check:
             if path.read_bytes().replace(b"\r\n", b"\n") != content:
-                raise SystemExit(f"Run python scripts/build_catalog.py to update {name}")
+                raise SystemExit(f"Run python -m scripts.build.build_catalog to update {name}")
         else:
             path.write_bytes(content)
     print(f"{len(CATALOG)} templates across {len(GROUPS)} categories")

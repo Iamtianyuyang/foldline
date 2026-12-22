@@ -22,7 +22,7 @@ VIEWPORTS = {
 }
 
 
-def source_digest(root: Path, scenario: str = "verify_browser.py") -> str:
+def source_digest(root: Path, scenario: str = "verify/verify_browser.py") -> str:
     """Keep the hash identical on LF and CRLF checkouts, without touching binary assets."""
     sources = [
         root / "scripts" / scenario,
@@ -58,7 +58,7 @@ def manifest(root: Path, version: str, images: dict[str, bytes]) -> dict:
             "sha256": hashlib.sha256(data).hexdigest(),
         }
     return {
-        "command": "python scripts/verify_studio.py --browser --captures docs/screenshots",
+        "command": "python -m scripts.verify.verify_studio --browser --captures docs/screenshots",
         "chromium": version,
         "data": "工作台合成示例",
         "ui_and_scenario_sha256": source_digest(root),
@@ -68,7 +68,7 @@ def manifest(root: Path, version: str, images: dict[str, bytes]) -> dict:
 
 def write_captures(folder: Path, version: str, images: dict[str, bytes]) -> None:
     """Write only after the complete browser test and all capture checks have passed."""
-    record = manifest(Path(__file__).resolve().parents[1], version, images)
+    record = manifest(Path(__file__).resolve().parents[2], version, images)
     folder.mkdir(parents=True, exist_ok=True)
     for name, data in images.items():
         (folder / (name + ".png")).write_bytes(data)
@@ -100,10 +100,10 @@ def demo_manifest(root: Path, folder: Path, version: str) -> dict:
             "sha256": hashlib.sha256(data).hexdigest(),
         }
     return {
-        "command": "python scripts/record_demo.py",
+        "command": "python -m scripts.release.record_demo",
         "chromium": version,
         "data": "工作台合成示例，显示鼠标指示，压缩等待时间",
-        "ui_and_scenario_sha256": source_digest(root, "record_demo.py"),
+        "ui_and_scenario_sha256": source_digest(root, "release/record_demo.py"),
         "files": files,
     }
 

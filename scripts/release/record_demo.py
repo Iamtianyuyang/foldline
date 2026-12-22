@@ -13,10 +13,11 @@ import zipfile
 from pathlib import Path
 
 from playwright.sync_api import Locator, Page, expect, sync_playwright
-from release_version import ROOT, read_version
-from screenshot_manifest import demo_manifest
-from studio_runtime import add_python_argument
-from verify_studio import ok, server
+
+from scripts.lib.studio_runtime import add_python_argument
+from scripts.release.release_version import ROOT, read_version
+from scripts.release.screenshot_manifest import demo_manifest
+from scripts.verify.verify_studio import ok, server
 
 FPS = 20
 SIZE = (1440, 900)

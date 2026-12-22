@@ -10,10 +10,11 @@ from pathlib import Path
 
 import numpy as np
 from playwright.sync_api import expect, sync_playwright
-from record_demo import FPS, SIZE, Recording, ffmpeg
-from studio_runtime import add_python_argument
-from verify_studio import server
-from volume_samples import example_cube, write_data
+
+from scripts.lib.studio_runtime import add_python_argument
+from scripts.release.record_demo import FPS, SIZE, Recording, ffmpeg
+from scripts.verify.verify_studio import server
+from scripts.verify.volume_samples import example_cube, write_data
 
 
 def record_plane(rec, folder, cube, url, time_slice):

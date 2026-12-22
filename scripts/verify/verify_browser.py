@@ -9,8 +9,9 @@ from pathlib import Path
 
 import numpy as np
 from playwright.sync_api import expect, sync_playwright
-from screenshot_manifest import write_captures
-from verify_design import gallery_checks, type_check, workbench_checks
+
+from scripts.release.screenshot_manifest import write_captures
+from scripts.verify.verify_design import gallery_checks, type_check, workbench_checks
 
 
 def browser_checks(base: str, folder: Path, captures: Path | None) -> None:

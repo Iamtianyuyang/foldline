@@ -10,9 +10,10 @@ import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from design_tokens import ROOT, check, design
 from playwright.sync_api import sync_playwright
 from pypdf import PdfReader
+
+from scripts.build.design_tokens import ROOT, check, design
 
 SOURCE = ROOT / "docs/design.html"
 PDF = ROOT / "output/pdf/gfp-design-standard.pdf"
@@ -147,7 +148,7 @@ def main():
             if stale:
                 raise ValueError(
                     f"Stale guide text or images on {', '.join(stale)}. "
-                    "Run python scripts/build_design_guide.py"
+                    "Run python -m scripts.build.build_design_guide"
                 )
         if args.standalone:
             if args.check:

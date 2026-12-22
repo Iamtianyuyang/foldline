@@ -13,8 +13,9 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
-from studio_runtime import add_python_argument
-from verify_studio import ok, server
+
+from scripts.lib.studio_runtime import add_python_argument
+from scripts.verify.verify_studio import ok, server
 
 
 def pixels(preview):

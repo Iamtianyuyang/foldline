@@ -183,7 +183,7 @@ components:
 **层迹 Foldline** 是界面品牌，工程与发行名称沿用 GFP Studio。启动后先展示单炮记录合成示例，主图居中，工具和参数分列两侧。工作台、图型库、导出记录、数据管理、MCP 配置、帮助页及后续新增界面采用同一套白瓷标志、字体和布局。图内遵循科研规范。可翻阅[图解版](output/pdf/gfp-design-standard.pdf)或打开[可打印的网页](docs/design.html)。
 
 - 变更前读取本文件和 [项目约定](AGENTS.md)。用户指定的视觉或期刊要求适用于对应交付物，保留科学含义，记录例外缘由。
-- 上方 YAML 定义界面颜色、字阶、间距、圆角和控件尺寸。`scripts/design_tokens.py` 将它编译为 [web/assets/css/tokens.css](web/assets/css/tokens.css)。避免在页面和组件里另起一套样式。
+- 上方 YAML 定义界面颜色、字阶、间距、圆角和控件尺寸。`scripts/build/design_tokens.py` 将它编译为 [web/assets/css/tokens.css](web/assets/css/tokens.css)。避免在页面和组件里另起一套样式。
 - 所有屏幕尺寸以浏览器初始字号 16 px、100% 缩放为基准。字体、主要间距和固定栏宽使用 rem，断点使用 em。浏览器缩放或改变默认字号时按可用空间重新排布。论文文字以 pt 计，图幅以英寸计。
 
 ## Colors
@@ -299,7 +299,7 @@ components:
 
 - 以完整图标边长 D 为单位。独立展示四边净空至少 D/4。水平组合中，图标与字标留约 D/4，按 4 px 网格取整。成组独立展示时，外围距无关元素至少 D/4。
 - 桌面 D = 36，紧凑 D = 32。图标和字标之间固定 8 px。对外展示可使用[矢量字标原稿](output/brand/foldline-wordmark.svg)，工作台顶栏采用系统字体。字标保持 **Foldline**，20/24 px、700，大小写不变，垂直居中。640 px 及以下工作台和图型库隐藏字标，368 px 及以下工作台同时隐藏图标，给编辑命令留空间。数据和记录页在 368 px 及以下使用 16/24 的紧凑字标，304 px 及以下隐藏字标。
-- 32 px 及以上使用白瓷原稿。[单色矢量原稿](output/brand/foldline-symbol.svg)采用 100 × 100 坐标，保留 F 的地层曲线。`scripts/design_tokens.py` 将其与本规范灰阶合成为[浏览器页签图标](web/assets/media/mark.svg)，最小显示尺寸为 16 px。论文正文和科学图件内不放品牌水印。
+- 32 px 及以上使用白瓷原稿。[单色矢量原稿](output/brand/foldline-symbol.svg)采用 100 × 100 坐标，保留 F 的地层曲线。`scripts/build/design_tokens.py` 将其与本规范灰阶合成为[浏览器页签图标](web/assets/media/mark.svg)，最小显示尺寸为 16 px。论文正文和科学图件内不放品牌水印。
 - 功能图标统一 24 × 24 坐标，线宽 1.7，圆线帽、圆连接，常规显示为 16 至 21 px，主导航当前项线宽加至 2。分段选项圆角 4，字段和按钮 8，卡片 12，弹窗 16。
 
 ## Components
@@ -316,6 +316,6 @@ components:
 ## Do's and Don'ts
 
 1. **实现前**　先选现有字体角色、分栏和间距。新增规格需说明用途，在此文件统一登记。仅需期刊特例时限定在对应图件，避免影响其他模板。
-2. **实现中**　调整 YAML 后执行 `python scripts/design_tokens.py`。只修改派生样式会在检查时失败。同步 [.impeccable/design.json](.impeccable/design.json) 的组件样例及[图解源文件](docs/design.html)。
-3. **交付前**　执行 `python scripts/design_tokens.py --check` 和 `python scripts/verify_studio.py --browser`。检查桌面、临界宽度、窄屏、长文件名、键盘焦点、明暗状态和完整图幅。图件变动另运行 `python scripts/verify_layout.py` 与 `gfp agent-skills validate`。
-4. **留证**　有视觉改动时重新截图，运行 `python scripts/build_design_guide.py` 更新图解版，同步[工程验收文档](docs/engineering.md)。禁止未经说明在单个页面引入新字号、独立品牌色或随意缩放论文标注。
+2. **实现中**　调整 YAML 后执行 `python -m scripts.build.design_tokens`。只修改派生样式会在检查时失败。同步 [.impeccable/design.json](.impeccable/design.json) 的组件样例及[图解源文件](docs/design.html)。
+3. **交付前**　执行 `python -m scripts.build.design_tokens --check` 和 `python -m scripts.verify.verify_studio --browser`。检查桌面、临界宽度、窄屏、长文件名、键盘焦点、明暗状态和完整图幅。图件变动另运行 `python -m scripts.verify.verify_layout` 与 `gfp agent-skills validate`。
+4. **留证**　有视觉改动时重新截图，运行 `python -m scripts.build.build_design_guide` 更新图解版，同步[工程验收文档](docs/engineering.md)。禁止未经说明在单个页面引入新字号、独立品牌色或随意缩放论文标注。

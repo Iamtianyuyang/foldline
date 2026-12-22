@@ -14,8 +14,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 @pytest.fixture
 def release(monkeypatch):
-    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
-    import release_version
+    monkeypatch.syspath_prepend(str(ROOT))
+    from scripts.release import release_version
 
     return release_version
 
@@ -50,8 +50,8 @@ def test_application_and_package_versions_agree(release, tmp_path):
 
 
 def test_stale_wheel_rejected_even_at_same_version(monkeypatch, tmp_path):
-    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
-    from package_windows import verify_sources
+    monkeypatch.syspath_prepend(str(ROOT))
+    from scripts.release.package_windows import verify_sources
 
     packages = tmp_path / "packages"
     src = tmp_path / "src/geophysics_forward_plotting"
@@ -74,8 +74,8 @@ def test_stale_wheel_rejected_even_at_same_version(monkeypatch, tmp_path):
 
 
 def test_release_remaps_paths_and_checks_result(monkeypatch, tmp_path):
-    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
-    import package_windows
+    monkeypatch.syspath_prepend(str(ROOT))
+    from scripts.release import package_windows
 
     monkeypatch.setattr(package_windows, "ROOT", tmp_path)
     monkeypatch.setenv("CARGO_ENCODED_RUSTFLAGS", "-C\x1fdebuginfo=0")
@@ -103,8 +103,8 @@ def test_release_remaps_paths_and_checks_result(monkeypatch, tmp_path):
 
 
 def test_windows_icon_resource_tracks_changes(monkeypatch, tmp_path):
-    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
-    import package_windows as package
+    monkeypatch.syspath_prepend(str(ROOT))
+    from scripts.release import package_windows as package
 
     monkeypatch.setattr(package, "ROOT", tmp_path)
     source = tmp_path / "品牌 图标.ico"
@@ -131,8 +131,8 @@ def test_windows_icon_resource_tracks_changes(monkeypatch, tmp_path):
 
 
 def test_preview_launcher_is_relative_and_keeps_existing_files(monkeypatch, tmp_path):
-    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
-    from package_windows import preview_launcher
+    monkeypatch.syspath_prepend(str(ROOT))
+    from scripts.release.package_windows import preview_launcher
 
     folder = tmp_path / "预览 0.2.0001"
     folder.mkdir()
@@ -147,8 +147,8 @@ def test_preview_launcher_is_relative_and_keeps_existing_files(monkeypatch, tmp_
 
 
 def test_studio_scripts_keep_virtual_environment_interpreter(monkeypatch, tmp_path):
-    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
-    from studio_runtime import add_python_argument
+    monkeypatch.syspath_prepend(str(ROOT))
+    from scripts.lib.studio_runtime import add_python_argument
 
     monkeypatch.chdir(tmp_path)
     link = Path(".venv/bin/python")

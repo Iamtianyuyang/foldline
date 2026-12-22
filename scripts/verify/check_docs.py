@@ -12,14 +12,10 @@ from collections.abc import Iterable
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-if __package__:
-    from .release_version import read_version
-    from .screenshot_manifest import VIEWPORTS, check_captures, check_demos
-else:
-    from release_version import read_version
-    from screenshot_manifest import VIEWPORTS, check_captures, check_demos
+from scripts.release.release_version import read_version
+from scripts.release.screenshot_manifest import VIEWPORTS, check_captures, check_demos
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = "src/geophysics_forward_plotting"
 SUBSYSTEMS = "docs/subsystems"
 SECTIONS = ("职责", "接口", "数据流", "状态管理", "依赖关系", "验证")

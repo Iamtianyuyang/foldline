@@ -39,4 +39,4 @@
 
 ## 验证
 
-运行 `cargo test --locked failed_import_and_abnormal_exit_leave_no_records`，再用 [verify_studio.py](../../scripts/verify_studio.py) 验证队列、预览与正式导出。排查依赖先执行 `doctor`，再看服务进程的标准错误。
+运行 `cargo test --locked failed_import_and_abnormal_exit_leave_no_records`，再用 [verify_studio.py](../../scripts/verify/verify_studio.py) 验证队列、预览与正式导出。排查依赖先执行 `doctor`，再看服务进程的标准错误。

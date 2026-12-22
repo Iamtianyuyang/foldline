@@ -13,7 +13,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-from package_windows import ICON, ICON_ID, ROOT, sha256
+from scripts.release.package_windows import ICON, ICON_ID, ROOT, sha256
 
 
 def verify_icon(exe: Path, source: Path = ICON) -> None:
@@ -64,6 +64,19 @@ def verify_icon(exe: Path, source: Path = ICON) -> None:
                 raise ValueError(f"图标内容与原稿不符，尺寸 {size} px")
     finally:
         kernel.FreeLibrary(module)
+
+
+def module_command(module: str, *arguments: str) -> list[str]:
+    """Run a repository script by module name from the extracted archive directory."""
+    return [
+        sys.executable,
+        "-u",
+        "-c",
+        "import sys; sys.path.insert(0, sys.argv.pop(1)); "
+        f"from {module} import main; main()",
+        str(ROOT),
+        *arguments,
+    ]
 
 
 def main():
@@ -124,15 +137,13 @@ def main():
         assert job["id"] != again["id"]
         assert job["report"]["metadata"] == again["report"]["metadata"]
         print("Replayed four-panel example in workspace with non-ASCII name", flush=True)
-        verify = [
-            sys.executable,
-            "-u",
-            ROOT / "scripts/verify_studio.py",
+        verify = module_command(
+            "scripts.verify.verify_studio",
             "--bin",
-            exe,
+            str(exe),
             "--python",
             "auto",
-        ]
+        )
         if args.all:
             verify.append("--all")
         if args.browser or args.captures:
@@ -143,15 +154,14 @@ def main():
         for script in ("verify_imports.py", "verify_volumes.py"):
             if script == "verify_volumes.py" and not args.all:
                 continue
-            inputs = [
-                sys.executable,
-                "-u",
-                ROOT / "scripts" / script,
+            module = f"scripts.verify.{script.removesuffix('.py')}"
+            inputs = module_command(
+                module,
                 "--bin",
-                exe,
+                str(exe),
                 "--python",
                 "auto",
-            ]
+            )
             if args.browser or args.captures:
                 inputs.append("--browser")
             subprocess.run(inputs, cwd=parent, env=env, check=True)

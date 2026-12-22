@@ -18,7 +18,8 @@ import time
 from pathlib import Path
 
 import numpy as np
-from studio_runtime import add_python_argument
+
+from scripts.lib.studio_runtime import add_python_argument
 
 # 32 GiB of IEEE float32 samples. Use an asymmetric plane to expose swapped axes.
 LINES, TRACES, SAMPLES = SHAPE = (32768, 256, 1024)

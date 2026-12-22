@@ -9,7 +9,7 @@ gfp agent-skills list
 gfp agent-skills validate
 ```
 
-在源码仓库也可运行 `python scripts/manage_agent_skills.py validate`。优先使用项目的 `skills/`，安装包可使用构建时收录的副本。`--project-root` 指定查找起点。更新一项后校验整套，定位报错的技能目录并修复源文件。发现和校验流程见[子系统说明](subsystems/skills.md)。
+在源码仓库也可运行 `python -m scripts.agent.manage_agent_skills validate`。优先使用项目的 `skills/`，安装包可使用构建时收录的副本。`--project-root` 指定查找起点。更新一项后校验整套，定位报错的技能目录并修复源文件。发现和校验流程见[子系统说明](subsystems/skills.md)。
 
 ## 安装到项目
 

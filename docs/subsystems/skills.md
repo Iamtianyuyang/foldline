@@ -20,7 +20,7 @@
 
 ## 依赖关系
 
-依赖 PyYAML 和本机文件系统。调用方是 [Python CLI](python.md) 与源码仓库的 [manage_agent_skills.py](../../scripts/manage_agent_skills.py)。工具启动时读取的[项目开发规范](../../AGENTS.md)独立于这些按科研任务选择的技能。
+依赖 PyYAML 和本机文件系统。调用方是 [Python CLI](python.md) 与源码仓库的 [manage_agent_skills.py](../../scripts/agent/manage_agent_skills.py)。工具启动时读取的[项目开发规范](../../AGENTS.md)独立于这些按科研任务选择的技能。
 
 ## 验证
 

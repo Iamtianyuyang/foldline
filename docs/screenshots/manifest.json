@@ -1,8 +1,8 @@
 {
-  "command": "python scripts/verify_studio.py --browser --captures docs/screenshots",
+  "command": "python -m scripts.verify.verify_studio --browser --captures docs/screenshots",
   "chromium": "155.0.8059.12",
   "data": "工作台合成示例",
-  "ui_and_scenario_sha256": "6f55bf904dc30eb801aa5184a92ae50136dbc6b76e06f22e26b61d404b105f92",
+  "ui_and_scenario_sha256": "dfa8922f4d73853d5661cf3d2f5a884e0e8fac8cb90b90ab1c1646cae5d19eef",
   "files": {
     "gallery.png": {
       "width": 1440,

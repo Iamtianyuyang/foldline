@@ -14,6 +14,7 @@ import tempfile
 from pathlib import Path
 
 MIB = 1024**2
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def peak_bytes():
@@ -92,7 +93,8 @@ def compressed_fixture(path):
 
 def measure(runtime, ext, *, dense=None, pilot=False):
     import numpy as np
-    from verify_volumes import check, dense_fixture, fixture, time_fixture
+
+    from scripts.verify.verify_volumes import check, dense_fixture, fixture, time_fixture
 
     with tempfile.TemporaryDirectory(prefix="foldline-memory-") as tmp:
         path = Path(tmp) / ("volume." + ext)
@@ -109,7 +111,19 @@ def measure(runtime, ext, *, dense=None, pilot=False):
         before = shutil.disk_usage(tmp).free
         env = dict(os.environ, MPLCONFIGDIR=str(Path(tmp) / "cache"), OPENBLAS_NUM_THREADS="1")
         result = subprocess.run(
-            [runtime, "-I", "-B", "-X", "utf8", Path(__file__).resolve(), "--reader", path],
+            [
+                runtime,
+                "-I",
+                "-B",
+                "-X",
+                "utf8",
+                "-c",
+                "import sys; sys.path.insert(0, sys.argv.pop(1)); "
+                "from scripts.verify.measure_volume import main; main()",
+                str(ROOT),
+                "--reader",
+                path,
+            ],
             input=json.dumps(opts).encode(),
             timeout=320,
             env=env,
@@ -141,7 +155,7 @@ def main():
     if args.reader:
         print(json.dumps(reader(args.reader, json.load(sys.stdin))))
         return
-    from verify_volumes import CheckFailed
+    from scripts.verify.verify_volumes import CheckFailed
 
     if args.dense is not None and not 2 <= args.dense <= 272:
         parser.error("测线数范围为 2 至 272")

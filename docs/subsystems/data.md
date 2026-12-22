@@ -33,4 +33,4 @@
 
 ## 验证
 
-执行 `python -m pytest tests/test_io.py tests/test_studio_data.py tests/test_studio_tables.py tests/test_studio_containers.py tests/test_studio_seismic.py tests/test_studio_volumes.py tests/test_studio_sparse.py`。大文件、交互选择和快照验证见[回归流程](../engineering.md#回归流程)。涉及端序或道集时用 [verify_studio.py](../../scripts/verify_studio.py) 比较 BIN、SEG-Y、SU 和基准数组。涉及示例时再执行 [verify_roundtrip.py](../../scripts/verify_roundtrip.py)。
+执行 `python -m pytest tests/test_io.py tests/test_studio_data.py tests/test_studio_tables.py tests/test_studio_containers.py tests/test_studio_seismic.py tests/test_studio_volumes.py tests/test_studio_sparse.py`。大文件、交互选择和快照验证见[回归流程](../engineering.md#回归流程)。涉及端序或道集时用 [verify_studio.py](../../scripts/verify/verify_studio.py) 比较 BIN、SEG-Y、SU 和基准数组。涉及示例时再执行 [verify_roundtrip.py](../../scripts/verify/verify_roundtrip.py)。

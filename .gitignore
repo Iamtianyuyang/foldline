@@ -21,6 +21,7 @@ venv/
 .opencode/skills/
 dist/
 build/
+!scripts/build/
 .gfp/
 /outputs/
 /target/

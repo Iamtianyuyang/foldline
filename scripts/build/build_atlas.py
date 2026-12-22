@@ -10,14 +10,15 @@ import tempfile
 from pathlib import Path
 
 import matplotlib as mpl
-from build_catalog import CATALOG, GROUPS, REFERENCES, ROOT, inputs
-from design_tokens import design
 from pypdf import PdfReader
 from reportlab.lib.colors import HexColor
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
+
+from scripts.build.build_catalog import CATALOG, GROUPS, REFERENCES, ROOT, inputs
+from scripts.build.design_tokens import design
 
 mpl.use("Agg")
 from matplotlib import pyplot as plt

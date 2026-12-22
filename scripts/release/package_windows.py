@@ -14,9 +14,9 @@ import urllib.request
 from importlib import metadata
 from pathlib import Path
 
-from release_version import read_version
+from scripts.release.release_version import read_version
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 VERSION = read_version(ROOT)
 ICON = ROOT / "output/brand/foldline.ico"
 ICON_ID = 1

@@ -9,7 +9,7 @@ from pathlib import Path
 
 import yaml
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 WEB = ROOT / "web"
 CSS = WEB / "assets/css/tokens.css"
 BRAND = ROOT / "output/brand/foldline-porcelain.png"
@@ -32,7 +32,7 @@ def rem(value):
 
 def css(d):
     result = [
-        "/* Generated from DESIGN.md by scripts/design_tokens.py. */",
+        "/* Generated from DESIGN.md by scripts/build/design_tokens.py. */",
         ":root {",
     ]
     for key, value in d["colors"].items():
@@ -78,11 +78,11 @@ def favicon(d):
 def check(d):
     issues = []
     if not CSS.is_file() or CSS.read_text("utf-8") != css(d):
-        issues.append("Stale web/assets/css/tokens.css. Run python scripts/design_tokens.py")
+        issues.append("Stale web/assets/css/tokens.css. Run python -m scripts.build.design_tokens")
     if not MARK.is_file() or MARK.read_bytes() != BRAND.read_bytes():
         issues.append("The white porcelain app mark must match the approved master")
     if not FAVICON.is_file() or FAVICON.read_text("utf-8") != favicon(d):
-        issues.append("Stale Foldline favicon. Run python scripts/design_tokens.py")
+        issues.append("Stale Foldline favicon. Run python -m scripts.build.design_tokens")
     page = (WEB / "index.html").read_text("utf-8")
     for asset in ("css/tokens.css", "media/porcelain.png", "media/mark.svg"):
         if f'/assets/{asset}"' not in page:

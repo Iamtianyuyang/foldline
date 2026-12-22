@@ -29,7 +29,7 @@
 | 安装环境、构建、回归和发布 | [安装说明](install.md)与[工程规范](engineering.md)分别负责使用与开发 | 核对依赖清单、锁文件、CI 和实际脚本 |
 | 图型和输入说明 | [catalog.json](../src/geophysics_forward_plotting/studio/catalog.json) | 由脚本生成清单、CSV 和缩略图，人工复核图谱 |
 | 科研规范和可执行行为 | [skills/](../skills/)与[绘图包](../src/geophysics_forward_plotting/) | [规则索引](conventions.md)负责指路，[工作台手册](studio.md)负责解释界面中的指标 |
-| 视觉与实际截图 | [DESIGN.md](../DESIGN.md)与[真实浏览器验收](../scripts/verify_browser.py) | 更新派生样式、截图与[动图](../scripts/record_demo.py)记录和[图解手册](design.html) |
+| 视觉与实际截图 | [DESIGN.md](../DESIGN.md)与[真实浏览器验收](../scripts/verify/verify_browser.py) | 更新派生样式、截图与[动图](../scripts/release/record_demo.py)记录和[图解手册](design.html) |
 | 历史实测结果 | [verification.md](verification.md) | 只记录实际验证过的构建、环境和样本。分发用的[启动说明](portable.txt)与[样例说明](sample-data.txt)随对应文件交付 |
 
 修改后运行[文档同步检查](engineering.md#文档同步检查)。检查会核对可枚举的事实，研究结论、说明是否准确和截图是否易读仍需人工复核。

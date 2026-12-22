@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from design_tokens import design
+from scripts.build.design_tokens import design
 
 WIDTHS = [
     # viewport, columns, desktop rail, settings, gutter, gap

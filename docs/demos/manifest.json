@@ -1,8 +1,8 @@
 {
-  "command": "python scripts/record_demo.py",
+  "command": "python -m scripts.release.record_demo",
   "chromium": "155.0.8059.12",
   "data": "工作台合成示例，显示鼠标指示，压缩等待时间",
-  "ui_and_scenario_sha256": "deafa7b89b6ae5adda937b95919f894a31322f850fd85bdc35f72bb58270b2e3",
+  "ui_and_scenario_sha256": "85f1cfb0a37c112fb26d9234063dac6e0b6bdc8fb90e7dac9777c81429c38240",
   "files": {
     "compare.gif": {
       "width": 1280,

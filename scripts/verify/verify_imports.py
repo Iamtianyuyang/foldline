@@ -15,8 +15,9 @@ import h5py
 import numpy as np
 from openpyxl import Workbook
 from scipy.io import netcdf_file, savemat
-from studio_runtime import add_python_argument
-from verify_studio import check_bundle, ok, server, trace_bytes
+
+from scripts.lib.studio_runtime import add_python_argument
+from scripts.verify.verify_studio import check_bundle, ok, server, trace_bytes
 
 
 def small_files(root):

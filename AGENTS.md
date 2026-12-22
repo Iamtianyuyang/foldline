@@ -37,4 +37,4 @@
 
 ## 完成条件
 
-按[工程规范](docs/engineering.md)运行与改动相关的检查。任何交付都要从仓库根运行 `python scripts/check_docs.py` 和 `git diff --check`。涉及科研规范时运行 `gfp agent-skills validate`，涉及界面时运行 `python scripts/design_tokens.py --check` 和真实浏览器验收。核对文档中出现的命令、链接、样例和输出。交付时列出实际验证结果、未覆盖环境及仍需人工确认的科学假设。
+按[工程规范](docs/engineering.md)运行与改动相关的检查。任何交付都要从仓库根运行 `python -m scripts.verify.check_docs` 和 `git diff --check`。涉及科研规范时运行 `gfp agent-skills validate`，涉及界面时运行 `python -m scripts.build.design_tokens --check` 和真实浏览器验收。核对文档中出现的命令、链接、样例和输出。交付时列出实际验证结果、未覆盖环境及仍需人工确认的科学假设。

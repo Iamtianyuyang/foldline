@@ -19,7 +19,7 @@
 | [工作台科学绘图](science.md) | [`studio/`](../../src/geophysics_forward_plotting/studio/) | 选区、领域计算、图件组合、审查与坐标测量 |
 | [Python 任务与方法评估](python.md) | [`Python 包`](../../src/geophysics_forward_plotting/) · [`示例配置`](../../examples/configs/) · [`示例脚本`](../../examples/scripts/) · [`示例输入`](../../examples/data/) | 任务模型、YAML、执行技能、方法评估和 Python CLI |
 | [绘图后端与导出](backend.md) | [`backend/`](../../src/geophysics_forward_plotting/backend/) · [`utils/axes.py`](../../src/geophysics_forward_plotting/utils/axes.py) · [`utils/colors.py`](../../src/geophysics_forward_plotting/utils/colors.py) · [`utils/export.py`](../../src/geophysics_forward_plotting/utils/export.py) | CIGVis、Matplotlib、轴序、颜色范围和图像写出 |
-| [Agent Skills 目录](skills.md) | [`skills/`](../../skills/) · [`agent_skills.py`](../../src/geophysics_forward_plotting/agent_skills.py) · [`scripts/manage_agent_skills.py`](../../scripts/manage_agent_skills.py) | 文本技能发现、校验、安装与工具副本 |
+| [Agent Skills 目录](skills.md) | [`skills/`](../../skills/) · [`agent_skills.py`](../../src/geophysics_forward_plotting/agent_skills.py) · [`scripts/agent/manage_agent_skills.py`](../../scripts/agent/manage_agent_skills.py) | 文本技能发现、校验、安装与工具副本 |
 | [构建、文档与验收](delivery.md) | [`scripts/`](../../scripts/) · [`version.txt`](../../src/geophysics_forward_plotting/version.txt) · [`工作台示例与复算`](../../examples/studio/) · [`tests/`](../../tests/) · [`studio/src/tests/`](../../studio/src/tests/) · [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) · [`Cargo.toml`](../../Cargo.toml) · [`Cargo.lock`](../../Cargo.lock) · [`pyproject.toml`](../../pyproject.toml) · [`uv.lock`](../../uv.lock) · [`environment.yml`](../../environment.yml) | 依赖、派生资源、软件包、检查脚本和 CI |
 
 ## 从故障入手

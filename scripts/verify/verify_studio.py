@@ -22,7 +22,8 @@ import httpx
 import numpy as np
 from PIL import Image
 from pypdf import PdfReader
-from studio_runtime import add_python_argument
+
+from scripts.lib.studio_runtime import add_python_argument
 
 SAMPLING = dict(dx=0.05, dy=0.004, x0=-2.5, y0=0.7, order="yx")
 HEADERS = {"x-gfp": "studio"}
@@ -250,7 +251,7 @@ def api_checks(client, root):
 
 async def documented_previews(session, client):
     """Exercise the literal requests readers copy from the public MCP guide."""
-    guide = Path(__file__).resolve().parents[1] / "docs" / "mcp.md"
+    guide = Path(__file__).resolve().parents[2] / "docs" / "mcp.md"
     blocks = re.findall(r"^```json\n(.*?)^```", guide.read_text("utf-8"), re.M | re.S)
     examples = [json.loads(block) for block in blocks]
     (demo,) = [item for item in examples if item.get("source") == "demo"]

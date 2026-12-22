@@ -53,4 +53,4 @@ Axum、Tokio、RustEmbed 与 schemars。读取[目录](catalog.md)、[工作区]
 
 ## 验证
 
-[Rust 测试](../../studio/src/tests/)覆盖资源、Schema 和本机访问约束。[导入验收](../../scripts/verify_imports.py)检查实际文件、选择、取消和来源变化。[集成验收](../../scripts/verify_studio.py)启动隔离服务，检查非法请求、导入、导出、清单和删除。用缺失的解释器区分存活检查和实际引擎可用性。
+[Rust 测试](../../studio/src/tests/)覆盖资源、Schema 和本机访问约束。[导入验收](../../scripts/verify/verify_imports.py)检查实际文件、选择、取消和来源变化。[集成验收](../../scripts/verify/verify_studio.py)启动隔离服务，检查非法请求、导入、导出、清单和删除。用缺失的解释器区分存活检查和实际引擎可用性。

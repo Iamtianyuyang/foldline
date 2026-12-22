@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 @pytest.fixture
 def docs(monkeypatch):
     monkeypatch.syspath_prepend(str(ROOT))
-    from scripts.check_docs import Documents
+    from scripts.verify.check_docs import Documents
 
     result = Documents(ROOT)
     result.shared_pages()
@@ -75,7 +75,7 @@ def test_navigation_and_duplicate_prose(docs):
 
 def test_screenshot_evidence_tracks_ui_and_bytes_but_ignores_line_endings(tmp_path, monkeypatch):
     monkeypatch.syspath_prepend(str(ROOT))
-    from scripts.screenshot_manifest import check_captures, manifest
+    from scripts.release.screenshot_manifest import check_captures, manifest
 
     web = tmp_path / "web"
     web.mkdir()
@@ -121,7 +121,7 @@ def test_error_example_uses_the_time_axis_and_origin():
 
 def test_managed_skill_copy_cannot_drift(tmp_path, monkeypatch):
     monkeypatch.syspath_prepend(str(ROOT))
-    from scripts.check_docs import Documents
+    from scripts.verify.check_docs import Documents
 
     docs = Documents(tmp_path)
     source = tmp_path / "skills/example/SKILL.md"
