@@ -24,4 +24,4 @@
 
 ## 验证
 
-运行 `gfp agent-skills validate` 和 `python -m pytest tests/test_agent_skills.py`。更改安装逻辑时在临时项目中核对所有目标、重复安装冲突和标记文件。不要把本机安装目录提交到仓库。
+运行 `gfp agent-skills validate` 和 `python -m pytest tests/delivery/test_agent_skills.py`。更改安装逻辑时在临时项目中核对所有目标、重复安装冲突和标记文件。不要把本机安装目录提交到仓库。

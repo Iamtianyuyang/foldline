@@ -41,4 +41,4 @@
 
 ## 验证
 
-运行 `python -m pytest tests/test_agent.py tests/test_cli.py tests/test_registry.py tests/test_data_inspector.py tests/test_figure_review.py`。新增类型时检查模型、路由和审查是否都能处理它，并用 [YAML 示例](../../examples/configs/) 验证路径与输出。
+运行 `python -m pytest tests/core/test_agent.py tests/core/test_cli.py tests/core/test_registry.py tests/skills/test_data_inspector.py tests/skills/test_figure_review.py`。新增类型时检查模型、路由和审查是否都能处理它，并用 [YAML 示例](../../examples/configs/) 验证路径与输出。

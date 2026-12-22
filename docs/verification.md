@@ -38,7 +38,7 @@
 | 操作与状态 | [浏览器联调](../scripts/verify/verify_browser.py)覆盖冷启动、键盘搜索、切换色图、撤销重做、调整栏宽、收起设置、专注预览、导出与重绘。延迟换源请求时，旧图和报告会清空，当前预览就绪前导出保持禁用 |
 | 图件和样例 | CIGVis 和 Matplotlib 兼容路径各验证 121 种图型与纸宽组合，核对 150 和 240 dpi 下的刻度、图例与坐标轴位置。回读 47 份 CSV 和 NPY，43 种图型通过，单图最大平均 RGB 绝对差约为 2.90 × 10⁻⁷，通道范围 0 至 255 |
 | 论文导出 | 43 种图型全部完成 600 dpi 导出。逐包检查 PNG 像素与分辨率、PDF 纸宽与文字、SVG 结构、ZIP 和重绘清单，另对四方法示例进行[独立复算](#复核四方法示例) |
-| 工程回归 | Rust 7 项通过。Python 3.11.13、3.12.11 的 Matplotlib 兼容环境与 Python 3.12.11 配 CIGVis 0.3.2 的环境各通过 161 项，包含[中英文发布链接检查](../tests/test_docs.py)和[打包检查](../tests/test_release.py) |
+| 工程回归 | Rust 7 项通过。Python 3.11.13、3.12.11 的 Matplotlib 兼容环境与 Python 3.12.11 配 CIGVis 0.3.2 的环境各通过 161 项，包含[中英文发布链接检查](../tests/delivery/test_docs.py)和[打包检查](../tests/delivery/test_release.py) |
 | 截图与演示 | 用 Windows 免安装包与 Chromium 155 采集当时的 9 张截图和两段动图。比较与导出分别为 23.25 和 17.90 秒。合并 MP4 解码得到 1440 × 900 px、20 帧/秒、823 帧，计算等待已压缩 |
 | 排版手册 | [网页版](design.html)通过 8 种屏宽检查。[打印稿](../output/pdf/gfp-design-standard.pdf)共 7 页 A4，含 10 个字阶样张和 3 档图宽标尺。第 3 至 5 页内嵌截图与本版实拍的 RGB 像素一致。未用实体打印机校准 |
 

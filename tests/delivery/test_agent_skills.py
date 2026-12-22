@@ -7,7 +7,7 @@ from geophysics_forward_plotting.agent_skills import (
     validate_agent_skills,
 )
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 SKILLS_ROOT = PROJECT_ROOT / "skills"
 
 

@@ -111,7 +111,7 @@ def test_sparse_trace_headers_and_amplitude_are_independent(tmp_path, monkeypatc
 
 @pytest.mark.skipif(os.name != "nt", reason="Windows sparse allocation API")
 def test_windows_ranges_paginate_and_preserve_endpoints(tmp_path, monkeypatch):
-    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1]))
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2]))
     from scripts.verify.verify_volumes import enable_sparse
 
     path = tmp_path / "markers.bin"

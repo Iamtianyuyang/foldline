@@ -19,7 +19,7 @@ gfp render examples/configs/compare_4methods.yaml
 - YAML 的 `figure_size` 指初始画布的宽、高，单位为英寸。直接调用这些二维技能时默认紧裁边界，成品页宽可能变化。需要固定论文栏宽时使用[工作台导出](studio.md#导出与复现)并检查最终页宽。
 - `plan` 展示解析结果与匹配的执行类。`review` 只检查配置，出现提示时也可能返回成功。`render` 实际运行，并打印保存路径与审查消息。出图后还要复核图片。
 - `data` 保留已有文件。只有四个方法文件全部缺失时才一起生成它们。新生成的 `method_deepwave.npy` 使用扰动近似，详见[样例生成器](../src/geophysics_forward_plotting/utils/sample_data.py)。请用实测或独立计算结果报告研究结论。
-- 需要读取 BIN、SEG-Y 或 SU 时，在任务的 `data_options` 描述布局和读入参数。参照[读取实现](../src/geophysics_forward_plotting/core/io.py)与[格式用例](../tests/test_io.py)核对字段。工作台的上传参数见[导入真实数据](mcp.md#导入真实数据)。
+- 需要读取 BIN、SEG-Y 或 SU 时，在任务的 `data_options` 描述布局和读入参数。参照[读取实现](../src/geophysics_forward_plotting/core/io.py)与[格式用例](../tests/core/test_io.py)核对字段。工作台的上传参数见[导入真实数据](mcp.md#导入真实数据)。
 
 ## 直接传入数组
 

@@ -27,4 +27,4 @@
 
 ## 验证
 
-运行 `python -m pytest tests/test_studio_figures.py tests/test_scientific_invariants.py tests/test_studio_time_slice.py tests/test_large_comparison.py`。布局变化另跑 [verify_layout.py](../../scripts/verify/verify_layout.py)，检查窄幅、极端单位和中英文标题。变更方法对比时把选区、曲线 CSV 和未截幅数组分别对照。
+运行 `python -m pytest tests/studio/test_studio_figures.py tests/core/test_scientific_invariants.py tests/studio/test_studio_time_slice.py tests/studio/test_large_comparison.py`。布局变化另跑 [verify_layout.py](../../scripts/verify/verify_layout.py)，检查窄幅、极端单位和中英文标题。变更方法对比时把选区、曲线 CSV 和未截幅数组分别对照。

@@ -16,7 +16,7 @@
 
 二维网格以纵向在前传入。适配器绘制 CIGVis 二维图时临时关闭 line-first 转置，保留物理轴方向。多道绘制还要检查抽样后的道数和坐标。上层可通过 `plot2d_on_axes` 在指定轴中取得图像对象，组合面板与共享色标。
 
-`shared_clim` 对全部面板的选区样本求精确百分位。取 100% 时只归并各面板极值，其他百分位在私有双精度缓冲区内计算，避免修改原始网格、裁剪视图或转置视图。覆盖用例见[大数组对比测试](../../tests/test_large_comparison.py)。
+`shared_clim` 对全部面板的选区样本求精确百分位。取 100% 时只归并各面板极值，其他百分位在私有双精度缓冲区内计算，避免修改原始网格、裁剪视图或转置视图。覆盖用例见[大数组对比测试](../../tests/studio/test_large_comparison.py)。
 
 三维先解析引擎与所需能力，再创建切片和可选覆盖对象。支持的二维操作在 CIGVis 不可用时可使用 Matplotlib。依赖 CIGVis 的三维能力缺失时会显式抛错。工作台正式写图启用 `preserve_size=True`，保留审查时的纸面尺寸。
 
@@ -30,4 +30,4 @@ CIGVis 的数据顺序是模块级状态。`_data_order` 在支持该接口时�
 
 ## 验证
 
-运行 `python -m pytest tests/test_cigvis_backend.py tests/test_cigvis_skills.py`。按[工程环境](../engineering.md#工作站开发环境)分别覆盖安装和未安装 CIGVis 的情况。改动轴序时用非方形数组、非零原点和不同间距验证，另外检查异常后的模块状态。
+运行 `python -m pytest tests/core/test_cigvis_backend.py tests/skills/test_cigvis_skills.py`。按[工程环境](../engineering.md#工作站开发环境)分别覆盖安装和未安装 CIGVis 的情况。改动轴序时用非方形数组、非零原点和不同间距验证，另外检查异常后的模块状态。
