@@ -49,7 +49,7 @@
 
 ## 依赖关系
 
-Axum、Tokio、RustEmbed 与 schemars。读取[目录](catalog.md)、[工作区](workspace.md)与[进程桥](engine.md)结果。浏览器通过 [ui.js](../../web/ui.js) 调用接口，MCP 直接调用 Rust，不通过 HTTP。
+Axum、Tokio、RustEmbed 与 schemars。读取[目录](catalog.md)、[工作区](workspace.md)与[进程桥](engine.md)结果。浏览器通过 [ui.js](../../web/assets/js/ui.js) 调用接口，MCP 直接调用 Rust，不通过 HTTP。
 
 ## 验证
 

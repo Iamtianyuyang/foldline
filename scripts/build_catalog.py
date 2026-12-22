@@ -146,7 +146,7 @@ def main():
     if len({s["id"] for s in CATALOG}) != len(CATALOG):
         raise SystemExit("Duplicate figure id")
     for s in CATALOG:
-        thumb = ROOT / "web" / "thumbs" / (s["id"] + ".webp")
+        thumb = ROOT / "web" / "assets" / "thumbs" / (s["id"] + ".webp")
         if not thumb.is_file():
             raise SystemExit(f"Missing thumbnail for {s['id']}")
     for name, content in [("catalog.csv", csv_data()), ("catalog.md", inventory().encode())]:

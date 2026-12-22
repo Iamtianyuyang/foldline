@@ -11,11 +11,11 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "web"
-CSS = WEB / "tokens.css"
+CSS = WEB / "assets/css/tokens.css"
 BRAND = ROOT / "output/brand/foldline-porcelain.png"
 SYMBOL = BRAND.with_name("foldline-symbol.svg")
-FAVICON = WEB / "mark.svg"
-MARK = WEB / "porcelain.png"
+FAVICON = WEB / "assets/media/mark.svg"
+MARK = WEB / "assets/media/porcelain.png"
 SIDECAR = ROOT / ".impeccable/design.json"
 
 
@@ -78,15 +78,15 @@ def favicon(d):
 def check(d):
     issues = []
     if not CSS.is_file() or CSS.read_text("utf-8") != css(d):
-        issues.append("Stale web/tokens.css. Run python scripts/design_tokens.py")
+        issues.append("Stale web/assets/css/tokens.css. Run python scripts/design_tokens.py")
     if not MARK.is_file() or MARK.read_bytes() != BRAND.read_bytes():
         issues.append("The white porcelain app mark must match the approved master")
     if not FAVICON.is_file() or FAVICON.read_text("utf-8") != favicon(d):
         issues.append("Stale Foldline favicon. Run python scripts/design_tokens.py")
     page = (WEB / "index.html").read_text("utf-8")
-    for asset in (CSS.name, MARK.name, "mark.svg"):
+    for asset in ("css/tokens.css", "media/porcelain.png", "media/mark.svg"):
         if f'/assets/{asset}"' not in page:
-            issues.append(f"Missing app asset {asset}")
+            issues.append(f"Missing app asset /assets/{asset}")
     meta = json.loads(SIDECAR.read_text("utf-8"))
     for section, name in (("colors", "colorMeta"), ("typography", "typographyMeta")):
         if set(d[section]) != set(meta["extensions"][name]):

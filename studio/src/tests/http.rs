@@ -6,7 +6,7 @@ async fn static_assets_and_schema_work_without_python() {
     let app = crate::http::router(ws);
     for route in [
         "/",
-        "/assets/main.js",
+        "/assets/js/main.js",
         "/api/health",
         "/api/catalog",
         "/api/schema",

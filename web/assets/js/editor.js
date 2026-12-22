@@ -195,7 +195,7 @@ export function editor(spec,saved,initial){
   // for export until the worker supplies a matching preview and review.
   if(key==='shot_record' && !saved && !initial && !drafts.has(key)){
     paper.dataset.opening='';
-    $('#paper img').src='/assets/opening.webp';
+    $('#paper img').src='/assets/media/opening.webp';
     paper.hidden=false;
   }
   function stamp(){

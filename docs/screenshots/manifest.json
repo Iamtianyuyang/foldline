@@ -2,7 +2,7 @@
   "command": "python scripts/verify_studio.py --browser --captures docs/screenshots",
   "chromium": "155.0.8059.12",
   "data": "工作台合成示例",
-  "ui_and_scenario_sha256": "161ef56a9f8c97b19118a3369fe85d2e1b33bfa15db4d28fa2e0cfada97207d4",
+  "ui_and_scenario_sha256": "fc7589f83838f6124e46ac6744a3552b025545d32e1ef94ba890aebbf948c889",
   "files": {
     "gallery.png": {
       "width": 1440,

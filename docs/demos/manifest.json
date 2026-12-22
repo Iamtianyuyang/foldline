@@ -2,7 +2,7 @@
   "command": "python scripts/record_demo.py",
   "chromium": "155.0.8059.12",
   "data": "工作台合成示例，显示鼠标指示，压缩等待时间",
-  "ui_and_scenario_sha256": "4bf070f6519f0cdc8a722c10aba8c53f33c1891406aa5ff0d85a669dfcb6dd6a",
+  "ui_and_scenario_sha256": "deafa7b89b6ae5adda937b95919f894a31322f850fd85bdc35f72bb58270b2e3",
   "files": {
     "compare.gif": {
       "width": 1280,

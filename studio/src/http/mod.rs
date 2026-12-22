@@ -72,7 +72,7 @@ pub fn router(app: App) -> Router {
         .route("/", get(|| async { asset("index.html") }))
         .route(
             "/assets/{*path}",
-            get(|Path(path): Path<String>| async move { asset(&path) }),
+            get(|Path(path): Path<String>| async move { asset(&format!("assets/{path}")) }),
         )
         .route(
             "/api/health",

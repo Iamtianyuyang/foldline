@@ -23,7 +23,7 @@ cargo run --locked -- serve --open
 |---|---|---|
 | Rust 类型或服务入口 | 在共享类型和 `resolve` 中表达参数约束。业务失败沿 `crate::error::Result` 返回，外部输入错误不能触发进程崩溃。保持错误消息可定位且不泄漏原始路径 | 正确请求、缺字段、非法组合、旧清单重放。核对生成的 Schema 描述与实际校验 |
 | Python 科学算法 | 在数组进入算法时明确布局、单位、形状和允许值。测试使用独立算出的预期值。对未知采样、未配准输入和零分母分别处理 | 非方形数组、非零原点、不同采样间距、含负值和零的场。检查数组、实际绘图对象与序列化报告 |
-| 浏览器交互 | 保持原生 ES 模块边界，复用 [ui.js](../web/ui.js) 的接口与转义函数。文件名、标题和服务器消息作为文本显示。页面切换和参数编辑时丢弃过期响应 | 键盘、焦点、长文件名、窄屏、慢响应、失败后恢复和正式导出 |
+| 浏览器交互 | 保持原生 ES 模块边界，复用 [ui.js](../web/assets/js/ui.js) 的接口与转义函数。文件名、标题和服务器消息作为文本显示。页面切换和参数编辑时丢弃过期响应 | 键盘、焦点、长文件名、窄屏、慢响应、失败后恢复和正式导出 |
 | 文件和进程 | 让工作区拥有路径与生命周期。临时文件由创建者清理。协议输出与诊断日志分流，明确关闭和取消后的状态 | 导入失败、超时、部分结果、重复请求、删除后重绘和不同进程共享记录 |
 | 脚本与派生资源 | 生成模式与只读检查分开。避免依赖本机绝对路径。按需指定解释器、二进制和输出目录 | 用临时目录验证命令，确认无关文件、原始数据和已分发的包没有变化 |
 
@@ -99,7 +99,7 @@ git diff --check
 
 阅读 [DESIGN.md](../DESIGN.md) 和[图解版](design.html)。视觉规则集中在规范中，工作台和图解手册从同一个来源读取颜色与字阶，图谱装饰也读取其中的颜色。科学图件的字体、轴方向和色标另由 `skills/`、绘图包与科研测试约束。
 
-1. 修改视觉规范时先编辑 `DESIGN.md`。同步正文中的用途表和 `.impeccable/design.json` 中的组件示例。运行 `python scripts/design_tokens.py` 生成 `web/tokens.css`，将[白瓷原稿](../output/brand/foldline-porcelain.png)同步到 `web/porcelain.png`，再按[单色标志](../output/brand/foldline-symbol.svg)和规范中的配色生成 `web/mark.svg`。这三个文件由脚本维护。
+1. 修改视觉规范时先编辑 `DESIGN.md`。同步正文中的用途表和 `.impeccable/design.json` 中的组件示例。运行 `python scripts/design_tokens.py` 生成 `web/assets/css/tokens.css`，将[白瓷原稿](../output/brand/foldline-porcelain.png)同步到 `web/assets/media/porcelain.png`，再按[单色标志](../output/brand/foldline-symbol.svg)和规范中的配色生成 `web/assets/media/mark.svg`。这三个文件由脚本维护。
 2. 检查主色和背景对比度、字号来源、组件引用和原稿是否一致。工作台验收通过 Chromium 测量 320 至 2048 px 的 18 个视口，包含所有主网格边界，检查字重、行高、等宽数字、栏宽、焦点、按钮、画纸比例和横向溢出。另在 1440 px 下把根字号放大至 125% 检查排版。重新截图后人工复核标题、图例和长文件名。
 3. 修改 `docs/design.html`，再从同一源生成 A4 图解版。使用安装好微软雅黑、Segoe UI、Times New Roman 和中文回退字体的 Windows 工作站。先运行上文的 Chromium 安装命令，或设置 `CHROMIUM_BIN`。手册构建调用 [Playwright 的 PDF 打印接口](https://playwright.dev/python/docs/api/class-page#page-pdf)，按 CSS 纸型导出背景、目录与链接。检查七页正文和页脚净空、图片尺寸、十个字阶样张、栏宽标尺和八种屏幕宽度。用 PDF 阅读器按实际大小或 100% 打印第 6 页，避免适应纸张时缩放标尺。
 4. 若修改图型或示例，先完成下方“更新图型”的流程，再刷新截图和手册。图谱随 Rust 程序嵌入，排版手册由 Windows 打包脚本随包提供。二者都需检查最终文件。
@@ -158,9 +158,9 @@ cargo build --locked --release
 
 | 参数 | 作用 |
 |---|---|
-| `--opening` | 仅重建 `web/opening.webp`，保留单炮记录的默认图题，按实时主图密度无损保存 |
+| `--opening` | 仅重建 `web/assets/media/opening.webp`，保留单炮记录的默认图题，按实时主图密度无损保存 |
 | `--only shot_record` | 更新单炮缩略图及首屏示例。指定其他图型 ID 时仅更新所选缩略图 |
-| `--palettes` | 从 Rust 目录列出的 Matplotlib 色图各取 33 个等距样点，写入 `web/palettes.js`。反向色图复用同一组样点 |
+| `--palettes` | 从 Rust 目录列出的 Matplotlib 色图各取 33 个等距样点，写入 `web/assets/js/palettes.js`。反向色图复用同一组样点 |
 | `--check-palettes` | 只读比较采样结果与已提交文件，发现差异时失败 |
 
 PDF 图谱存放在 `output/pdf`，含目录、示例和公式。图型目录、Web 资源和图谱随 Rust 程序发布，改动后重新构建。设计依据见 [DESIGN.md](../DESIGN.md)。
