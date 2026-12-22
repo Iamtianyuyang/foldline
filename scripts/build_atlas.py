@@ -22,8 +22,8 @@ from reportlab.pdfgen import canvas
 mpl.use("Agg")
 from matplotlib import pyplot as plt
 
-from geophysics_forward_plotting.studio.render import draw, style
-from geophysics_forward_plotting.studio.samples import samples
+from geophysics_forward_plotting.studio.datasets.samples import samples
+from geophysics_forward_plotting.studio.figures.render import draw, style
 
 W, H = A4
 COLORS = design()["colors"]

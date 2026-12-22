@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from .data import require
+from ..datasets.data import require
 
 
 def relative_db(spectrum):

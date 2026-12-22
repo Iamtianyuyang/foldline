@@ -12,8 +12,8 @@ from matplotlib import pyplot as plt
 
 from geophysics_forward_plotting.core.exceptions import DataValidationError
 from geophysics_forward_plotting.skills.error_map_skill import error_values
-from geophysics_forward_plotting.studio.comparison import differences
-from geophysics_forward_plotting.studio.render import draw, style
+from geophysics_forward_plotting.studio.figures.comparison import differences
+from geophysics_forward_plotting.studio.figures.render import draw, style
 from geophysics_forward_plotting.utils.colors import pick_clim, shared_clim
 
 

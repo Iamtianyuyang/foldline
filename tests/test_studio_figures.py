@@ -6,10 +6,10 @@ import numpy as np
 import pytest
 from matplotlib import pyplot as plt
 
-from geophysics_forward_plotting.studio.comparison import differences
-from geophysics_forward_plotting.studio.data import CATALOG
-from geophysics_forward_plotting.studio.render import draw, style
-from geophysics_forward_plotting.studio.samples import samples
+from geophysics_forward_plotting.studio.datasets.data import CATALOG
+from geophysics_forward_plotting.studio.datasets.samples import samples
+from geophysics_forward_plotting.studio.figures.comparison import differences
+from geophysics_forward_plotting.studio.figures.render import draw, style
 
 
 def config(key, **opts):

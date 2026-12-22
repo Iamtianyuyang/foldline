@@ -14,7 +14,7 @@ from geophysics_forward_plotting.skills.figure_review_skill import FigureReviewS
 from geophysics_forward_plotting.utils.axes import make_axis
 from geophysics_forward_plotting.utils.export import save_figure
 
-from .data import require
+from ..datasets.data import require
 
 UNITS = {"velocity": "m/s", "pressure": "Pa", "amplitude": "a.u."}
 

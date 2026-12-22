@@ -9,8 +9,8 @@ from zipfile import ZIP_DEFLATED, ZipFile
 import numpy as np
 import pytest
 
-from geophysics_forward_plotting.studio import tables
-from geophysics_forward_plotting.studio.tables import list_sheets, read_table
+from geophysics_forward_plotting.studio.datasets import tables
+from geophysics_forward_plotting.studio.datasets.tables import list_sheets, read_table
 
 
 @pytest.mark.parametrize(
@@ -78,7 +78,7 @@ def test_single_column_stays_2d(tmp_path):
 
 
 def test_numeric_table_exceeds_both_previous_import_limits(tmp_path):
-    from geophysics_forward_plotting.studio.data import read
+    from geophysics_forward_plotting.studio.datasets.data import read
 
     path = tmp_path / "survey.xyz"
     row = b"1.00000000000000000D+00 2.00000000000000000D+00 -3.00000000000000000D-01\n"

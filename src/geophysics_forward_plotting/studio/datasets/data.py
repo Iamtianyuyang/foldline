@@ -23,7 +23,8 @@ from .volumes import (
 )
 
 CATALOG = {
-    s["id"]: s for s in json.loads(Path(__file__).with_name("catalog.json").read_text("utf8"))
+    s["id"]: s
+    for s in json.loads((Path(__file__).parents[1] / "catalog.json").read_text("utf8"))
 }
 PAIRS = {"multi_method_comparison", "error_map"}
 SIGNAL = {"amplitude_spectrum", "time_frequency", "autocorrelation"}

@@ -285,8 +285,8 @@ SAMPLING_INPUTS = {"dx": "0.02", "dy": "0.004", "x0": "-2", "y0": "0"}
 
 
 def volume_dialog(page, base, folder, capture):
-    from geophysics_forward_plotting.studio.data import CATALOG
-    from geophysics_forward_plotting.studio.samples import samples
+    from geophysics_forward_plotting.studio.datasets.data import CATALOG
+    from geophysics_forward_plotting.studio.datasets.samples import samples
 
     (matrix,) = samples(CATALOG["seismic_section"])
     cube = np.stack([np.roll(matrix, i - 5, axis=0) for i in range(11)]).astype("<f4")

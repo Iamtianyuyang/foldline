@@ -9,9 +9,9 @@ import numpy as np
 import pytest
 from matplotlib import pyplot as plt
 
-from geophysics_forward_plotting.studio.data import CATALOG
-from geophysics_forward_plotting.studio.render import draw, style
-from geophysics_forward_plotting.studio.samples import SEED, samples
+from geophysics_forward_plotting.studio.datasets.data import CATALOG
+from geophysics_forward_plotting.studio.datasets.samples import SEED, samples
+from geophysics_forward_plotting.studio.figures.render import draw, style
 from geophysics_forward_plotting.studio.worker import render
 
 SPEC = CATALOG["seismic_time_slice"]

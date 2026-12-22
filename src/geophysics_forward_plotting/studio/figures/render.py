@@ -13,9 +13,9 @@ from geophysics_forward_plotting.agent.review import run_review
 from geophysics_forward_plotting.core.enums import TaskType
 from geophysics_forward_plotting.skills.error_map_skill import ERROR_FORMULAS, error_values
 
+from ..datasets.data import CATALOG, PAIRS, prepare, require
 from .charts import chart
 from .comparison import UNITS, analyze, panel_table, window
-from .data import CATALOG, PAIRS, prepare, require
 from .sections import section
 
 LABELS = {

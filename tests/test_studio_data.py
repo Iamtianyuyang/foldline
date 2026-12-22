@@ -7,8 +7,13 @@ import struct
 import numpy as np
 import pytest
 
-from geophysics_forward_plotting.studio.data import CATALOG, prepare, read, validate_table
-from geophysics_forward_plotting.studio.spectra import autocorrelation, fk, one_sided, spectrogram
+from geophysics_forward_plotting.studio.datasets.data import CATALOG, prepare, read, validate_table
+from geophysics_forward_plotting.studio.figures.spectra import (
+    autocorrelation,
+    fk,
+    one_sided,
+    spectrogram,
+)
 
 
 @pytest.mark.parametrize("ext", ["su", "segy"])

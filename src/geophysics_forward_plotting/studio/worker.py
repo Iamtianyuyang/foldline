@@ -27,11 +27,19 @@ from geophysics_forward_plotting.core.exceptions import GeophysicsForwardPlottin
 from geophysics_forward_plotting.utils.colors import pick_clim
 from geophysics_forward_plotting.utils.export import save_figure
 
-from .comparison import save_profile
-from .data import CATALOG, read, require, save_plane, snapshot, source_metadata, validate_values
-from .render import PREVIEW_DPI, SCREEN_DPI, draw, style
-from .samples import SEED, samples
-from .volumes import probe, read_plane
+from .datasets.data import (
+    CATALOG,
+    read,
+    require,
+    save_plane,
+    snapshot,
+    source_metadata,
+    validate_values,
+)
+from .datasets.samples import SEED, samples
+from .datasets.volumes import probe, read_plane
+from .figures.comparison import save_profile
+from .figures.render import PREVIEW_DPI, SCREEN_DPI, draw, style
 
 
 def versions():

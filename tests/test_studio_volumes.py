@@ -11,8 +11,8 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from geophysics_forward_plotting.studio import volumes
-from geophysics_forward_plotting.studio.data import (
+from geophysics_forward_plotting.studio.datasets import volumes
+from geophysics_forward_plotting.studio.datasets.data import (
     CATALOG,
     prepare,
     read,

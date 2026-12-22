@@ -8,12 +8,12 @@
 
 ## 接口
 
-- [volumes.py](../../src/geophysics_forward_plotting/studio/volumes.py) 的 `probe` 读取形状、变量和头段信息，`read_plane` 返回二维平面及来源。`ArrayFile` 校验原始二进制和 NPY，按逻辑维度与存储顺序取数。
-- [sparse.py](../../src/geophysics_forward_plotting/studio/sparse.py) 在 Windows 上查询稀疏文件的分配区间。`parts` 计算选区行及行内字节交集，`rows` 给道解码器合并可能有内容的记录区间。
-- [seismic.py](../../src/geophysics_forward_plotting/studio/seismic.py) 通过 segyio 读取地震头段、完整道集或三维切片，和独立 Python 入口共用 [core/io.py](../../src/geophysics_forward_plotting/core/io.py) 的采样间隔校验。
-- [containers.py](../../src/geophysics_forward_plotting/studio/containers.py) 实现 `list_arrays`、`read_container` 与 `read_container_slice`。[tables.py](../../src/geophysics_forward_plotting/studio/tables.py) 实现 `list_sheets` 与 `read_table`。
-- [data.py](../../src/geophysics_forward_plotting/studio/data.py) 的 `read` 返回数组与元数据，`snapshot` 读取选面并调用 `save_plane` 保存 NPY，切片预览可直接用读出的数组调用同一个保存函数。`prepare` 按图型规范化输入，`validate_table` 实施列级约束。
-- [samples.py](../../src/geophysics_forward_plotting/studio/samples.py) 的 `samples` 依据目录定义和方法数量构造可复现的示例。各图需要的具体列见[图型清单](../catalog.md)。
+- [volumes.py](../../src/geophysics_forward_plotting/studio/datasets/volumes.py) 的 `probe` 读取形状、变量和头段信息，`read_plane` 返回二维平面及来源。`ArrayFile` 校验原始二进制和 NPY，按逻辑维度与存储顺序取数。
+- [sparse.py](../../src/geophysics_forward_plotting/studio/datasets/sparse.py) 在 Windows 上查询稀疏文件的分配区间。`parts` 计算选区行及行内字节交集，`rows` 给道解码器合并可能有内容的记录区间。
+- [seismic.py](../../src/geophysics_forward_plotting/studio/datasets/seismic.py) 通过 segyio 读取地震头段、完整道集或三维切片，和独立 Python 入口共用 [core/io.py](../../src/geophysics_forward_plotting/core/io.py) 的采样间隔校验。
+- [containers.py](../../src/geophysics_forward_plotting/studio/datasets/containers.py) 实现 `list_arrays`、`read_container` 与 `read_container_slice`。[tables.py](../../src/geophysics_forward_plotting/studio/datasets/tables.py) 实现 `list_sheets` 与 `read_table`。
+- [data.py](../../src/geophysics_forward_plotting/studio/datasets/data.py) 的 `read` 返回数组与元数据，`snapshot` 读取选面并调用 `save_plane` 保存 NPY，切片预览可直接用读出的数组调用同一个保存函数。`prepare` 按图型规范化输入，`validate_table` 实施列级约束。
+- [samples.py](../../src/geophysics_forward_plotting/studio/datasets/samples.py) 的 `samples` 依据目录定义和方法数量构造可复现的示例。各图需要的具体列见[图型清单](../catalog.md)。
 
 ## 数据流
 

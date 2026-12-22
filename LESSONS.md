@@ -10,7 +10,7 @@
 | 换方法后残差符号相反，零参考显示成零误差 | 独立误差图与多方法对比的入参顺序不同，逐点比值和整体范数的零处理也不同 | 构造已知正负偏差和全零参考，同时核对图、清单与数值表。见[对比回归](tests/test_studio_figures.py)和[指标定义](docs/studio.md#论文对比) |
 | 工作台为选一张剖面复制整卷，或导入后失去采样信息 | 将字节传输、数组解码与复现凭据当作同一件事。仅保存 NPY 又会丢失地震文件头 | 普通文件流式暂存，三维体按文件顺序取一个平面，清单单独保存原形状、显示轴和头段。用[大偏移实测](scripts/verify_volumes.py)和[移走原件后的切片测试](tests/test_studio_volumes.py)核对 |
 | 预览后导入相同的时间切片又要跨道读取 | 仅返回缩略图，确认操作必须重新提取全部原始样本 | 本机限量暂存刚校验的平面，确认时核对选项、源文件状态与快照摘要。用[单次读取测试](tests/test_studio_volumes.py)和[临时文件改动与取消测试](scripts/verify_imports.py)验证 |
-| Windows 读取稀疏体时，文件分配字节数很小，磁盘可用空间却下降 | 在本机按 64 KiB 步长访问空洞会临时占用空间，普通定位读取和只读映射都可复现，仅看文件占用不能反映该开销 | 按[系统分配区间](src/geophysics_forward_plotting/studio/sparse.py)与目标行的字节交集取数。保留[分片与道头回归](tests/test_studio_sparse.py)，用[时间切片预检](scripts/verify_volumes.py)监测剩余空间再运行大样本 |
+| Windows 读取稀疏体时，文件分配字节数很小，磁盘可用空间却下降 | 在本机按 64 KiB 步长访问空洞会临时占用空间，普通定位读取和只读映射都可复现，仅看文件占用不能反映该开销 | 按[系统分配区间](src/geophysics_forward_plotting/studio/datasets/sparse.py)与目标行的字节交集取数。保留[分片与道头回归](tests/test_studio_sparse.py)，用[时间切片预检](scripts/verify_volumes.py)监测剩余空间再运行大样本 |
 | 密集切片逐点匹配，验收却报告快照字节数错误 | 参考数组由 `np.fromfunction` 默认生成 float64，拿它的 `nbytes` 核对保留 float32 的输入会高估一倍 | 按已知输入精度构造参考数组，分别验证值、存储字节与 NPY 文件头长度。见[密集体检查](scripts/verify_volumes.py) |
 | SEG-Y 长采样间隔被当成负值 | 读取器可能按有符号短整数返回 16 位微秒值 | 二进制头和道头按无符号值比较。普通文件与选面复用校验。见[地震头段回归](tests/test_studio_seismic.py) |
 | 模拟读取能通过，小型 SU 文件却失败 | 把 SEG-Y 的全局二进制头假设带进 SU 读取路径 | 分开核对头段，保留大小端、采样冲突和偏移 BIN 的真实字节样例。以同一 NPY 的物理范围和零误差作对照。见[跨入口验收](scripts/verify_studio.py) |

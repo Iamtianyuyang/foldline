@@ -10,8 +10,8 @@ import zipfile
 import numpy as np
 import pytest
 
-from geophysics_forward_plotting.studio import containers
-from geophysics_forward_plotting.studio.containers import (
+from geophysics_forward_plotting.studio.datasets import containers
+from geophysics_forward_plotting.studio.datasets.containers import (
     list_arrays,
     read_container,
     read_container_slice,

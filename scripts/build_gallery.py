@@ -13,9 +13,9 @@ import matplotlib as mpl
 mpl.use("Agg")
 from matplotlib import pyplot as plt
 
-from geophysics_forward_plotting.studio.data import CATALOG
-from geophysics_forward_plotting.studio.render import SCREEN_DPI, draw, style
-from geophysics_forward_plotting.studio.samples import samples
+from geophysics_forward_plotting.studio.datasets.data import CATALOG
+from geophysics_forward_plotting.studio.datasets.samples import samples
+from geophysics_forward_plotting.studio.figures.render import SCREEN_DPI, draw, style
 
 
 def update_palettes(palettes, check):

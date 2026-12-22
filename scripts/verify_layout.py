@@ -14,9 +14,9 @@ from pathlib import Path
 import numpy as np
 from matplotlib import pyplot as plt
 
-from geophysics_forward_plotting.studio.data import CATALOG
-from geophysics_forward_plotting.studio.render import PREVIEW_DPI, SCREEN_DPI, draw, style
-from geophysics_forward_plotting.studio.samples import samples
+from geophysics_forward_plotting.studio.datasets.data import CATALOG
+from geophysics_forward_plotting.studio.datasets.samples import samples
+from geophysics_forward_plotting.studio.figures.render import PREVIEW_DPI, SCREEN_DPI, draw, style
 
 DOUBLE_COLUMN = {"well_logs", "impedance", "multi_method_comparison", "performance"}
 

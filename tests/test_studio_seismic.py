@@ -9,9 +9,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from geophysics_forward_plotting.studio import seismic
-from geophysics_forward_plotting.studio.data import read
-from geophysics_forward_plotting.studio.seismic import (
+from geophysics_forward_plotting.studio.datasets import seismic
+from geophysics_forward_plotting.studio.datasets.data import read
+from geophysics_forward_plotting.studio.datasets.seismic import (
     AmbiguousEndian,
     probe_seismic,
     read_seismic_slice,

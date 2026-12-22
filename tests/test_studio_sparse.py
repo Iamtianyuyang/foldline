@@ -10,9 +10,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from geophysics_forward_plotting.studio import sparse
-from geophysics_forward_plotting.studio.seismic import read_seismic_slice
-from geophysics_forward_plotting.studio.volumes import read_plane
+from geophysics_forward_plotting.studio.datasets import sparse
+from geophysics_forward_plotting.studio.datasets.seismic import read_seismic_slice
+from geophysics_forward_plotting.studio.datasets.volumes import read_plane
 
 
 def test_byte_runs_exhaustive_intersections(monkeypatch):
