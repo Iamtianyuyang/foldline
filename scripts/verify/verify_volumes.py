@@ -340,7 +340,8 @@ async def mcp_slice(status, path, options):
 
 def compare_clients(binary, python, root, path, options, baseline):
     from playwright.sync_api import expect, sync_playwright
-    from verify_studio import ok, server
+
+    from scripts.verify.verify_studio import ok, server
 
     with server(binary, root, python) as (url, client):
         status = ok(client.get("status")).json()

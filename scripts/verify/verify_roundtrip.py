@@ -110,7 +110,7 @@ def main():
         assert not failures, failures
         assert not ok(client.get("datasets")).json() and not ok(client.get("exports")).json()
         if destination:
-            from sample_archive import pack
+            from scripts.release.sample_archive import pack
 
             pack(destination, args.samples, catalog)
     print(f"Verified {files} files across {len(catalog)} figures, max mean RGB error {worst:g}")

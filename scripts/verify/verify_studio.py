@@ -411,7 +411,7 @@ def main():
             binary_checks(client)
             asyncio.run(mcp_checks(status, client))
             if args.browser:
-                from verify_browser import browser_checks
+                from scripts.verify.verify_browser import browser_checks
 
                 browser_checks(url, root, args.captures)
             if args.all:
