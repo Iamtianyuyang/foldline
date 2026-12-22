@@ -25,7 +25,7 @@ build/
 .gfp/
 /outputs/
 /target/
-/tmp/pdfs/
+/tmp/
 /.impeccable/review/
 examples/outputs/*
 !examples/outputs/.gitkeep
