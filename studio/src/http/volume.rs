@@ -1,9 +1,10 @@
 //! Local volume access. The browser receives an expiring handle, never a path.
 use crate::{
-    error::{Error, Result, ensure},
-    workspace::{
+    domain::volume::describe,
+    domain::workspace::{
         LocalSource, Options, Selections, Staged, Workspace, expired, leaf, verify_removed,
     },
+    error::{Error, Result, ensure},
 };
 use axum::{
     Extension, Json, Router,
@@ -14,11 +15,7 @@ use axum::{
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
-use std::{
-    path::{Path, PathBuf},
-    sync::Arc,
-    time::Duration,
-};
+use std::{path::PathBuf, sync::Arc, time::Duration};
 use tokio::{
     fs,
     sync::{Mutex, OwnedSemaphorePermit, Semaphore},
@@ -72,22 +69,6 @@ struct Selection {
 fn is_volume(name: &str) -> bool {
     name.rsplit_once('.')
         .is_some_and(|(_, ext)| VOLUME_EXTENSIONS.contains(&ext.to_ascii_lowercase().as_str()))
-}
-
-async fn describe(ws: &Workspace, input: &LocalSource) -> Result<Value> {
-    let mut data = ws
-        .engine
-        .call(json!({"op":"probe", "path":input.path}))
-        .await?;
-    input.verify()?;
-    ensure(data.is_object(), "无法读取文件信息")?;
-    data["name"] = json!(input.name);
-    data["size"] = json!(input.size);
-    Ok(data)
-}
-
-pub async fn probe_file(ws: &Workspace, path: &Path) -> Result<Value> {
-    describe(ws, &LocalSource::open(path).await?).await
 }
 
 async fn available(State(ws): State<App>) -> Result<Json<Value>> {
@@ -336,7 +317,7 @@ pub fn router() -> Router<Arc<Workspace>> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::workspace::DATA;
+    use crate::domain::workspace::DATA;
     use tempfile::TempDir;
 
     async fn selected_file() -> (TempDir, App, Arc<Sessions>, String) {

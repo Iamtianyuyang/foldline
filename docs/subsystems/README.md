@@ -9,18 +9,18 @@
 | 子系统 | 实现路径 | 具体问题 |
 |---|---|---|
 | [浏览器工作台](frontend.md) | [`web/`](../../web/) | 选图、文件表单、草稿、预览、坐标读数和历史页面 |
-| [程序入口与命令行](runtime.md) | [`studio/main.rs`](../../studio/main.rs) · [`studio/error.rs`](../../studio/error.rs) | 子命令、默认工作区、解释器选择和统一错误类型 |
-| [本机 HTTP 服务](http.md) | [`studio/web.rs`](../../studio/web.rs) · [`studio/volume.rs`](../../studio/volume.rs) | 资源、路由、同源约束、上传和下载 |
-| [MCP 适配](mcp.md) | [`studio/mcp.rs`](../../studio/mcp.rs) | stdio、工具参数、结构化结果和图像块 |
-| [图型目录与请求解析](catalog.md) | [`studio/catalog.rs`](../../studio/catalog.rs) · [`studio/catalog.json`](../../src/geophysics_forward_plotting/studio/catalog.json) | 模板定义、默认参数与跨字段约束 |
-| [工作区与发布](workspace.md) | [`studio/workspace.rs`](../../studio/workspace.rs) | 文件、清单、导入、预览、发布和删除 |
-| [绘图进程桥](engine.md) | [`studio/engine.rs`](../../studio/engine.rs) · [`studio/worker.py`](../../src/geophysics_forward_plotting/studio/worker.py) | 队列、子进程、逐行消息和故障恢复 |
+| [程序入口与命令行](runtime.md) | [`studio/src/main.rs`](../../studio/src/main.rs) · [`studio/src/cli.rs`](../../studio/src/cli.rs) · [`studio/src/error.rs`](../../studio/src/error.rs) · [`studio/src/domain/mod.rs`](../../studio/src/domain/mod.rs) | 子命令、默认工作区、解释器选择和统一错误类型 |
+| [本机 HTTP 服务](http.md) | [`studio/src/http/`](../../studio/src/http/) | 资源、路由、同源约束、上传和下载 |
+| [MCP 适配](mcp.md) | [`studio/src/mcp.rs`](../../studio/src/mcp.rs) | stdio、工具参数、结构化结果和图像块 |
+| [图型目录与请求解析](catalog.md) | [`studio/src/domain/catalog.rs`](../../studio/src/domain/catalog.rs) · [`studio/catalog.json`](../../src/geophysics_forward_plotting/studio/catalog.json) | 模板定义、默认参数与跨字段约束 |
+| [工作区与发布](workspace.md) | [`studio/src/domain/workspace/`](../../studio/src/domain/workspace/) · [`studio/src/domain/volume.rs`](../../studio/src/domain/volume.rs) | 文件、清单、导入、预览、发布和删除 |
+| [绘图进程桥](engine.md) | [`studio/src/domain/engine.rs`](../../studio/src/domain/engine.rs) · [`studio/worker.py`](../../src/geophysics_forward_plotting/studio/worker.py) | 队列、子进程、逐行消息和故障恢复 |
 | [数据读取与准备](data.md) | [`core/io.py`](../../src/geophysics_forward_plotting/core/io.py) · [`studio/data.py`](../../src/geophysics_forward_plotting/studio/data.py) · [`studio/volumes.py`](../../src/geophysics_forward_plotting/studio/volumes.py) · [`studio/seismic.py`](../../src/geophysics_forward_plotting/studio/seismic.py) · [`studio/sparse.py`](../../src/geophysics_forward_plotting/studio/sparse.py) · [`studio/containers.py`](../../src/geophysics_forward_plotting/studio/containers.py) · [`studio/tables.py`](../../src/geophysics_forward_plotting/studio/tables.py) · [`studio/samples.py`](../../src/geophysics_forward_plotting/studio/samples.py) | 文件解码、样例生成、网格与表格校验 |
 | [工作台科学绘图](science.md) | [`studio/`](../../src/geophysics_forward_plotting/studio/) | 选区、领域计算、图件组合、审查与坐标测量 |
 | [Python 任务与方法评估](python.md) | [`Python 包`](../../src/geophysics_forward_plotting/) · [`示例配置`](../../examples/configs/) · [`示例脚本`](../../examples/scripts/) · [`示例输入`](../../examples/data/) | 任务模型、YAML、执行技能、方法评估和 Python CLI |
 | [绘图后端与导出](backend.md) | [`backend/`](../../src/geophysics_forward_plotting/backend/) · [`utils/axes.py`](../../src/geophysics_forward_plotting/utils/axes.py) · [`utils/colors.py`](../../src/geophysics_forward_plotting/utils/colors.py) · [`utils/export.py`](../../src/geophysics_forward_plotting/utils/export.py) | CIGVis、Matplotlib、轴序、颜色范围和图像写出 |
 | [Agent Skills 目录](skills.md) | [`skills/`](../../skills/) · [`agent_skills.py`](../../src/geophysics_forward_plotting/agent_skills.py) · [`scripts/manage_agent_skills.py`](../../scripts/manage_agent_skills.py) | 文本技能发现、校验、安装与工具副本 |
-| [构建、文档与验收](delivery.md) | [`scripts/`](../../scripts/) · [`version.txt`](../../src/geophysics_forward_plotting/version.txt) · [`工作台示例与复算`](../../examples/studio/) · [`tests/`](../../tests/) · [`studio/tests.rs`](../../studio/tests.rs) · [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) · [`Cargo.toml`](../../Cargo.toml) · [`Cargo.lock`](../../Cargo.lock) · [`pyproject.toml`](../../pyproject.toml) · [`uv.lock`](../../uv.lock) · [`environment.yml`](../../environment.yml) | 依赖、派生资源、软件包、检查脚本和 CI |
+| [构建、文档与验收](delivery.md) | [`scripts/`](../../scripts/) · [`version.txt`](../../src/geophysics_forward_plotting/version.txt) · [`工作台示例与复算`](../../examples/studio/) · [`tests/`](../../tests/) · [`studio/src/tests/`](../../studio/src/tests/) · [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) · [`Cargo.toml`](../../Cargo.toml) · [`Cargo.lock`](../../Cargo.lock) · [`pyproject.toml`](../../pyproject.toml) · [`uv.lock`](../../uv.lock) · [`environment.yml`](../../environment.yml) | 依赖、派生资源、软件包、检查脚本和 CI |
 
 ## 从故障入手
 

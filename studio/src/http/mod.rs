@@ -1,31 +1,32 @@
 //! Same-origin, loopback-only API. No client-supplied filesystem paths.
+mod api;
+mod assets;
+pub mod volume;
+
 use crate::{
-    catalog::{self, Request},
-    error::{Error, Result},
-    workspace::{DATA, EXPORTS, Import, Options, Workspace},
+    domain::{
+        catalog::{self, Request},
+        workspace::{DATA, EXPORTS, Workspace},
+    },
+    error::Error,
 };
+use api::{cancel_probe, confirm_probe, download, parse, probe, sample, status, upload};
+use assets::asset;
 use axum::{
     Json, Router,
-    body::{Body, Bytes},
-    extract::{DefaultBodyLimit, Path, Query, Request as HttpRequest, State},
-    http::{HeaderMap, HeaderValue, StatusCode, header},
+    body::Bytes,
+    extract::{DefaultBodyLimit, Path, Request as HttpRequest, State},
+    http::{HeaderValue, StatusCode, header},
     middleware::{self, Next},
     response::{IntoResponse, Response},
     routing::{get, post},
 };
-use futures_util::TryStreamExt;
-use rust_embed::RustEmbed;
-use serde::Deserialize;
-use serde_json::{Value, json};
+use serde_json::json;
 use std::sync::Arc;
-use tokio::{fs, net::TcpListener};
-use tokio_util::io::StreamReader;
+use tokio::net::TcpListener;
 
-type App = Arc<Workspace>;
-const JSON_LIMIT: usize = 64 * 1024;
-#[derive(RustEmbed)]
-#[folder = "web/"]
-struct Assets;
+pub(crate) type App = Arc<Workspace>;
+pub(crate) const JSON_LIMIT: usize = 64 * 1024;
 
 async fn local(request: HttpRequest, next: Next) -> Response {
     let headers = request.headers();
@@ -65,159 +66,9 @@ async fn local(request: HttpRequest, next: Next) -> Response {
     res
 }
 
-fn mime(name: &str) -> &'static str {
-    match name.rsplit('.').next().unwrap_or_default() {
-        "html" => "text/html; charset=utf-8",
-        "js" => "text/javascript; charset=utf-8",
-        "css" => "text/css; charset=utf-8",
-        "svg" => "image/svg+xml",
-        "png" => "image/png",
-        "pdf" => "application/pdf",
-        "json" => "application/json",
-        "csv" => "text/csv; charset=utf-8",
-        "webp" => "image/webp",
-        "zip" => "application/zip",
-        "woff2" => "font/woff2",
-        _ => "application/octet-stream",
-    }
-}
-fn asset(path: &str) -> Result<Response> {
-    let file = Assets::get(path).ok_or_else(Error::missing)?;
-    Ok(([(header::CONTENT_TYPE, mime(path))], file.data.into_owned()).into_response())
-}
-fn attachment(file: &str, filename: &str, data: Vec<u8>) -> Response {
-    let disp = if file == "preview.png" {
-        "inline"
-    } else {
-        "attachment"
-    };
-    (
-        [
-            (header::CONTENT_TYPE, mime(file).to_owned()),
-            (
-                header::CONTENT_DISPOSITION,
-                format!("{disp}; filename=\"{filename}\""),
-            ),
-        ],
-        data,
-    )
-        .into_response()
-}
-
-#[derive(Deserialize)]
-struct Upload {
-    name: String,
-}
-async fn upload(
-    State(ws): State<App>,
-    Query(args): Query<Upload>,
-    headers: HeaderMap,
-    body: Body,
-) -> Result<Json<Value>> {
-    let options: Options = match headers.get("x-gfp-options") {
-        Some(v) if v.as_bytes().len() > JSON_LIMIT => {
-            return Err(Error(
-                StatusCode::PAYLOAD_TOO_LARGE,
-                "文件参数超过 64 KiB".into(),
-            ));
-        }
-        Some(v) => serde_json::from_slice(v.as_bytes())?,
-        None => Options::default(),
-    };
-    receive(ws, args.name, Import::Direct(&options), headers, body).await
-}
-async fn probe(
-    State(ws): State<App>,
-    Query(args): Query<Upload>,
-    headers: HeaderMap,
-    body: Body,
-) -> Result<Json<Value>> {
-    receive(ws, args.name, Import::Probe, headers, body).await
-}
-async fn receive(
-    ws: App,
-    name: String,
-    mode: Import<'_>,
-    headers: HeaderMap,
-    body: Body,
-) -> Result<Json<Value>> {
-    let expected = headers
-        .get(header::CONTENT_LENGTH)
-        .map(|v| {
-            v.to_str()
-                .ok()
-                .and_then(|s| s.parse::<u64>().ok())
-                .ok_or_else(|| Error(StatusCode::BAD_REQUEST, "无效的 Content-Length".into()))
-        })
-        .transpose()?;
-    // Raw Body bypasses the small configuration extractor. Workspace counts actual bytes.
-    let reader = StreamReader::new(body.into_data_stream().map_err(std::io::Error::other));
-    ws.upload(name, mode, reader, expected).await.map(Json)
-}
-async fn confirm_probe(
-    State(ws): State<App>,
-    Path(token): Path<String>,
-    body: Bytes,
-) -> Result<Json<Value>> {
-    ws.confirm_probe(&token, serde_json::from_slice(&body)?)
-        .await
-        .map(Json)
-}
-async fn cancel_probe(State(ws): State<App>, Path(token): Path<String>) -> Result<StatusCode> {
-    ws.cancel_probe(&token)
-        .await
-        .map(|_| StatusCode::NO_CONTENT)
-}
-async fn download(
-    State(ws): State<App>,
-    Path((id, file)): Path<(String, String)>,
-) -> Result<Response> {
-    let bytes = fs::read(ws.file(&id, &file).await?).await?;
-    let info = ws.record(EXPORTS, &id).await?;
-    let key = spec_key(&info)?;
-    let stem = if info["config"]["source"] == "demo" {
-        "synthetic-"
-    } else {
-        ""
-    };
-    Ok(attachment(
-        &file,
-        &format!("{stem}{key}-{}-{file}", &id[..8]),
-        bytes,
-    ))
-}
-fn spec_key(info: &Value) -> Result<String> {
-    Ok(
-        catalog::spec(info["config"]["figure"].as_str().unwrap_or(""))?
-            .id
-            .clone(),
-    )
-}
-async fn sample(
-    State(ws): State<App>,
-    Path((key, index)): Path<(String, usize)>,
-) -> Result<Response> {
-    let (name, data) = ws.example(&key, index).await?;
-    Ok(attachment(&name, &name, data))
-}
-async fn status(State(ws): State<App>) -> Result<Json<Value>> {
-    let engine = ws.engine.call(json!({"op":"doctor"})).await?;
-    let exe = std::env::current_exe()?;
-    let config = json!({"mcpServers":{"gfp-studio":{"command":exe,
-        "args":["--workspace",ws.root,"--python",ws.python,"mcp"]}}});
-    Ok(Json(
-        json!({"engine":engine,"workspace":ws.root,"mcp":config}),
-    ))
-}
-fn parse(body: &Bytes) -> Result<Request> {
-    let mut de = serde_json::Deserializer::from_slice(body);
-    let request = Request::deserialize(&mut de)?;
-    de.end()?;
-    Ok(request)
-}
 pub fn router(app: App) -> Router {
     Router::new()
-        .merge(crate::volume::router())
+        .merge(volume::router())
         .route("/", get(|| async { asset("index.html") }))
         .route(
             "/assets/{*path}",
@@ -231,7 +82,8 @@ pub fn router(app: App) -> Router {
         .route(
             "/api/atlas.pdf",
             get(|| async {
-                const PDF: &[u8] = include_bytes!("../output/pdf/geophysics-figure-atlas.pdf");
+                const PDF: &[u8] =
+                    include_bytes!("../../../output/pdf/geophysics-figure-atlas.pdf");
                 (
                     [
                         (header::CONTENT_TYPE, "application/pdf"),

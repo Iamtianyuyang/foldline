@@ -8,7 +8,7 @@
 
 ## 接口
 
-[catalog.rs](../../studio/catalog.rs) 的 `spec` 按标识精确查找，`search` 在中英文名称、标识、分组、用途、备注与列名中做小写子串匹配。`catalog` 按声明顺序返回图型、分组计数、调色板、版本和已解析的示例。`Request::resolve` 接受下表字段，`Request` 和 `Sampling` 均拒绝未知键。下文的“配对图”指 `multi_method_comparison` 和 `error_map`。
+[catalog.rs](../../studio/src/domain/catalog.rs) 的 `spec` 按标识精确查找，`search` 在中英文名称、标识、分组、用途、备注与列名中做小写子串匹配。`catalog` 按声明顺序返回图型、分组计数、调色板、版本和已解析的示例。`Request::resolve` 接受下表字段，`Request` 和 `Sampling` 均拒绝未知键。下文的“配对图”指 `multi_method_comparison` 和 `error_map`。
 
 | 请求字段 | 含义与组合条件 |
 |---|---|

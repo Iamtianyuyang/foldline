@@ -56,10 +56,12 @@ def test_incomplete_subsystem_and_unmapped_file(docs):
     key = "docs/subsystems/workspace.md"
     docs.pages[key] = docs.pages[key].replace("## 状态管理", "## 其他")
     index = "docs/subsystems/README.md"
-    docs.pages[index] = docs.pages[index].replace("../../studio/engine.rs", "../../studio/other.rs")
+    docs.pages[index] = docs.pages[index].replace(
+        "../../studio/src/domain/engine.rs", "../../studio/src/domain/other.rs"
+    )
     docs.subsystems()
     assert any(key in err for err in docs.errors)
-    assert any("studio/engine.rs 无子系统归属" in err for err in docs.errors)
+    assert any("studio/src/domain/engine.rs 无子系统归属" in err for err in docs.errors)
 
 
 def test_navigation_and_duplicate_prose(docs):

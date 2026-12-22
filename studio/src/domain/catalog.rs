@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::{collections::HashSet, sync::LazyLock};
 
-const RAW: &str = include_str!("../src/geophysics_forward_plotting/studio/catalog.json");
+const RAW: &str = include_str!("../../../src/geophysics_forward_plotting/studio/catalog.json");
 pub const DIVERGING: &[&str] = &["RdBu_r", "seismic", "coolwarm", "PuOr_r", "BrBG", "gray"];
 pub const SEQUENTIAL: &[&str] = &[
     "viridis", "cividis", "magma", "inferno", "plasma", "turbo", "Blues", "gray",

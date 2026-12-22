@@ -4,7 +4,7 @@
 
 ## 职责
 
-[main.rs](../../studio/main.rs) 解析程序参数、打开工作区并选择一个入口。[error.rs](../../studio/error.rs) 定义跨模块错误。此层不解释科学数组，也不直接计算统计量。
+[main.rs](../../studio/src/main.rs) 解析程序参数、打开工作区并选择一个入口，[cli.rs](../../studio/src/cli.rs) 定义命令行选项与 JSON 输出。[error.rs](../../studio/src/error.rs) 定义跨模块错误。此层不解释科学数组，也不直接计算统计量。
 
 `--version` 显示构建时嵌入的[公开版本](../../src/geophysics_forward_plotting/version.txt)。Python 导入包时从同一文件读取版本。变更后需要重新构建并按[发布流程](../engineering.md#版本与-github-发布)核对。
 

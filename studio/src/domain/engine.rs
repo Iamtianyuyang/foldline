@@ -136,7 +136,7 @@ impl Engine {
         })?;
         if response.get("result").is_some()
             && (response["version"] != crate::release_version()
-                || response["catalog_size"] != crate::catalog::SPECS.len())
+                || response["catalog_size"] != crate::domain::catalog::SPECS.len())
         {
             return Err(Error::engine(
                 "工作台与绘图引擎版本不一致，请使用随包运行时或重新同步依赖",
@@ -180,7 +180,7 @@ async fn dropping_worker_releases_locked_input() {
     let mut child = Command::new(std::env::current_exe().unwrap())
         .args([
             "--exact",
-            "engine::dropping_worker_releases_locked_input",
+            "domain::engine::dropping_worker_releases_locked_input",
             "--nocapture",
         ])
         .env(LOCK_INPUT, &path)

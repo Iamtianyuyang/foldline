@@ -8,7 +8,7 @@
 
 ## 接口
 
-[Engine::call](../../studio/engine.rs) 接收 JSON 值。[worker.process](../../src/geophysics_forward_plotting/studio/worker.py) 每读一行处理一个操作，向标准输出写一行 JSON。成功包包含 `result`、`version` 和 `catalog_size`。错误包只有 `error` 或 `failure`，诊断与回溯另写到标准错误。
+[Engine::call](../../studio/src/domain/engine.rs) 接收 JSON 值。[worker.process](../../src/geophysics_forward_plotting/studio/worker.py) 每读一行处理一个操作，向标准输出写一行 JSON。成功包包含 `result`、`version` 和 `catalog_size`。错误包只有 `error` 或 `failure`，诊断与回溯另写到标准错误。
 
 | 操作 | 请求内的其他字段 | 成功结果 |
 |---|---|---|

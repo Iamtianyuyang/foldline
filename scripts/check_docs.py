@@ -201,21 +201,29 @@ class Documents:
             return [first for first, _ in ROW.findall(self.pages[f"{SUBSYSTEMS}/{key}.md"])]
 
         def rust_block(file: str, declaration: str) -> str:
-            src = self.read(f"studio/{file}.rs")
+            src = self.read(file)
             return src.partition(declaration + " {")[2].partition("\n}")[0]
 
-        commands = re.findall(r"^    ([A-Z]\w*)\b", rust_block("main", "enum Command"), re.M)
+        commands = re.findall(
+            r"^    ([A-Z]\w*)\b", rust_block("studio/src/cli.rs", "enum Command"), re.M
+        )
         self.compare("Rust CLI", map(str.lower, commands), table("runtime"))
-        fields = re.findall(r"pub (\w+):", rust_block("catalog", "pub struct Request"))
+        fields = re.findall(
+            r"pub (\w+):", rust_block("studio/src/domain/catalog.rs", "pub struct Request")
+        )
         self.compare("Request", fields, table("catalog"))
         tools = re.findall(
-            r"#\[tool\(.*?\)\]\s*(?:async\s+)?fn\s+(\w+)", self.read("studio/mcp.rs"), re.S
+            r"#\[tool\(.*?\)\]\s*(?:async\s+)?fn\s+(\w+)",
+            self.read("studio/src/mcp.rs"),
+            re.S,
         )
         self.compare("MCP", tools, [k for k, _ in ROW.findall(self.pages["docs/mcp.md"])])
 
-        router = rust_block("web", "pub fn router(app: App) -> Router")
-        if ".merge(crate::volume::router())" in router:
-            router += rust_block("volume", "pub fn router() -> Router<Arc<Workspace>>")
+        router = rust_block("studio/src/http/mod.rs", "pub fn router(app: App) -> Router")
+        if ".merge(volume::router())" in router:
+            router += rust_block(
+                "studio/src/http/volume.rs", "pub fn router() -> Router<Arc<Workspace>>"
+            )
         routes = re.split(r'\.route\(\s*"([^"]+)"\s*,', router)
         api = []
         for path, block in zip(routes[1::2], routes[2::2], strict=True):

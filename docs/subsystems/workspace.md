@@ -4,7 +4,7 @@
 
 ## 职责
 
-管理单个工作区的文件与索引。导入原件、预览临时图和可分享成品各有独立生命周期。管理入口是 [Workspace](../../studio/workspace.rs)。
+管理单个工作区的文件与索引。导入原件、预览临时图和可分享成品各有独立生命周期。管理入口是 [Workspace](../../studio/src/domain/workspace/mod.rs)。
 
 ## 接口
 
@@ -36,4 +36,4 @@
 
 ## 验证
 
-用 [Rust 集成测试](../../studio/tests.rs)验证导入失败与异常退出不产生记录。运行 [verify_studio.py](../../scripts/verify_studio.py) 核对下载、清单、归档、重绘与读取范围。[使用手册](../studio.md#导出与复现)说明如何迁移原始数据和历史。
+用 [Rust 集成测试](../../studio/src/tests/)验证导入失败与异常退出不产生记录。运行 [verify_studio.py](../../scripts/verify_studio.py) 核对下载、清单、归档、重绘与读取范围。[使用手册](../studio.md#导出与复现)说明如何迁移原始数据和历史。

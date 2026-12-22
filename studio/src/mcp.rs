@@ -1,8 +1,11 @@
 //! Local stdio server. All tools dispatch to the same workspace as the web UI.
 use crate::{
-    catalog::{self, Request},
+    domain::{
+        catalog::{self, Request},
+        volume::probe_file,
+        workspace::{DATA, EXPORTS, Options, Workspace},
+    },
     error::Result as StudioResult,
-    workspace::{DATA, EXPORTS, Options, Workspace},
 };
 use rmcp::{
     ServerHandler, ServiceExt,
@@ -119,7 +122,7 @@ impl Server {
         result(
             async {
                 let path = self.0.inbox_path(&input.name).await?;
-                crate::volume::probe_file(&self.0, &path).await
+                probe_file(&self.0, &path).await
             }
             .await,
         )

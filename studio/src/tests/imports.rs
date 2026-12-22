@@ -1,117 +1,4 @@
-//! Request validation must run before any scientific code or untrusted path access.
-use crate::{
-    catalog, web,
-    workspace::{DATA, EXPORTS, Import, Options, UPLOAD_LIMIT, Workspace, leaf},
-};
-use axum::{
-    Router,
-    body::{Body, Bytes},
-    http::{Request, StatusCode},
-};
-use serde_json::json;
-use std::{io, sync::Arc, time::Duration};
-use tempfile::{TempDir, tempdir};
-use tower::ServiceExt;
-
-async fn empty_workspace() -> (TempDir, Arc<Workspace>) {
-    let root = tempdir().unwrap();
-    let ws = Workspace::open(root.path().to_owned(), root.path().join("missing-python"))
-        .await
-        .unwrap();
-    (root, Arc::new(ws))
-}
-
-async fn request(
-    app: &Router,
-    method: &str,
-    uri: &str,
-    extra: &[(&str, &str)],
-    body: &str,
-) -> StatusCode {
-    stream_request(app, method, uri, extra, Body::from(body.to_string())).await
-}
-
-async fn stream_request(
-    app: &Router,
-    method: &str,
-    uri: &str,
-    extra: &[(&str, &str)],
-    body: Body,
-) -> StatusCode {
-    let mut builder = Request::builder().uri(uri).method(method);
-    if !extra.iter().any(|(name, _)| *name == "host") {
-        builder = builder.header("host", "127.0.0.1:8765");
-    }
-    for (k, v) in extra {
-        builder = builder.header(*k, *v)
-    }
-    let req = builder.body(body).unwrap();
-    app.clone().oneshot(req).await.unwrap().status()
-}
-
-#[tokio::test]
-async fn static_assets_and_schema_work_without_python() {
-    let (_dir, ws) = empty_workspace().await;
-    let app = web::router(ws);
-    for route in [
-        "/",
-        "/assets/main.js",
-        "/api/health",
-        "/api/catalog",
-        "/api/schema",
-    ] {
-        assert_eq!(request(&app, "GET", route, &[], "").await, StatusCode::OK);
-    }
-    for spec in catalog::SPECS.iter() {
-        let path = format!("/assets/thumbs/{}.webp", spec.id);
-        assert_eq!(request(&app, "GET", &path, &[], "").await, StatusCode::OK);
-    }
-    assert_eq!(
-        request(&app, "GET", "/api/status", &[], "").await,
-        StatusCode::BAD_GATEWAY
-    );
-    assert_eq!(
-        request(&app, "GET", "/assets/missing.png", &[], "").await,
-        StatusCode::NOT_FOUND
-    );
-}
-
-#[tokio::test]
-async fn local_and_same_origin_only() {
-    let (_dir, ws) = empty_workspace().await;
-    let app = web::router(ws);
-    for (key, value) in [
-        ("host", "localhost.example"),
-        ("host", "127.0.0.1.local"),
-        ("origin", "http://localhost:8765"),
-        ("sec-fetch-site", "cross-site"),
-    ] {
-        assert_eq!(
-            request(&app, "GET", "/api/health", &[(key, value)], "").await,
-            StatusCode::FORBIDDEN
-        );
-    }
-    for method in ["POST", "DELETE"] {
-        assert_eq!(
-            request(&app, method, "/api/preview", &[], "{}").await,
-            StatusCode::FORBIDDEN
-        );
-    }
-    let headers = [("origin", "http://127.0.0.1:8765"), ("x-gfp", "studio")];
-    for body in [
-        r#"{"figure":"shot_record","source":"demo"}[]"#,
-        r#"{"figure":"x","source":"data","path":"private"}"#,
-    ] {
-        assert_eq!(
-            request(&app, "POST", "/api/preview", &headers, body).await,
-            StatusCode::UNPROCESSABLE_ENTITY
-        );
-    }
-    assert_eq!(
-        request(&app, "POST", "/api/preview", &headers, &" ".repeat(65537)).await,
-        StatusCode::PAYLOAD_TOO_LARGE
-    );
-}
+use super::*;
 
 #[tokio::test]
 async fn failed_import_and_abnormal_exit_leave_no_records() {
@@ -207,48 +94,10 @@ fn format_options_are_specific_and_keep_unicode_names() {
     }
 }
 
-#[test]
-fn volume_slices_bound_the_plane_not_the_entire_input() {
-    let mut raw = json!({
-        "dtype":"float32", "order":"C","endianness":"little",
-        "shape":[40_000,8000,8000],"slice":{"axis":0,"index":39_999,"transpose":true}
-    });
-    let valid = |ext, value| {
-        serde_json::from_value::<Options>(value)
-            .unwrap()
-            .validate(ext)
-            .is_ok()
-    };
-    assert!(valid("dat", raw.clone()));
-    assert!(valid("bin", raw.clone()));
-    raw["slice"]["index"] = json!(40_000);
-    assert!(!valid("bin", raw.clone()));
-    raw["slice"] = json!({"axis":1,"index":0});
-    assert!(!valid("bin", raw.clone()));
-    raw["slice"] = json!({"axis":3,"index":0});
-    assert!(!valid("bin", raw.clone()));
-    raw["slice"] = json!(null);
-    assert!(!valid("bin", raw));
-    let slice = json!({"axis":2,"index":10});
-    for ext in ["npy", "mat", "h5", "hdf5", "nc", "nc4"] {
-        assert!(valid(ext, json!({"slice":slice})));
-    }
-    for ext in ["npz", "dat", "xlsx", "csv", "segy", "sgy", "su"] {
-        assert!(!valid(ext, json!({"slice":slice})));
-    }
-    for ext in ["segy", "sgy", "su"] {
-        let mut options = json!({"shape":[2,3,20], "slice":slice, "endian":"little"});
-        assert!(valid(ext, options.clone()));
-        options["slice"]["transpose"] = json!(true);
-        assert!(!valid(ext, options));
-    }
-    assert!(serde_json::from_value::<Options>(json!({"slice":{"axis":0,"index":-1}})).is_err());
-}
-
 #[tokio::test]
 async fn streaming_upload_checks_length_and_never_publishes_partial_files() {
     let (dir, ws) = empty_workspace().await;
-    let app = web::router(ws.clone());
+    let app = crate::http::router(ws.clone());
     let headers = [("x-gfp", "studio")];
     let uri = "/api/datasets?name=wave.NPY";
     let limit = (UPLOAD_LIMIT + 1).to_string();
@@ -329,7 +178,7 @@ async fn streaming_upload_checks_length_and_never_publishes_partial_files() {
 #[tokio::test]
 async fn queued_uploads_release_capacity_after_abort_and_timeout() {
     let (dir, ws) = empty_workspace().await;
-    let app = web::router(ws.clone());
+    let app = crate::http::router(ws.clone());
     let stalled = || {
         let app = app.clone();
         tokio::spawn(async move {
@@ -400,37 +249,4 @@ async fn local_import_keeps_inbox_and_does_not_copy_whole_volumes() {
     assert_eq!(err.0, StatusCode::BAD_GATEWAY);
     assert!(ws.list(DATA).await.unwrap().is_empty());
     assert_eq!(dir.path().join("tmp").read_dir().unwrap().count(), 0);
-}
-
-#[test]
-fn comparison_requires_explicit_semantics() {
-    let valid = json!({
-        "figure":"multi_method_comparison","source":"data","vertical":"time","field":"pressure",
-        "datasets":["a".repeat(32),"b".repeat(32)],"methods":["Observed","Computed"],
-        "sampling":{"x0":-5,"y0":0,"dx":0.01,"dy":0.002,"order":"yx"},
-        "clim":[-20,20],"profile_at":0,"region":[-2,3,0,0.5],"residuals":"signed"
-    });
-    let resolve = |v| {
-        serde_json::from_value::<catalog::Request>(v)
-            .unwrap()
-            .resolve()
-    };
-    assert!(resolve(valid.clone()).is_ok());
-    for (k, v) in [
-        ("methods", json!(["x", "X"])),
-        ("methods", json!(["x", "=1"])),
-        ("vertical", json!("map")),
-        ("vertical", json!(null)),
-        ("clim", json!([-2, 5])),
-        ("clim", json!([0, 0])),
-        ("region", json!([1, 1, 0, 1])),
-        ("residuals", json!("bad")),
-        ("width", json!(3.5)),
-        ("dpi", json!(96)),
-        ("palette", json!("magma")),
-    ] {
-        let mut candidate = valid.clone();
-        candidate[k] = v;
-        assert!(resolve(candidate).is_err(), "invalid field {k}");
-    }
 }

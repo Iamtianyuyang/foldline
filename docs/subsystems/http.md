@@ -4,7 +4,7 @@
 
 ## 职责
 
-[web.rs](../../studio/web.rs) 在 IPv4 回环地址服务前端资源和 JSON 接口，负责请求来源、体积限制、序列化与附件下载。数据集和导出目录由[工作区](workspace.md)管理。
+[http/mod.rs](../../studio/src/http/mod.rs) 在 IPv4 回环地址服务前端资源和 JSON 接口，负责请求来源、体积限制、序列化与附件下载；内嵌资源见 [assets.rs](../../studio/src/http/assets.rs)，接口处理见 [api.rs](../../studio/src/http/api.rs)。数据集和导出目录由[工作区](workspace.md)管理。
 
 ## 接口
 
@@ -38,7 +38,7 @@
 
 ## 状态管理
 
-[volume.rs](../../studio/volume.rs) 管理系统文件选择和服务端短期访问。普通上传选择与本机选择的生命周期见[工作区](workspace.md#状态管理)。客户端不能在 HTTP 请求中传入任意路径。路由以共享引用持有工作区。无服务端登录会话。`Ctrl+C` 触发优雅退出。应用错误体含 `error` 与 `status`，框架层对正文过大或路径提取失败的响应可能是文本。
+[http/volume.rs](../../studio/src/http/volume.rs) 管理系统文件选择和服务端短期访问。普通上传选择与本机选择的生命周期见[工作区](workspace.md#状态管理)。客户端不能在 HTTP 请求中传入任意路径。路由以共享引用持有工作区。无服务端登录会话。`Ctrl+C` 触发优雅退出。应用错误体含 `error` 与 `status`，框架层对正文过大或路径提取失败的响应可能是文本。
 
 | 状态 | 排查方向 |
 |---|---|
@@ -53,4 +53,4 @@ Axum、Tokio、RustEmbed 与 schemars。读取[目录](catalog.md)、[工作区]
 
 ## 验证
 
-[Rust 测试](../../studio/tests.rs)覆盖资源、Schema 和本机访问约束。[导入验收](../../scripts/verify_imports.py)检查实际文件、选择、取消和来源变化。[集成验收](../../scripts/verify_studio.py)启动隔离服务，检查非法请求、导入、导出、清单和删除。用缺失的解释器区分存活检查和实际引擎可用性。
+[Rust 测试](../../studio/src/tests/)覆盖资源、Schema 和本机访问约束。[导入验收](../../scripts/verify_imports.py)检查实际文件、选择、取消和来源变化。[集成验收](../../scripts/verify_studio.py)启动隔离服务，检查非法请求、导入、导出、清单和删除。用缺失的解释器区分存活检查和实际引擎可用性。

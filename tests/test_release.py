@@ -94,7 +94,7 @@ def test_release_remaps_paths_and_checks_result(monkeypatch, tmp_path):
         assert f"--remap-path-prefix={Path.home()}=/build" in flags
 
     monkeypatch.setattr(package_windows.subprocess, "run", check_command)
-    exe.write_bytes(b"/gfp/studio/main.rs")
+    exe.write_bytes(b"/gfp/studio/src/main.rs")
     assert package_windows.build_studio() == exe
     for encoding in ("utf-8", "utf-16-le"):
         exe.write_bytes(str(tmp_path).encode(encoding))

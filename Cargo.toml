@@ -9,7 +9,7 @@ repository = "https://github.com/Iamtianyuyang/foldline"
 
 [[bin]]
 name = "gfp-studio"
-path = "studio/main.rs"
+path = "studio/src/main.rs"
 
 [dependencies]
 axum = "0.8"
